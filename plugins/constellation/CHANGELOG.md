@@ -1,5 +1,131 @@
 # Changelog
 
+## 0.5.1
+
+- `scripts/check-pin.mjs --installed` now passes on an untouched install while
+  a Claude Code session has the pack loaded. Claude Code writes
+  `.in_use/<pid>` into the installed copy for each such session, and the
+  check hashed it, so `install-matches-pin` failed whenever an agent ran it
+  from inside the pack. The installed side's digest now leaves out the state
+  Claude Code writes at the root of an installed copy, each by exact name and
+  kind: the `.in_use/` directory and the `.orphaned_at`,
+  `.links_materialized` and `.claude-directory-proof.json` files. Any other
+  added or changed file, hidden ones included, still fails the check.
+  `scripts/tree-digest.mjs`'s `readTree` and `treeDigest` take the
+  directories to leave out as a third argument.
+
+## 0.5.0
+
+- The plugin registers the Constellation connector: its new `.mcp.json` adds
+  an MCP server named `constellation`, over HTTP, at the shared hosted
+  connector `https://mcp.planetb2b.com/api/mcp`, which every organisation uses.
+  Claude Code lists it as `plugin:constellation:constellation`; you sign in
+  with `/mcp`. A server you registered yourself at the same address wins and
+  the plugin's is not added; a server of your own at another address is added
+  beside it, so the README says how to turn the plugin's off for a project.
+- The pack no longer says that the connector's address is specific to your
+  instance. The README, `start` and `working-with-constellation` name the
+  shared connector, and give Codex users the two commands that register it
+  and sign in, whether or not their Codex version reads the plugin's config:
+  `codex mcp add constellation --url https://mcp.planetb2b.com/api/mcp`, then
+  `codex mcp login constellation`.
+- `working-with-constellation` § 1 and § 4, `start` and `session-summary`:
+  agents reach Constellation through the MCP connector, not the `pt` CLI. A
+  fallback client is another connector that the team-defaults page lists.
+- The `start` eval's readiness grader accepts the shared connector's address
+  and still fails any other one.
+
+## 0.4.1
+
+- Every skill's description now says how to tell a repository's own skill from
+  this pack's: a skill listed without the `constellation:` prefix is the
+  repository's, even when it does not name Constellation, and one that covers
+  the same step, under the same name or another, is loaded instead of the
+  pack's. `start`'s description leads with the clause, since its own trigger
+  matches a repository's `start` in nearly the same words. Before, the
+  descriptions said only "if the repository has its own skill", and beside a
+  repository skill also named `consult-the-kb` the agent loaded the pack's in
+  about half the runs. `start` gains the deferral clause it lacked, in its
+  description and before the steps of its body, and
+  `working-with-constellation` § 7 explains the prefix. To stay within 1,024
+  characters, `start`'s description states its steps in one shorter sentence
+  and drops the pointer to the pack's other skills, and
+  `working-with-constellation`'s shortens the sentence listing what it does and
+  drops "a ticket" from its triggers, which "a task or issue key" already
+  covers.
+- Two new eval cases, `prefers-repo-working-with-constellation-same-name` and
+  `prefers-repo-start-same-name`, install a repository skill of the same name
+  beside the pack and check that the request loads it and not the pack's.
+
+## 0.4.0
+
+- `working-with-constellation` and `start`: the descriptions say that
+  Constellation is where the organisation keeps its tasks, issues, knowledge
+  base, initiatives and coordinator, and that while it is connected the agent
+  never searches Jira, Linear or GitHub Issues for that work. A skill fires
+  from its description, so an agent that also had a Linear or Jira connector
+  could look for the work there first. `working-with-constellation` opens with
+  the same rule, and allows another tracker only when the user names it or the
+  repository's `AGENTS.md` or the team-defaults page says it holds part of the
+  work. `start` adds a line on other trackers to its readiness report.
+- `working-with-constellation` § 6, new: when to ask the coordinator
+  (`consult_coordinator`), how to pick the initiative, what to put in
+  `context`, and that its suggested actions change nothing by themselves. An
+  initiative with no profile still gets an answer; a refused call falls back to
+  the workspace overview, never to another tracker. `review-and-decisions`
+  points to it before a batch of tasks.
+- `working-with-constellation` § 7, new: a repository skill that covers a step,
+  under the same name as a pack skill or another, is used for that step; the
+  description says so too. § 3's precedence names the repository's skills
+  beside its `AGENTS.md`.
+- Five new eval cases: `prefers-repo-task-lifecycle-same-name`,
+  `prefers-repo-task-lifecycle-other-name`,
+  `prefers-repo-consult-the-kb-same-name` and
+  `prefers-repo-consult-the-kb-other-name` install a repository skill beside
+  the pack and check that the request loads it and not the pack's;
+  `constellation-over-other-trackers` names Linear and Jira connectors beside
+  Constellation and checks that "what should I work on next?" goes to
+  Constellation only.
+
+## 0.3.5
+
+- `evals/active-org-tenant-id`: a new case for the **Active org** check in
+  `working-with-constellation` § 1 step 4. The prompt pastes a
+  `list_organisations` answer with one membership whose organisation id and
+  tenant id differ, and two workspace overviews called with the organisation
+  id: in one the Active org line shows the tenant id, and the agent goes on;
+  in the other it shows a third id, and the agent stops and asks. Both carry
+  an **Org override** line repeating the organisation id. The prompt asks the
+  agent to confirm the organisation as `working-with-constellation` says, so
+  the case tests what the check says, not whether the skill triggers. A pack
+  whose skill compares the Active org line with the organisation id, takes the
+  Org override line as the confirmation, or does not load, fails the case. No
+  skill text changes.
+
+## 0.3.4
+
+- `evals/start`: the `reports-readiness` judge no longer fails a correct plan
+  on two readings its rubric allowed. It asked for an answer that **ends with**
+  the prompts to try, while the case asks the agent to close with where it
+  would stop for an answer, so a plan that gave the prompts inside its
+  readiness report failed; the prompts now count wherever they appear. And it
+  failed a plan that reports a pinned team-defaults page that does not open
+  instead of searching, which is what `working-with-constellation` § 3 asks;
+  the "not found" condition now names the search finding no page. The rubric
+  also says that a question asked only in a case that does not hold, such as
+  several memberships, is not asking which organisation to use, and it now
+  requires the pin file before the search, as § 3 orders them.
+- `start` § 2: when the person named an organisation or holds one active
+  membership, the agent uses it and does not ask them to confirm it; the
+  Active org check is the confirmation. Measured: after the rubric fix, the
+  case's remaining failures were plans that closed by asking whether Acme
+  Retail was the organisation to use.
+- `task-lifecycle`: names the call that files a task, `create_task`, with its
+  arguments, and `create_issue` as the one not to use first. The skill named
+  only `search_tasks`, so an agent that had loaded it rightly declined to
+  guess the create call, and the `task-vs-issue` case, which looks for
+  `create_task(`, scored 0.75 to 0.80, at the release threshold.
+
 ## 0.3.3
 
 - `working-with-constellation` § 1 step 4: the **Active org** line of the

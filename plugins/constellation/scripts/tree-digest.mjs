@@ -105,14 +105,71 @@ export function treeDigestOf(files) {
 }
 
 /**
+ * A directory entry's name, read from its bytes as strict UTF-8.
+ * @param {Uint8Array} rawName
+ * @param {string} parent the relative path of the directory holding it
+ * @returns {string}
+ */
+function decodeName(rawName, parent) {
+  try {
+    return STRICT_UTF8.decode(rawName);
+  } catch {
+    throw new Error(`tree digest: a name under ${parent || '.'} is not valid UTF-8`);
+  }
+}
+
+/**
+ * The entry's `lstat`, or null when it is an excluded name that was removed
+ * after its directory was listed: a client deletes its own state at any time,
+ * and an absent excluded entry matches a tree that never had it. Any other
+ * entry that disappears is still an error.
+ * @param {string} absolute
+ * @param {boolean} isExcludedName
+ * @returns {import('node:fs').Stats | null}
+ */
+export function statUnlessExcludedAndGone(absolute, isExcludedName) {
+  try {
+    return lstatSync(absolute);
+  } catch (error) {
+    const code = /** @type {{ code?: unknown }} */ (error).code;
+    if (isExcludedName && code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+/**
+ * Whether the entry is a directory or a regular file, or `gone` when it is an
+ * excluded name that was removed; a symbolic link or any other entry is
+ * refused.
+ * @param {string} absolute
+ * @param {string} relative
+ * @param {boolean} isExcludedName
+ * @returns {'directory' | 'file' | 'gone'}
+ */
+function entryKind(absolute, relative, isExcludedName) {
+  const stat = statUnlessExcludedAndGone(absolute, isExcludedName);
+  if (stat === null) return 'gone';
+  if (stat.isSymbolicLink()) throw new Error(`tree digest: refusing symbolic link ${relative}`);
+  if (stat.isDirectory()) return 'directory';
+  if (stat.isFile()) return 'file';
+  throw new Error(`tree digest: refusing non-regular entry ${relative}`);
+}
+
+/**
  * Every regular file under `root` as `{ path, bytes }`, refusing symbolic links
- * and any other non-regular entry. `exclude` lists relative paths left out.
+ * and any other non-regular entry. `exclude` lists the relative paths of
+ * regular files left out; `excludeDirs` lists the relative paths of
+ * directories not read at all. Each matches only an entry of its own kind, so
+ * a directory named in `exclude`, or a file named in `excludeDirs`, is read.
  * @param {string} root
  * @param {readonly string[]} [exclude]
+ * @param {readonly string[]} [excludeDirs]
  * @returns {Array<{ path: string, bytes: Buffer }>}
  */
-export function readTree(root, exclude = []) {
+export function readTree(root, exclude = [], excludeDirs = []) {
   const excluded = new Set(exclude);
+  const excludedDirs = new Set(excludeDirs);
+  const excludedNames = new Set([...exclude, ...excludeDirs]);
   /** @type {Array<{ path: string, bytes: Buffer }>} */
   const files = [];
   /**
@@ -123,26 +180,14 @@ export function readTree(root, exclude = []) {
     // Names are read as bytes: a string read would replace invalid UTF-8
     // silently, and two different trees could then share one listing.
     for (const rawName of readdirSync(absolute, { encoding: 'buffer' })) {
-      let name;
-      try {
-        name = STRICT_UTF8.decode(rawName);
-      } catch {
-        throw new Error(`tree digest: a name under ${relative || '.'} is not valid UTF-8`);
-      }
+      const name = decodeName(rawName, relative);
       const childAbsolute = join(absolute, name);
       const childRelative = relative === '' ? name : `${relative}/${name}`;
-      const stat = lstatSync(childAbsolute);
-      if (stat.isSymbolicLink()) {
-        throw new Error(`tree digest: refusing symbolic link ${childRelative}`);
-      }
-      if (stat.isDirectory()) {
+      const kind = entryKind(childAbsolute, childRelative, excludedNames.has(childRelative));
+      if (kind === 'directory' && !excludedDirs.has(childRelative)) {
         walk(childAbsolute, childRelative);
-      } else if (stat.isFile()) {
-        if (!excluded.has(childRelative)) {
-          files.push({ path: childRelative, bytes: readFileSync(childAbsolute) });
-        }
-      } else {
-        throw new Error(`tree digest: refusing non-regular entry ${childRelative}`);
+      } else if (kind === 'file' && !excluded.has(childRelative)) {
+        files.push({ path: childRelative, bytes: readFileSync(childAbsolute) });
       }
     }
   };
@@ -151,13 +196,14 @@ export function readTree(root, exclude = []) {
 }
 
 /**
- * The tree digest of the directory `root`.
+ * The tree digest of the directory `root`, with `readTree`'s exclusions.
  * @param {string} root
  * @param {readonly string[]} [exclude]
+ * @param {readonly string[]} [excludeDirs]
  * @returns {string}
  */
-export function treeDigest(root, exclude = []) {
-  return treeDigestOf(readTree(root, exclude)).digest;
+export function treeDigest(root, exclude = [], excludeDirs = []) {
+  return treeDigestOf(readTree(root, exclude, excludeDirs)).digest;
 }
 
 function isMain() {

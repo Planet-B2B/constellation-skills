@@ -1,9 +1,9 @@
 ---
 name: review-and-decisions
-description: 'Who decides what on a Constellation team, and how an agent prepares work for a human to approve. Use when planning non-trivial work, answering review comments, asking for approval or a merge, or when a question needs a human decision ("which option should we take?"). Answer every review comment, never treat green checks as approval, and mark a task awaiting a decision instead of guessing. If the repository has its own skill for review, approval or pull requests, use that skill instead; use this one only when it is called by name, constellation:review-and-decisions.'
+description: 'Who decides what on a Constellation team, and how an agent prepares work for a human to approve. Use when planning non-trivial work, answering review comments, asking for approval or a merge, or when a question needs a human decision ("which option should we take?"). Answer every review comment, never treat green checks as approval, and mark a task awaiting a decision instead of guessing. Skills listed without the `constellation:` prefix are the repository''s own, even when they do not name Constellation: if one covers review, approval or pull requests, as plain `review-and-decisions` or under another name, load it, not this one. Load this one only when none does, or when constellation:review-and-decisions is called by name.'
 metadata:
   pack: constellation
-  version: 0.3.3
+  version: 0.5.1
 ---
 
 # Review and decisions
@@ -27,7 +27,9 @@ what. Where it is silent, use the defaults below.
   files, adding behaviour, or adding a permission or a public surface. A short
   plan with acceptance criteria is enough. Link it on the task.
 - **Before starting a batch of tasks, check each one**: some will already be
-  done, superseded, duplicated or blocked.
+  done, superseded, duplicated or blocked. The coordinator can tell you what
+  is already in flight across the initiative (`working-with-constellation`
+  § 6).
 - When a recommendation is needed, give one, with its reasons, and end with
   **one** question the human can answer yes or no.
 

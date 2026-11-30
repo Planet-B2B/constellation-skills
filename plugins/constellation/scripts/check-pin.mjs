@@ -16,7 +16,8 @@
  * --marketplace  a checkout of the publishing marketplace at its newest
  *                release, whose plugin.json gives the latest version;
  * --installed    an installed copy of the plugin, whose tree digest is compared
- *                with the pin's treeDigest.
+ *                with the pin's treeDigest; the state a client writes into
+ *                the copy, such as Claude Code's `.in_use/`, is left out.
  *
  * Each check prints `pass`, `fail` or `unknown` with its evidence. Without a
  * latest version the currency check is `unknown`, never `pass`. Exit code: 0
@@ -53,6 +54,48 @@ export const SEMVER_RE = new RegExp(
 );
 const COMMIT_RE = /^[0-9a-f]{40}$/;
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+
+/*
+ * State a client writes into an installed copy of the plugin while it holds or
+ * manages that copy. It is left out of the installed side's digest only: the
+ * pinned digest is built from the release tree, which never holds it. Each
+ * path is matched exactly, at the plugin root and by kind, so the same name
+ * anywhere else, or of the other kind, is still hashed: an exclusion covers
+ * only what is named here, never a hidden path as such.
+ *
+ * Claude Code (2.1.332) writes these at the root of a cached plugin version:
+ * - `.in_use/` (directory): one `<pid>` marker per session that has the plugin
+ *   loaded, removed when that session exits. Every session running the
+ *   readiness check from inside the pack has one.
+ * - `.orphaned_at` (file): the time a cached version stopped being the
+ *   installed one; a session that loaded it before an update still runs it.
+ * - `.links_materialized` (file): the stamp left once the copy's symbolic links
+ *   are replaced by the files they point to.
+ * - `.claude-directory-proof.json` (file): the record of the git commit the
+ *   copy was made from.
+ *
+ * The files under `.in_use/` are never read: they are process-id markers, and
+ * Claude Code loads nothing from there. An empty directory of any name holds
+ * no bytes and, as everywhere in the tree digest, is not part of identity.
+ *
+ * Not excluded, so they still fail the check: `.claude-plugin-link` (the copy
+ * is a link to another folder, whose contents are not here to verify);
+ * `.mcpb-cache/`, `node_modules/` and `.claude-plugin/types/`, which Claude
+ * Code writes only for plugins that ship MCP bundles, declare dependencies or
+ * are a mod's dependency, none of which this pack is, and which hold code.
+ * Claude Code's `.gcs-sha` belongs to the official marketplace's folder, not
+ * to a plugin version.
+ * Codex (0.162.1) writes nothing inside the plugin folder: its
+ * `.codex-remote-plugin-install.json` sits beside the version folder, and
+ * `.codex-plugin/migrated-command-skills/` is made only for a plugin with
+ * commands, which this pack does not have.
+ */
+export const INSTALLED_RUNTIME_DIRS = Object.freeze(['.in_use']);
+export const INSTALLED_RUNTIME_FILES = Object.freeze([
+  '.orphaned_at',
+  '.links_materialized',
+  '.claude-directory-proof.json',
+]);
 
 /** @typedef {{ major: bigint, minor: bigint, patch: bigint, prerelease: string[] }} Semver */
 /** @typedef {{ check: string, status: 'pass' | 'fail' | 'unknown', evidence: string }} CheckResult */
@@ -452,7 +495,9 @@ function releaseCheck(pin, tags, source) {
 }
 
 /**
- * `install-matches-pin`: the installed copy's tree digest against the pin's.
+ * `install-matches-pin`: the installed copy's tree digest against the pin's,
+ * leaving out the client's runtime state (`INSTALLED_RUNTIME_DIRS` and
+ * `INSTALLED_RUNTIME_FILES`).
  * @param {string | undefined} pinnedDigest
  * @param {string} installed
  * @returns {CheckResult}
@@ -466,7 +511,11 @@ function installCheck(pinnedDigest, installed) {
     };
   }
   try {
-    const actual = treeDigest(installed, ['manifest.json']);
+    const actual = treeDigest(
+      installed,
+      ['manifest.json', ...INSTALLED_RUNTIME_FILES],
+      INSTALLED_RUNTIME_DIRS,
+    );
     return actual === pinnedDigest
       ? { check: 'install-matches-pin', status: 'pass', evidence: actual }
       : {

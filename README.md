@@ -17,6 +17,9 @@ In an interactive Claude Code session, run:
    is connected, settles your organisation, looks for your team's defaults page
    and suggests what to try first. It only reads; it changes nothing.
 
+The plugin also registers the Constellation connector. Sign in to it once,
+with `/mcp`, before the third command: see [The connector](#the-connector).
+
 A session that is already running does not load a plugin installed during it:
 run `/reload-plugins` (or start a new session) between the second command and
 the third. To lock the whole team to one release, use the pinned install below
@@ -29,24 +32,89 @@ with Constellation: choosing the organisation, tasks versus issues, the task
 lifecycle, the knowledge base, session summaries, review and decisions. The
 same skills install in **Claude Code** and in **Codex**.
 
-| Skill                        | What it covers                                                        |
-| ---------------------------- | --------------------------------------------------------------------- |
-| `start`                      | A first run: connector, organisation, team defaults, what to try      |
-| `working-with-constellation` | Start here: organisation, orientation, team-defaults page, tool rules |
-| `task-lifecycle`             | Search before create, tasks vs issues, claiming, links, follow-ups    |
-| `consult-the-kb`             | Ask the knowledge base first, cite it, record lessons                 |
-| `session-summary`            | The one comment a session leaves on its task                          |
-| `review-and-decisions`       | Who decides, planning, review, approval                               |
+| Skill                        | What it covers                                                     |
+| ---------------------------- | ------------------------------------------------------------------ |
+| `start`                      | A first run: connector, organisation, team defaults, what to try   |
+| `working-with-constellation` | Start here: organisation, orientation, team defaults, coordinator  |
+| `task-lifecycle`             | Search before create, tasks vs issues, claiming, links, follow-ups |
+| `consult-the-kb`             | Ask the knowledge base first, cite it, record lessons              |
+| `session-summary`            | The one comment a session leaves on its task                       |
+| `review-and-decisions`       | Who decides, planning, review, approval                            |
+
+Constellation is where the team's tasks, issues, knowledge base, initiatives
+and coordinator live. While the Constellation connector is available, the
+skills keep the agent there: it does not search Jira, Linear or GitHub Issues
+for the team's work, even when their tools are connected too, unless you ask
+for one of them by name or the repository's `AGENTS.md` or skills, or your
+team-defaults page, say it holds part of the work.
 
 The pack holds the defaults that are true for every team. Your own conventions
 go on your organisation's **Team defaults** wiki page, which the skills read at
 the start of each session and which wins where the two differ.
 
-## Before you start
+## The connector
 
-The skills drive the Constellation MCP connector. Add the connector from your
-Constellation instance's connector page first; the address is specific to your
-instance.
+The skills drive the Constellation MCP connector: agents reach Constellation
+through it, not through the `pt` CLI. Every organisation uses the same hosted
+connector, `https://mcp.planetb2b.com/api/mcp`. You sign in to it with your
+own Constellation account over OAuth, and the agent then picks one of your
+organisations on every call.
+
+### Claude Code: registered by the plugin
+
+Installing the plugin registers the connector: an MCP server named
+`constellation`, over HTTP, at that address. Claude Code lists it as
+`plugin:constellation:constellation`, and names its tools
+`mcp__plugin_constellation_constellation__<tool>`. To sign in, run `/mcp`,
+choose that server and pick **Authenticate**. Until you do, `claude mcp list`
+shows it as needing authentication and the skills report the connector as not
+connected.
+
+If you registered the connector yourself before, this is what happens, as
+checked with Claude Code 2.1.332:
+
+- **Your server points at the same address**, under any name and at user,
+  project or local scope: Claude Code connects once, with your registration,
+  and does not list the plugin's. Sign in to your own server in `/mcp` if you
+  have not already. A server in a project's `.mcp.json` counts once you have
+  approved it; until then both are listed.
+- **Your server is named `constellation` but points elsewhere**: it does not
+  replace the plugin's. The two are different servers (`constellation` and
+  `plugin:constellation:constellation`), so Claude Code connects to both and
+  the agent sees two sets of Constellation tools. Turn one of them off, as
+  below.
+
+To use another address, such as a self-hosted or staging connector:
+
+1. Add your own server:
+   `claude mcp add --transport http constellation <your url>`. Add
+   `--scope user` to use it in every project, or `--scope project` to share it
+   through the repository's `.mcp.json`.
+2. Turn the plugin's server off: run `/mcp`, choose
+   `plugin:constellation:constellation` and disable it. Claude Code records
+   this for the current project only, in `disabledMcpServers` in
+   `~/.claude.json`, so do it in each project. `claude mcp list` then shows the
+   plugin's server as disabled for this project.
+
+Do not disable the whole plugin to do this: that removes the skills too.
+
+### Codex: two commands
+
+Register the connector and sign in once per machine:
+
+```bash
+codex mcp add constellation --url https://mcp.planetb2b.com/api/mcp
+codex mcp login constellation
+```
+
+The commands open the OAuth sign-in. Start a new Codex session afterwards.
+
+Codex 0.162.1 also registers the plugin's server when you add the plugin, as
+`constellation`; earlier versions may not. The commands above work either way:
+`codex mcp add` writes the same server into your own Codex configuration,
+which takes the place of the plugin's under the same name. To use another
+address, pass it to `--url` instead: your server replaces the plugin's, and
+`codex mcp list` shows only yours.
 
 ## Install
 
@@ -99,6 +167,12 @@ every upgrade.
   under `$CODEX_HOME` instead of `~/.codex` when that is set.
   `codex plugin add` prints it as the installed plugin root.
 
+The check leaves out the state Claude Code writes into that directory, so it
+passes from inside a session that has the pack loaded: the `.in_use/` folder
+and the `.orphaned_at`, `.links_materialized` and
+`.claude-directory-proof.json` files at its root. Any other added or changed
+file fails it.
+
 ### Check that the pack is loaded
 
 ```bash
@@ -142,15 +216,15 @@ skill". If no skill loads, check first that the pack is loaded (above), then
 that the session was started or reloaded after the install.
 
 In a repository with skills of its own, a step that both cover uses the
-repository's skill. A repository skill with the same name as a pack skill wins
-over it: in a repository that keeps its own `consult-the-kb`, "ask the
-knowledge base" and even "use the consult-the-kb skill" load the repository's.
-For a repository skill under another name that covers the same step, such as a
-`session-summary-comment` beside the pack's `session-summary`, the pack's
-`session-summary`, `consult-the-kb`, `task-lifecycle` and
-`review-and-decisions` say in their descriptions to use the repository's
-skill. In either case, call the pack's by its namespaced name, as above, when
-you want it.
+repository's skill, under the same name as a pack skill or another. Every pack
+skill says so in its description (`start`'s leads with it), and says how to
+tell the two apart: the pack's skills are listed as `constellation:<name>`, and
+a skill listed without that prefix is the repository's own, even when it does
+not mention Constellation. So in a repository that keeps its own
+`consult-the-kb`, "ask the knowledge base" loads the repository's, and a
+`session-summary-comment` beside the pack's `session-summary` is used for the
+summary. `working-with-constellation` § 7 says the same in full. Either way,
+call the pack's by its namespaced name, as above, when you want it.
 
 ### Keep `AGENTS.md` working without the pack
 
@@ -178,6 +252,90 @@ Record at least one of `commit` and `treeDigest`: a version alone names a tag,
 and a tag can move. `teamDefaults` is optional; it names your team-defaults
 page when that is not the one titled **Team defaults** in your default wiki
 space.
+
+## Org-wide install
+
+With many repositories, install the pack once for the whole organisation
+instead of once per repository. Each repository then keeps only its
+`AGENTS.md` section and its pin file, and the pin check compares the pin with
+the version each machine has installed.
+
+### Claude Code: managed settings
+
+An administrator puts three keys in Claude Code's managed settings, either as
+server-managed settings (claude.ai, **Organization settings → Claude Code →
+Managed settings**; an Owner, on a Team or Enterprise plan) or in a
+`managed-settings.json` file or MDM profile on each machine:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "constellation-skills": {
+      "source": {
+        "source": "github",
+        "repo": "Planet-B2B/constellation-skills",
+        "ref": "constellation@<version>"
+      },
+      "autoUpdate": false
+    }
+  },
+  "enabledPlugins": {
+    "constellation@constellation-skills": true
+  },
+  "strictKnownMarketplaces": [
+    {
+      "source": "github",
+      "repo": "Planet-B2B/constellation-skills",
+      "ref": "constellation@<version>"
+    }
+  ]
+}
+```
+
+- `extraKnownMarketplaces` registers the marketplace pinned to a release tag.
+  `autoUpdate: false` keeps every machine on that tag until the administrator
+  changes it, and a user cannot turn auto-update on.
+- `enabledPlugins` installs and enables the plugin at each user's next
+  session. Managed settings rank above every other scope, so a user cannot
+  turn the plugin off.
+- `strictKnownMarketplaces` is optional: it allows only the marketplace
+  sources it lists, so it also blocks every other marketplace your users rely
+  on unless you list it too. Matching is exact, so its `ref` names the same
+  tag, and an upgrade changes both. Once any allowlist is set, plugins from a
+  skills directory stop loading unless it also lists
+  `{ "source": "skills-dir" }`.
+
+The file lives at `/Library/Application Support/ClaudeCode/managed-settings.json`
+on macOS, `/etc/claude-code/managed-settings.json` on Linux and WSL, and
+`C:\Program Files\ClaudeCode\managed-settings.json` on Windows. By default a
+machine applies one administrator source only, in this order: server-managed
+settings, then MDM, then the file. If server-managed settings deliver any key
+at all, the plugin keys in an MDM profile or a file on that machine are
+ignored, unless `managedSourcesBehavior` is set to `"merge"`.
+
+To upgrade, change the tag in both places and the version in each
+repository's pin file.
+
+### Codex: a default, not a rule
+
+Codex has no managed setting that forces a plugin on. An administrator can
+ship the marketplace and the plugin as managed defaults, which each user
+starts from and can change, and can restrict the marketplace sources Codex
+accepts in `requirements.toml` (`[marketplaces]` with
+`restrict_to_allowed_sources`), which is enforced. Codex plugins do not run in
+the Codex IDE extension. So for Codex the pin check below stays the guard: run
+it in each repository with `--installed`.
+
+### Keep the pack a plugin
+
+Install the pack only as the `constellation` plugin. Do not copy its skills
+into a user's or the organisation's skills folder, such as `~/.claude/skills/`
+or `/etc/codex/skills`: a copy there answers to the short name, such as
+`task-lifecycle`, and Claude Code ranks a personal or enterprise skill above a
+repository's skill of the same name, so the copy would win over the repository
+skills the pack is written to give way to. Do not upload them as standalone
+organisation skills either: they would reach every repository outside the
+plugin's namespace and its pinned version, which the pin check cannot see.
 
 ## Upgrade
 
@@ -258,4 +416,6 @@ pack's `treeDigest`. To check a copy you have:
 node scripts/tree-digest.mjs <plugin dir> --exclude manifest.json
 ```
 
-The printed digest must equal the release's `treeDigest`.
+The printed digest must equal the release's `treeDigest`. This compares a
+release copy. For an installed copy, run `check-pin.mjs --installed`, which
+also leaves out the state Claude Code writes there.

@@ -1,9 +1,9 @@
 ---
 name: session-summary
-description: 'Write the session summary: the one comment a session leaves on its Constellation task. Use when the user asks for the summary, recap or hand-over note of this session or of its task, or a wrap-up comment on the task, and on your own before handing work over, opening a pull request or ending a session. Decisions and why, what was rejected, deferrals each with a task key, open questions, and what shipped, shortest last. If the repository has its own skill for the session summary or the comment on the task, use that skill instead; use this one only when it is called by name, constellation:session-summary.'
+description: "Write the session summary: the one comment a session leaves on its Constellation task. Use when the user asks for the summary, recap or hand-over note of this session or of its task, or a wrap-up comment on the task, and on your own before handing work over, opening a pull request or ending a session. Decisions and why, what was rejected, deferrals each with a task key, open questions, and what shipped, shortest last. Skills listed without the `constellation:` prefix are the repository's own, even when they do not name Constellation: if one covers the session summary or the comment on the task, as plain `session-summary` or under another name, load it, not this one. Load this one only when none does, or when constellation:session-summary is called by name."
 metadata:
   pack: constellation
-  version: 0.3.3
+  version: 0.5.1
 ---
 
 # Session summary
@@ -116,5 +116,4 @@ add_task_comment({ organisationId: "<id>", projectId: "<PROJECT>", taskId: "<TAS
 update_task_comment({ organisationId: "<id>", projectId: "<PROJECT>", taskId: "<TASK-KEY>", commentId: "<id>", body: "<summary>" })
 ```
 
-Always pass the organisation. On the CLI, write the body to a file first:
-multi-line text does not survive being typed as a shell argument.
+Always pass the organisation.

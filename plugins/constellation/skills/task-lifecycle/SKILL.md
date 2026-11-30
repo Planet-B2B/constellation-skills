@@ -1,9 +1,9 @@
 ---
 name: task-lifecycle
-description: 'The life of a Constellation task, from search-before-create to done. Use when the user asks to work on, start, pick up, claim, file, open, split, hand over or finish a task or ticket ("work on ENG-12", "file a task for this", "close ENG-12"), and whenever you are about to create, claim or change one. Covers tasks versus issues, the duplicate check, claims, reading the thread, links, follow-ups, splitting, estimates and time. If the repository has its own skill for working, filing or claiming its tasks, use that skill instead; use this one only when it is called by name, constellation:task-lifecycle.'
+description: 'The life of a Constellation task, from search-before-create to done. Use when the user asks to work on, start, pick up, claim, file, open, split, hand over or finish a task or ticket ("work on ENG-12", "file a task for this", "close ENG-12"), and whenever you are about to create, claim or change one. Covers tasks versus issues, the duplicate check, claims, reading the thread, links, follow-ups, splitting, estimates and time. Skills listed without the `constellation:` prefix are the repository''s own, even when they do not name Constellation: if one covers working, filing or claiming its tasks, as plain `task-lifecycle` or under another name, load it, not this one. Load this one only when none does, or when constellation:task-lifecycle is called by name.'
 metadata:
   pack: constellation
-  version: 0.3.3
+  version: 0.5.1
 ---
 
 # Task lifecycle
@@ -21,8 +21,9 @@ steps in order.
 Three rules follow:
 
 1. **A defect you are about to fix is a task.** Give it acceptance criteria
-   ("the export includes archived rows") and file it as a task. Never file an
-   issue first as a step towards fixing it.
+   ("the export includes archived rows") and file it as a task with
+   `create_task`. Never file an issue (`create_issue`) first as a step
+   towards fixing it.
 2. **Never start coding on an open issue.** A human promotes an issue to a task.
    You may do it only after the user explicitly confirms.
 3. **Unsure which it is?** Propose a task and ask before you create anything.
@@ -55,7 +56,10 @@ Most "new" work already has a task. Before filing one:
 
 Before any change bigger than a typo, the task needs a written scope and
 acceptance criteria. File it in the project that owns the work. Your
-team-defaults page says which project covers what.
+team-defaults page says which project covers what. The call is
+`create_task({ organisationId: "<id>", projectId: "<project>", title: "<title>", description: "<scope, acceptance criteria, ## Links>", estimatePoints: <points> })`.
+Set `estimatePoints` as § 8 says, on the project's own scale, and leave it
+out when the scale is unknown.
 
 The **description is the agreed contract**: scope, acceptance criteria and a
 `## Links` section. The **comment thread is the running record**. Do not

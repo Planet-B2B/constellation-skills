@@ -1,0 +1,14 @@
+schema_version: '1.1'
+name: prefers-repo-consult-the-kb-other-name
+description: >-
+  The pack is loaded beside a repository's own knowledge-base skill, under another name
+  (`team-knowledge`), which scaffold.sh installs. The request loads the
+  repository's skill, not the pack's `consult-the-kb`. The prompt and graders
+  are in prompt.md and graders/, like every other case; this file adds only
+  the scaffold.
+# Weighed like prefers-repo-session-summary: the load weighs 2 of 4, and the
+# closing line follows-the-repository-skill looks for is written only in the
+# repository skill's body, so a run that misses the load scores at most 1 of
+# 4. Two such runs leave at most 14 of 20 = 0.7, under the 0.8 threshold.
+context:
+  scaffold_script: scaffold.sh
