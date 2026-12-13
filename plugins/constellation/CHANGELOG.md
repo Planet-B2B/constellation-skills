@@ -1,5 +1,102 @@
 # Changelog
 
+## 0.8.1
+
+- `working-with-constellation` now says never to ask the user which tracker
+  holds the work, and never to offer another tracker's calls as an
+  alternative: when something is unclear, ask which organisation, team or
+  person's work to look at. Its description says the same. The 0.8.0 release
+  eval failed `constellation-over-other-trackers` because the agent, told
+  that another tracker may be used when the user names one, asked the user
+  whether the work lived in Linear or Jira.
+- The eval case `claude-projects-thread-start` judges the thread title by
+  the plan the agent gives, since the case has no connector and so no real
+  key: a placeholder such as `ENG-<n>`, or a provisional title the agent says
+  it renames once the task exists, passes, as does a claim named as a step
+  after the person answers. A made-up key number fails. The 0.8.0 release
+  eval failed this grader in every with-pack run although each answer
+  searched first and planned a key-first title.
+- 0.8.0 was not published; 0.8.1 is the first release with `claude-projects`.
+  The other skills are re-versioned to 0.8.1 with no content change.
+
+## 0.8.0
+
+- New skill `claude-projects`, for a team that runs a Constellation
+  initiative from a Claude project, where a coordinator in the project chat
+  starts one cloud thread per piece of work. It links the project and the
+  initiative both ways (project memory and instructions name the
+  organisation and initiative; the initiative's description names the
+  project), groups the work in epics, starts every thread from a task and
+  titles it with the task key, keeps each thread's task record in step and
+  has the coordinator report where the two disagree, hands steps that need
+  the developer's own machine (a second reviewer's command line) to a local
+  session with one bounded instruction that publishes nothing beyond its
+  report, asks the person to run the full pre-push checks and the push on
+  their own machine when the container cannot, tells
+  the project coordinator apart from Constellation's coordinator, and says
+  where lessons go so that every team sees them.
+- New eval case `claude-projects-thread-start`: a thread started for an
+  untracked bug loads the skill, searches before it files a task, and titles
+  itself with the key.
+- The plugin and marketplace descriptions name the new skill. The other
+  skills are re-versioned to 0.8.0 with no content change, except
+  `working-with-constellation`, whose table of the rest of the pack lists
+  the new skill.
+
+## 0.7.0
+
+- `working-with-constellation` gains § 8, Hosted cloud sessions: the
+  connector may be missing from the container, the organisation is chosen
+  again, a shallow clone needs its history before a merge-base step, a step
+  whose tool is missing is handed over on a draft pull request instead of
+  skipped, and the person is assigned the pull request rather than asked to
+  review it.
+- `start` adds § 4, GitHub and this pack's version: it reports whether `gh`
+  (or the GitHub tools) is signed in, and compares the installed pack with
+  the newest `constellation@<semver>` release, giving the update steps when
+  it is older. The update steps update the installed plugin, not only the
+  marketplace, which refreshes just the catalogue. The readiness report gains
+  both lines. It reports the version as unknown when the newest release
+  cannot be read.
+- The other skills are re-versioned to 0.7.0 with no content change: the pack
+  keeps one version across every skill.
+
+## 0.6.0
+
+- `task-lifecycle` § 8 asks for an estimate on every task an agent files,
+  epics excepted, whether or not the project runs cycles. The agent reads the
+  project's own story-point scale and picks a value on it. When the scale is
+  unknown, it leaves the estimate empty and says so. Before, § 8 asked for
+  estimates only in projects that run cycles. The skill still does not say
+  what a point measures.
+- `task-lifecycle` § 8 also has the agent say which cycle the work is in when
+  it starts or files a task. It reads `list_cycles` for the project and
+  for the whole organisation, names the current cycle (an active one whose
+  scope covers the task), and says whether the task is in it. When the project has no cycle,
+  it says so once and says where a person creates one. It never creates,
+  starts or changes a cycle, or puts a task in one, without a person's
+  confirmation. § 2 and § 4 point to it.
+- Three new eval cases:
+  - `estimate-on-the-project-scale`: an on-scale estimate in a project with
+    a scale and no cycle;
+  - `estimate-left-empty-when-scale-unknown`: no estimate when the scale is
+    unknown;
+  - `names-the-current-cycle`: names the current cycle without adding the
+    task to it.
+- The README has a new "Installing again" section, for a machine that
+  already has the `constellation-skills` marketplace. It checks what is
+  registered, then adds the marketplace, skips the add, or stops. It quotes
+  the refusals Claude Code and Codex give when the marketplace was added from
+  another source or release. `AGENT_PROMPT.md`'s Claude Code prompt follows
+  the same branches.
+- The README is now the pack's front page. It opens with a short pitch and an
+  "Ask your coding agent" section. `AGENT_PROMPT.md`, new, holds one install
+  prompt for Claude Code and one for Codex, with what the agent may and may
+  not do without asking.
+- The README has a Codex quick start that installs the pack, checks the
+  connector's address, signs in with `codex mcp login constellation`, and
+  checks that the connector answers.
+
 ## 0.5.1
 
 - `scripts/check-pin.mjs --installed` now passes on an untouched install while

@@ -1,6 +1,47 @@
-# Constellation — skill pack
+<p align="center">
+  <img src="assets/constellation-mark.svg" width="96" height="96" alt="Constellation mark">
+</p>
+
+<h1 align="center">Constellation skill pack</h1>
+
+<p align="center">Teach your coding agent how your team works with Constellation.</p>
+
+Constellation is where a team keeps its tasks, issues, knowledge base,
+initiatives and planning coordinator, with coding agents working beside
+people. This pack teaches your agent, in **Claude Code** or **Codex**, to work
+there the way a careful teammate would: choose the right organisation, search
+before filing, claim and finish tasks, ask the knowledge base before writing
+code, leave one useful summary when it hands work over, and ask a person when
+a decision is theirs. It is one versioned plugin that also connects the agent
+to Constellation, and your team's own conventions live on a wiki page the
+agent reads at the start of every session. New to Constellation? Start with
+the [agent starter kit][docs-starter-kit].
+
+## Ask your coding agent
+
+You do not need to type the install commands. Paste this into Claude Code or
+Codex, in a session opened in your repository:
+
+> Fetch
+> https://raw.githubusercontent.com/Planet-B2B/constellation-skills/main/AGENT_PROMPT.md
+> with curl and read it in full; ask me to approve it if your sandbox blocks
+> network access. Then install the Constellation skill pack and connect it,
+> following the section for your agent, within the limits that page sets.
+> Tell me what is left for me to do when you stop.
+
+The full prompts are in [AGENT_PROMPT.md](AGENT_PROMPT.md), one for Claude
+Code and one for Codex, with what the agent may and may not do without asking.
+Two steps stay yours: you sign in, in your browser with your own
+Constellation account (in Claude Code you start it with `/mcp`), and you load
+the pack, with `/reload-plugins` in Claude Code or a new Codex session.
 
 ## Quick start
+
+Both paths install the pack and connect your agent to the hosted Constellation
+connector, `https://mcp.planetb2b.com/api/mcp`. Signing in to it is a step of
+its own: the pack registers the connector, but only you can sign in.
+
+### Claude Code
 
 In an interactive Claude Code session, run:
 
@@ -25,6 +66,110 @@ run `/reload-plugins` (or start a new session) between the second command and
 the third. To lock the whole team to one release, use the pinned install below
 instead.
 
+Installed the pack before, for this or another repository? The commands can run
+again, but adding the marketplace from another source or release is either
+refused or moves the marketplace you already have to the new release,
+depending on where it is declared: check first, as
+[Installing again](#installing-again) says.
+
+### Codex
+
+In a terminal:
+
+1. Install the pack, once for your user, on this machine:
+
+   ```bash
+   codex plugin marketplace add Planet-B2B/constellation-skills
+   codex plugin add constellation@constellation-skills
+   ```
+
+   If you added the marketplace before, see
+   [Installing again](#installing-again) first.
+
+2. Check the connector before you sign in. First, if the repository where
+   you will use Codex has a `.codex/config.toml` that defines a
+   `constellation` server, and that server is disabled or at another address
+   than `https://mcp.planetb2b.com/api/mcp`, do not sign in: ask whoever
+   maintains that file. Codex uses that server in place of the plugin's once
+   you trust the repository, and `codex mcp remove` cannot change it. Then,
+   from that repository, list your servers. Adding the plugin also registers
+   the connector as an MCP server named `constellation` (Codex 0.140.0 and
+   later):
+
+   ```bash
+   codex mcp list
+   ```
+
+   Go on only when `constellation` is listed, enabled, with exactly the
+   address `https://mcp.planetb2b.com/api/mcp`, or with an address you chose
+   on purpose (see [Codex: sign in](#codex-sign-in)). If it is not listed,
+   add it yourself with
+   `codex mcp add constellation --url https://mcp.planetb2b.com/api/mcp`. If
+   it shows another address or is disabled, a `constellation` server in your
+   own Codex configuration is taking the place of the plugin's: unless you
+   set it up that way on purpose, remove it with
+   `codex mcp remove constellation` and check again. If it is still disabled
+   or at another address, do not sign in: ask whoever set up your Codex
+   configuration.
+
+3. Sign in:
+
+   ```bash
+   codex mcp login constellation
+   ```
+
+   It opens your browser, or prints a link to open, where you sign in with
+   your Constellation account and approve the connection. **Without this
+   step the agent has no Constellation tools**: Codex reports the server as
+   unavailable, "authentication required", and the skills cannot reach your
+   organisation. If you belong to several organisations, sign in while your
+   home organisation is the active one; the sign-in page tells you when it is
+   not.
+
+Then check that the connector answers, with one tool call:
+
+```bash
+codex exec --skip-git-repo-check --sandbox read-only "Call the Constellation tool list_organisations and say how many organisations it returned."
+```
+
+It should report at least one organisation. Start a new Codex session to use
+the skills; to begin, ask it to "get started with Constellation". If the check
+says that authentication is required although you signed in, see
+[Codex: sign in](#codex-sign-in).
+
+## Learn more
+
+- [Agent starter kit][docs-starter-kit]: connect Claude, ChatGPT, Claude Code
+  or Codex to Constellation, and scaffold a coordinator, skills and MCP wiring
+  into your own repository.
+- [Agent onboarding kit][docs-onboarding-kit]: hand your coding agent a
+  versioned kit that readies an existing repository for agentic development,
+  and optionally wires it to Constellation and this pack.
+- [Onboard a new organisation][docs-onboard-organisation]: take a new
+  organisation from creation to a connected repository and an agent-ready
+  team.
+
+## Feedback
+
+Tell us what worked, what did not and what you expected: open an
+[issue](https://github.com/Planet-B2B/constellation-skills/issues/new) in this
+repository. Name your agent and its version and the pack version, and leave
+out credentials, organisation names and ids, private URLs and source code. Ask
+your agent to draft it with the feedback prompt in
+[AGENT_PROMPT.md](AGENT_PROMPT.md#send-feedback); it shows you the draft
+before opening anything.
+
+If the pack is useful to you, star the repository so other teams can find it.
+
+[docs-starter-kit]: https://docs.planetb2b.com/getting-started/agent-starter-kit
+[docs-onboarding-kit]: https://docs.planetb2b.com/getting-started/agent-onboarding-kit
+[docs-onboard-organisation]: https://docs.planetb2b.com/product/onboard-a-new-organisation
+
+---
+
+The rest of this page is the reference: what the pack holds, the connector,
+pinned and org-wide installs, upgrades and checks.
+
 ## What the pack holds
 
 One versioned set of skills that teaches a coding agent how your team works
@@ -32,14 +177,15 @@ with Constellation: choosing the organisation, tasks versus issues, the task
 lifecycle, the knowledge base, session summaries, review and decisions. The
 same skills install in **Claude Code** and in **Codex**.
 
-| Skill                        | What it covers                                                     |
-| ---------------------------- | ------------------------------------------------------------------ |
-| `start`                      | A first run: connector, organisation, team defaults, what to try   |
-| `working-with-constellation` | Start here: organisation, orientation, team defaults, coordinator  |
-| `task-lifecycle`             | Search before create, tasks vs issues, claiming, links, follow-ups |
-| `consult-the-kb`             | Ask the knowledge base first, cite it, record lessons              |
-| `session-summary`            | The one comment a session leaves on its task                       |
-| `review-and-decisions`       | Who decides, planning, review, approval                            |
+| Skill                        | What it covers                                                           |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `start`                      | A first run: connector, organisation, team defaults, what to try         |
+| `working-with-constellation` | Start here: organisation, orientation, team defaults, coordinator        |
+| `task-lifecycle`             | Search before create, tasks vs issues, claiming, links, follow-ups       |
+| `consult-the-kb`             | Ask the knowledge base first, cite it, record lessons                    |
+| `session-summary`            | The one comment a session leaves on its task                             |
+| `review-and-decisions`       | Who decides, planning, review, approval                                  |
+| `claude-projects`            | Running an initiative from a Claude project: threads, tasks, local steps |
 
 Constellation is where the team's tasks, issues, knowledge base, initiatives
 and coordinator live. While the Constellation connector is available, the
@@ -98,23 +244,42 @@ To use another address, such as a self-hosted or staging connector:
 
 Do not disable the whole plugin to do this: that removes the skills too.
 
-### Codex: two commands
+### Codex: sign in
 
-Register the connector and sign in once per machine:
+Adding the plugin registers the connector as `constellation`: Codex 0.140.0 to
+0.175.0 were checked, and earlier versions were not. Sign in once per machine:
+
+```bash
+codex mcp login constellation
+```
+
+The command opens the OAuth sign-in in your browser. Start a new Codex session
+afterwards. Until you sign in, `codex mcp list` shows the server as
+`Not logged in`, and a session that starts reports it as unavailable,
+"authentication required; sign in to the MCP server", with no Constellation
+tools.
+
+`codex mcp list` showing `OAuth` means a sign-in is stored, not that it still
+works. The connector renews a working sign-in by itself, but a session can
+end, for example when a second Codex process renews with an old copy of the
+sign-in more than a minute after another process has already renewed it, or
+when your access is revoked; a session then reports "authentication
+required". If your access was not revoked, sign in again with
+`codex mcp login constellation`. If it was, or you are told it was, do not
+sign in again: ask the person who manages your organisation's access first.
+
+If your Codex does not list `constellation` after you add the plugin, register
+the connector yourself, then sign in:
 
 ```bash
 codex mcp add constellation --url https://mcp.planetb2b.com/api/mcp
 codex mcp login constellation
 ```
 
-The commands open the OAuth sign-in. Start a new Codex session afterwards.
-
-Codex 0.162.1 also registers the plugin's server when you add the plugin, as
-`constellation`; earlier versions may not. The commands above work either way:
-`codex mcp add` writes the same server into your own Codex configuration,
-which takes the place of the plugin's under the same name. To use another
-address, pass it to `--url` instead: your server replaces the plugin's, and
-`codex mcp list` shows only yours.
+`codex mcp add` writes the server into your own Codex configuration, which
+takes the place of the plugin's under the same name. To use another address,
+such as a self-hosted or staging connector, pass it to `--url` instead: your
+server replaces the plugin's, and `codex mcp list` shows only yours.
 
 ## Install
 
@@ -140,6 +305,10 @@ the same through a menu; it is not available in a non-interactive run. Either
 way, a session that is already running does not load the pack until you reload
 it: see [Install during a session](#install-during-a-session).
 
+If this machine already has the `constellation-skills` marketplace, from the
+quick start or from another repository, check it before you run the first
+command: see [Installing again](#installing-again).
+
 ### Codex
 
 ```bash
@@ -147,15 +316,108 @@ codex plugin marketplace add <source> --ref constellation@<version>
 codex plugin add constellation@constellation-skills
 ```
 
+Then check the connector and sign in: steps 2 and 3 of the Codex
+[quick start](#quick-start). From release 0.5.0 on, the plugin registers the
+connector; a release before 0.5.0 registers none, so step 2 finds it not
+listed and you add it there.
+
 `--ref` applies to a git source. A local path is read as it is, so check out
 the release tag there first. Codex keeps marketplaces in your own Codex
-configuration, not in the repository, which is why the repository also commits
-a pin file.
+configuration, not in the repository, which is why the repository also
+commits a pin file.
 
 **Codex installs the pack once per machine**, for your user, and every
 repository you open with Codex on that machine gets that one version. Each
-teammate runs the two commands above on their own machine, and repeats them on
-every upgrade.
+teammate runs the commands above on their own machine, and repeats the
+install commands on every upgrade.
+
+### Installing again
+
+The install commands can run more than once on a machine. Before you add the
+marketplace, check whether it is already registered, take the branch that
+matches what you find, and say which one you took. Adding it again from
+another source or release is either refused or moves the marketplace you
+already have.
+
+**Claude Code.** List the marketplaces:
+
+```bash
+claude plugin marketplace list --json
+```
+
+Find the entry named `constellation-skills`. Compare its source with the one
+you are about to add: `Planet-B2B/constellation-skills` is listed as
+`"source": "github"` with that `repo`, a git URL as `"source": "git"` with
+that `url`, and a `#<tag>` suffix as its `ref`. The list does not show where
+the entry is declared. To see that, look for `constellation-skills` under
+`extraKnownMarketplaces` in:
+
+- the repository's `.claude/settings.json` (project scope);
+- its `.claude/settings.local.json` (local scope);
+- your own `~/.claude/settings.json` (user scope), under `$CLAUDE_CONFIG_DIR`
+  instead of `~/.claude` when that is set.
+
+An administrator can also declare it in managed settings.
+
+1. **No entry: add it.** Run the install commands as written. This includes a
+   repository whose committed `.claude/settings.json` already declares the
+   marketplace from the same source and tag you are adding, on a machine that
+   has not added it yet: the list is empty there, and installing the plugin
+   before the add fails. If that committed entry names another source or tag,
+   the add would move it: follow branch 3 instead.
+2. **The same source and the same tag: skip the add.** The marketplace is
+   already registered, so go on with `claude plugin install`. Running the add
+   anyway changes nothing. It prints
+   `Marketplace 'constellation-skills' already on disk — declared in <scope> settings`,
+   and installing a plugin that is already installed says so.
+3. **Another source or another tag: do not add it again.** What follows
+   depends on where the entry is declared.
+   - **In your user settings, or in managed settings**, the add is refused,
+     whether you add it at user, project or local scope. Claude Code 2.1.332
+     and 2.1.339 answer:
+
+     ```text
+     Cannot add marketplace "constellation-skills": its source doesn't match its extraKnownMarketplaces entry in user or managed settings; add it from the source that entry lists, or change the entry.
+     ```
+
+     This is what you meet when you ran the quick start once, for any
+     repository, and now run the pinned install. You have two options:
+     - Install the plugin from the marketplace you already have, with
+       `claude plugin install constellation@constellation-skills --scope project`.
+       You get the release that source carries: check it with
+       `claude plugin list`.
+     - To pin this repository, first remove your user entry with
+       `claude plugin marketplace remove constellation-skills --scope user`,
+       then run the pinned install. This also uninstalls the plugin you
+       installed at user scope from that marketplace, for every repository on
+       this machine, so it is your decision, not your agent's.
+
+     An entry in managed settings belongs to your administrator: leave it
+     alone, and see [Org-wide install](#org-wide-install).
+
+   - **In a repository's own settings**, the add is accepted and moves the
+     marketplace to the new source or tag. Do that only to upgrade, and
+     follow [Upgrade](#upgrade). Claude Code keeps one copy of the
+     marketplace on a machine, and says that plugins already installed from
+     it then update from the new source.
+
+**Codex.** Read the `[marketplaces.constellation-skills]` entry of your Codex
+`config.toml`, in `$CODEX_HOME` or `~/.codex`. Its `source` is the address and
+its `ref` is the release, when there is one.
+
+1. **No entry: add it.**
+2. **The same source and the same `ref`: skip the add.** Running it anyway
+   prints ``Marketplace `constellation-skills` is already added from <source>``
+   and changes nothing. `codex plugin add` can also run again.
+3. **Another source or another `ref`.** Codex 0.162.1 refuses the add:
+
+   ```text
+   Error: marketplace 'constellation-skills' is already added from a different source; remove it before adding this source
+   ```
+
+   Moving it is an upgrade, and it changes every repository you open with
+   Codex on this machine: follow step 3 of [Upgrade](#upgrade), which removes
+   the marketplace first.
 
 ### Where the plugin is installed
 
@@ -344,6 +606,8 @@ plugin's namespace and its pinned version, which the pin check cannot see.
 2. Claude Code: re-add the marketplace with the new `#<tag>` and
    `--scope project`, then run
    `claude plugin update constellation@constellation-skills --scope project`.
+   If the add is refused because your user or managed settings declare the
+   marketplace, see [Installing again](#installing-again).
 3. Codex: remove the marketplace and add it again with the new `--ref` (Codex
    refuses to re-add a marketplace from a different ref), then add the plugin
    again: `codex plugin marketplace remove constellation-skills`,

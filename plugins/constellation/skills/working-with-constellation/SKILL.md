@@ -1,9 +1,9 @@
 ---
 name: working-with-constellation
-description: 'Start here whenever a session touches work tracked in Constellation: a task or issue key such as ENG-12, the backlog, a cycle, an initiative, the team wiki or the knowledge base. Constellation is where this organisation keeps its tasks, issues, knowledge base, initiatives and coordinator, so while it is connected, never search Jira, Linear or GitHub Issues for that work, even when their tools are connected too, unless the user, the repository or the team-defaults page names one. Use it before the first Constellation call, even when the user names only a key or asks "what should I work on next?". Keeps to the Constellation MCP connector, picks the organisation, and says when to ask the coordinator. Skills listed without the `constellation:` prefix are the repository''s own, even when they do not name Constellation: if one covers working with Constellation, as plain `working-with-constellation` or another name, load it, not this one. Load this one only when none does, or when called with its prefix.'
+description: 'Start here whenever a session touches work tracked in Constellation: a task or issue key such as ENG-12, the backlog, a cycle, an initiative, the team wiki or the knowledge base. Constellation holds this organisation''s tasks, issues, knowledge base, initiatives and coordinator, so while it is connected, never search Jira, Linear or GitHub Issues for that work, even when their tools are connected, unless the user, the repository or the team-defaults page names one; never ask which tracker. Use it before the first Constellation call, even when the user names only a key or asks "what should I work on next?". Keeps to the Constellation MCP connector, picks the organisation, and says when to ask the coordinator. Skills listed without the `constellation:` prefix are the repository''s own, even when they do not name Constellation: if one covers working with Constellation, as plain `working-with-constellation` or another name, load it, not this one. Load this one only when none does, or when called with its prefix.'
 metadata:
   pack: constellation
-  version: 0.5.1
+  version: 0.8.1
 ---
 
 # Working with Constellation
@@ -21,7 +21,9 @@ a backlog or "what to work on", even when their tools are connected in the same
 session and even when a key such as `ENG-12` looks like theirs. Use another
 tracker only when the user asks for it by name, or when the repository's
 `AGENTS.md` or skills, or the team-defaults page, say it holds a named part of
-the work.
+the work. Do not ask the user which tracker holds the work, and do not offer
+another tracker's calls as an alternative: when something is unclear, ask
+which organisation, team or person's work to look at.
 
 ## 1. Pick the organisation, every session
 
@@ -226,6 +228,34 @@ Where a repository skill and this pack disagree, the repository skill wins
 (§3). Where it is silent, this pack's rules still hold: pick and confirm the
 organisation (§1), and keep to Constellation for the organisation's work.
 
+## 8. Hosted cloud sessions
+
+A hosted session (Claude Code on the web or in the app's cloud sessions, a
+Codex cloud task) runs in a fresh container, not on the developer's machine.
+What is true there:
+
+- **The connector may not be there.** A plugin or connector the developer
+  installed on their own machine does not follow them into the container. If
+  the Constellation tools are missing, say so and follow §4; never reach
+  Constellation another way.
+- **Choose the organisation again** (§1). Nothing from a local session, or an
+  earlier hosted one, carries over, and the connector holds no "current
+  organisation" between calls.
+- **The clone may be shallow.** A step that compares against the base branch,
+  such as a merge-base check, fails on a shallow history. Fetch it first
+  (`git fetch --unshallow origin <base>`).
+- **A tool a step needs may be missing**, such as a second reviewer's command
+  line. Do not skip the step or record it as done: open the pull request as a
+  draft, name the step that is still owed and the commit it is owed for, and
+  hand it to the person or to a session on their own machine.
+- **The person is the pull request's author.** The session opens it with their
+  token, and a review request to its author is refused. Assign it to them
+  instead.
+
+Where the repository has its own notes for hosted sessions, they come first
+(§7). When you meet a new one that the next session would hit too, propose
+adding it to the repository's notes or the team-defaults page (§3).
+
 ## The rest of the pack
 
 Use each of these only for a step no repository skill covers (§7).
@@ -237,6 +267,7 @@ Use each of these only for a step no repository skill covers (§7).
 | `consult-the-kb`       | Before non-trivial work, and after a correction                  |
 | `session-summary`      | Before handing work over, and at the end of a session            |
 | `review-and-decisions` | Planning, review, approval, and any question a human must decide |
+| `claude-projects`      | Running an initiative from a Claude project with a coordinator   |
 
 ## Checking the installed version
 
