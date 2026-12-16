@@ -3,13 +3,17 @@ name: review-and-decisions
 description: 'Who decides what on a Constellation team, and how an agent prepares work for a human to approve. Use when planning non-trivial work, answering review comments, asking for approval or a merge, or when a question needs a human decision ("which option should we take?"). Answer every review comment, never treat green checks as approval, and mark a task awaiting a decision instead of guessing. Skills listed without the `constellation:` prefix are the repository''s own, even when they do not name Constellation: if one covers review, approval or pull requests, as plain `review-and-decisions` or under another name, load it, not this one. Load this one only when none does, or when constellation:review-and-decisions is called by name.'
 metadata:
   pack: constellation
-  version: 0.8.1
+  version: 0.17.0
 ---
 
 # Review and decisions
 
 **Agents prepare; humans decide.** Your team-defaults page names who decides
 what. Where it is silent, use the defaults below.
+
+Every question you put to a human offers lettered answers, `a)`, `b)` and on,
+the recommended one first and marked "(recommended)", and "defer" last
+(`working-with-constellation` § 9).
 
 | Decision                                 | Default owner                          |
 | ---------------------------------------- | -------------------------------------- |
@@ -31,7 +35,8 @@ what. Where it is silent, use the defaults below.
   is already in flight across the initiative (`working-with-constellation`
   § 6).
 - When a recommendation is needed, give one, with its reasons, and end with
-  **one** question the human can answer yes or no.
+  **one** question whose first answer, marked "(recommended)", is your
+  recommendation, and whose last is "defer".
 
 ## When a human must decide
 
@@ -39,10 +44,14 @@ Do not guess on a product question. Say what is being decided and who should
 decide, and carry on with any work the answer does not block.
 
 - **If you are the task's assignee** and it is in progress, mark it as
-  awaiting a decision (`mark_awaiting_decision`). Only the assignee can.
+  awaiting a decision (`mark_awaiting_decision`). Only the assignee can. Pass
+  the lettered answers as its `options`, the recommended one first and
+  "defer" last, and a `brief` whose `contextSummary` says what is being
+  decided and why now, with `recommendedOptionIndex: 0`.
 - **If someone else is the assignee**, do not reassign the task just to raise
-  the question. Ask the user first; otherwise put the question under **Open
-  questions** in the session summary, naming who decides.
+  the question. Ask the user first; otherwise put the question, with its
+  lettered answers, under **Open questions** in the session summary, naming
+  who decides.
 
 ## Review
 
@@ -55,7 +64,10 @@ decide, and carry on with any work the answer does not block.
 ## Approval
 
 - **Passing checks are not approval.** Show the evidence (checks, open review
-  threads, reviewers' verdicts, the summary) and wait for an explicit yes.
+  threads, reviewers' verdicts, the summary) and ask for approval as a
+  lettered question: approve what the evidence covers, or send it back with
+  changes, whichever the evidence supports first and marked "(recommended)",
+  the other next, and "defer" last. Wait for an explicit answer.
 - **An approval covers what was approved.** If the deliverable changes after
   the yes, ask again.
 - **Production changes are rehearsed first** and signed off by a human who read

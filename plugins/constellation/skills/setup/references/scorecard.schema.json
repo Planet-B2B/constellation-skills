@@ -1,0 +1,451 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agentic adoption scorecard (setup skill, runbook Phase 0B)",
+  "description": "The machine-readable output of Phase 0B of the agentic adoption runbook, written by the setup skill to .agentsetup/scorecard.json in the repository. Ten dimensions, each scored 0 absent / 1 ad hoc / 2 documented / 3 enforced / 4 measured-and-improving. The readiness level is a default the setup takes, not a sign-off, and each dimension below its floor is a to-do item.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "release", "assessedOn", "dimensions", "facts", "readiness"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "release": {
+      "description": "The skill-pack release the setup ran from: the same facts as the pin.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pack", "version"],
+      "properties": {
+        "pack": {
+          "const": "constellation"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "treeDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "assessedOn": {
+      "description": "UTC date of the assessment.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "previous": {
+      "description": "assessedOn of the scorecard this run replaced, when the repository was assessed before. Lets a re-run show movement.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "dimensions": {
+      "description": "Exactly the ten runbook dimensions, in runbook order.",
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/dimension",
+          "properties": {
+            "id": {
+              "const": "context-discovery"
+            }
+          },
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/dimension",
+          "properties": {
+            "id": {
+              "const": "dev-environment"
+            }
+          },
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/dimension",
+          "properties": {
+            "id": {
+              "const": "work-specification"
+            }
+          },
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/dimension",
+          "properties": {
+            "id": {
+              "const": "tool-access"
+            }
+          },
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/dimension",
+          "properties": {
+            "id": {
+              "const": "security-boundaries"
+            }
+          },
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/dimension",
+          "properties": {
+            "id": {
+              "const": "testing"
+            }
+          },
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/dimension",
+          "properties": {
+            "id": {
+              "const": "review-governance"
+            }
+          },
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/dimension",
+          "properties": {
+            "id": {
+              "const": "knowledge"
+            }
+          },
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/dimension",
+          "properties": {
+            "id": {
+              "const": "observability"
+            }
+          },
+          "type": "object"
+        },
+        {
+          "$ref": "#/$defs/dimension",
+          "properties": {
+            "id": {
+              "const": "resilience"
+            }
+          },
+          "type": "object"
+        }
+      ],
+      "items": false
+    },
+    "facts": {
+      "description": "The qualitative facts the later phases need.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stack",
+        "existingGuidance",
+        "invariants",
+        "ci",
+        "tracker",
+        "reviewTooling",
+        "branchingModel"
+      ],
+      "properties": {
+        "stack": {
+          "description": "Languages, frameworks, build and test tools, and the repository layout.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "existingGuidance": {
+          "description": "Every agent or contributor guidance file found, by repository-relative path. These are consolidated, never overwritten.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "invariants": {
+          "description": "The 5-10 architecture invariants that must never be violated; they become the constitution.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "ci": {
+          "type": "string"
+        },
+        "tracker": {
+          "type": "string"
+        },
+        "reviewTooling": {
+          "type": "string"
+        },
+        "branchingModel": {
+          "type": "string"
+        },
+        "baseline": {
+          "description": "The pre-adoption baseline (runbook Phase 0C). The setup asks for no numbers: it records \"not measured\" and lists it under the defaults taken.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supported", "approved", "floorGaps"],
+      "properties": {
+        "supported": {
+          "description": "The highest level the dimensions support under the runbook's non-compensating floors.",
+          "$ref": "#/$defs/level"
+        },
+        "approved": {
+          "description": "The level agents work at. The setup takes pull-request creation as the default (source default) when no level is recorded; a person changes it afterwards (source person). The score informs the level; it does not decide it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level", "source", "approvedOn"],
+          "properties": {
+            "level": {
+              "$ref": "#/$defs/level"
+            },
+            "source": {
+              "enum": ["default", "person"]
+            },
+            "approver": {
+              "type": "string",
+              "minLength": 1
+            },
+            "approvedOn": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "overrides": {
+              "type": "array",
+              "items": {
+                "description": "A raised level or capabilities for named tasks, with a reason. It applies only to its tasks, never changes the floors and never contradicts the security defaults or the security step's answers.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["originalLevel", "tasks", "reason", "approver", "approvedOn", "ends"],
+                "anyOf": [
+                  {
+                    "required": ["grantedLevel"],
+                    "properties": {
+                      "grantedLevel": true
+                    }
+                  },
+                  {
+                    "required": ["grantedCapabilities"],
+                    "properties": {
+                      "grantedCapabilities": true
+                    }
+                  }
+                ],
+                "properties": {
+                  "originalLevel": {
+                    "$ref": "#/$defs/level"
+                  },
+                  "grantedLevel": {
+                    "$ref": "#/$defs/level"
+                  },
+                  "grantedCapabilities": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "tasks": {
+                    "description": "The task keys the override covers.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z0-9]*-\\d+$"
+                    }
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "approver": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "approvedOn": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "ends": {
+                    "description": "When the override ends: a date, or when the named tasks close.",
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["on"],
+                        "properties": {
+                          "on": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["whenTasksClose"],
+                        "properties": {
+                          "whenTasksClose": {
+                            "const": true
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "if": {
+            "properties": {
+              "source": {
+                "const": "person"
+              }
+            }
+          },
+          "then": {
+            "required": ["approver", "rationale"],
+            "properties": {
+              "approver": true,
+              "rationale": true
+            }
+          }
+        },
+        "floorGaps": {
+          "type": "array",
+          "items": {
+            "description": "A dimension below the floor of the approved level: a to-do item with its owner and next action, not a gate.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["dimension", "floor", "score", "owner", "nextAction"],
+            "properties": {
+              "dimension": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              },
+              "floor": {
+                "$ref": "#/$defs/score"
+              },
+              "score": {
+                "$ref": "#/$defs/score"
+              },
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "nextAction": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "level": {
+      "enum": [
+        "read-only-analysis",
+        "planning-and-recommendations",
+        "local-implementation",
+        "pr-creation",
+        "limited-autonomous-maintenance"
+      ]
+    },
+    "dimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "score",
+        "evidence",
+        "confidence",
+        "risk",
+        "target",
+        "owner",
+        "nextAction"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "score": {
+          "$ref": "#/$defs/score"
+        },
+        "evidence": {
+          "description": "Repository-relative paths or links that justify the score. Empty only when the score is 0.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "confidence": {
+          "enum": ["low", "medium", "high"]
+        },
+        "risk": {
+          "description": "What goes wrong if this dimension is left as it is.",
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "$ref": "#/$defs/score"
+        },
+        "owner": {
+          "description": "A role or a person, as the team names them.",
+          "type": "string",
+          "minLength": 1
+        },
+        "nextAction": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "score": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      }
+    }
+  }
+}

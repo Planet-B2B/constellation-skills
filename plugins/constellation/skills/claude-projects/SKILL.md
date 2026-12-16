@@ -1,9 +1,9 @@
 ---
 name: claude-projects
-description: 'Running a Constellation initiative from a Claude project, where a coordinator in the project chat starts one cloud thread per piece of work. Use when setting such a project up or linking it to an initiative, when a coordinator is about to start a thread, when naming or renaming a thread, when a thread starts, finishes or hands work over, when thread and task state disagree ("which threads are still open?"), and when a step needs the developer''s own machine, such as a second reviewer''s command line or the repository''s full pre-push checks. Covers linking the project and the initiative, task keys in thread titles, keeping threads and tasks in step, and handing steps to a local session. Skills listed without the `constellation:` prefix are the repository''s own: if one covers working from a Claude project, load it, not this one. Load this one only when none does, or when constellation:claude-projects is called by name.'
+description: 'Running a Constellation initiative from a Claude project, where a coordinator in the project chat starts one cloud thread per piece of work. Use when setting such a project up or linking it to an initiative, when a coordinator is about to start a thread, when naming or renaming a thread, when a thread starts, finishes or hands work over, when the person decides something, when thread and task state disagree ("which threads are still open?"), and when a step needs the developer''s own machine, such as a second reviewer''s command line or the repository''s full pre-push checks. Covers linking the project and the initiative, the initiative''s hub page, task keys in thread titles, keeping threads and tasks in step, where decisions go, and handing steps to a local session. Skills listed without the `constellation:` prefix are the repository''s own: if one covers working from a Claude project, load it, not this one. Load this one only when none does, or when constellation:claude-projects is called by name.'
 metadata:
   pack: constellation
-  version: 0.8.1
+  version: 0.17.0
 ---
 
 # Running an initiative from a Claude project
@@ -17,40 +17,96 @@ session** on the developer's own computer, for a step the container cannot run.
 
 Constellation stays the tracker (`working-with-constellation`). The Claude
 project is where the agents work; Constellation is where the work is recorded.
-This skill keeps the two in step. Where the repository has its own notes for
+A Claude project, its coordinator and its memory belong to one person: no
+teammate, no other tool and not Constellation's coordinator can read them.
+Constellation is the team's shared record, so anything another person or
+agent could need lives there, and the project keeps no knowledge of its own
+(§ 6). This skill keeps the two in step. Where the repository has its own notes for
 this setup, they come first, and the team-defaults page wins over this skill.
+Every question a coordinator or a thread asks the person, including a yes it
+waits for, takes the form below.
+
+**Questions.** Every question this skill has you ask the person follows
+`working-with-constellation` § 9, whether or not you loaded it. Ask one
+question, and letter its answers `a)`, `b)` and on, each saying what happens
+next. `a)` is the one recommended answer, written
+`a) <answer> (recommended): <why, in one line>`. There is always one: when
+nothing you can see favours an answer, recommend the one that changes least,
+or the first listed when they change the same, and say that nothing favours
+it. The last answer is `<letter>) Defer: <what stays undone>`.
 
 ## 1. Link the project and the initiative, once
 
 One Claude project serves one Constellation initiative. On the first run, or
-when the project's memory does not yet name its initiative:
+when the project's memory does not yet name its initiative, do every step.
+When memory names the initiative but no hub page, as in a project linked by an
+earlier version of this skill, do step 4 and the hub-page parts of steps 5
+and 6:
 
 1. Pick and confirm the organisation (`working-with-constellation` § 1).
    Every later thread confirms it again: ids saved below are hints to
    check, not a substitute for that step.
-2. Ask the person which initiative the project serves. Offer the ones
-   `list_initiatives` returns. Never create an initiative without their yes.
+2. Ask the person which initiative the project serves, with one lettered
+   answer for each initiative `list_initiatives` returns, the recommended one
+   first, and "defer" (`working-with-constellation` § 9). Never create an
+   initiative without their yes.
 3. Read it with `get_initiative_summary`. The projects it lists are those
    linked to the initiative, which can miss projects that hold only its
-   tagged epics, so ask the person which projects the work uses as well.
+   tagged epics, so ask the person which projects the work uses as well,
+   recommending the projects the initiative lists.
    Resolve each one with `find_project` to get its task-key prefix; never
    infer a prefix from a name, and ask about any project that does not
    resolve.
-4. Record the link on the project side. Save to project memory: the
-   organisation's id and tenant id, the initiative's name and id, where the
-   team-defaults page is, each Constellation project's prefix with what it
-   covers, and the team's claim rule. Offer the person a few lines for the
-   project's instructions that say the same, since instructions reach every
-   thread from its first turn and memory only when it is read.
-5. Record the link on the Constellation side. Give the person one line to add
+4. Find or start the initiative's **hub page**: one wiki page per initiative
+   that the team owns, holding its intent, standing rules, links to its open
+   epics and a decision log, newest first, each entry dated, naming who
+   decided and linking its task. The epics' state stays in Constellation; the
+   page links to them and never keeps its own list of what is in flight.
+   - A hub page is a `reference` page titled `Initiative hub: <initiative
+name>` whose frontmatter names the initiative's id. Other pages can
+     carry that id too, such as the summaries Constellation's coordinator
+     files after a consult, so the id alone does not make a page the hub,
+     and an archived page is never the hub. A page you start gets that
+     type, title and id.
+   - Find it before you create it. Follow the link in the initiative's
+     description first. Otherwise search for the initiative's name, or a
+     distinctive part of it when the name is long, since the search query
+     has a length limit (`search_pages`; a search may not match
+     frontmatter), open each
+     candidate with `get_page`, and keep only a page that meets all of the
+     above. When none or more than one matches, ask the person. An
+     initiative another person already runs from their own Claude project
+     has a hub, and this project adds a row to its table of projects, not a
+     second page. A page you start gets a slug no other page in its space
+     uses, so that a read by slug cannot find two pages.
+   - Check who can read it. A wiki space can reach more people than a
+     restricted project, so before you start a page or copy anything onto
+     it, apply the audience rule (§ 6) to the space and the page's
+     classification. Check too which classifications Constellation's coordinator
+     can read: when it cannot read the hub's, tell the person, and never
+     lower a classification only so that it can.
+   - A new page needs the person's yes.
+5. Record the link on the project side. Save to project memory only
+   pointers: the organisation's id and tenant id, the initiative's name and
+   id, the hub page's id (its UUID: read and write the page by that id,
+   since a slug can match more than one page) with its slug and space for
+   consults, the team-defaults page, and each
+   Constellation project's key prefix. What each project covers and the
+   team's claim rule are rules, so they stay on the hub page or the
+   team-defaults page, and memory points there. Offer the person a
+   few lines for the project's instructions that say the same, and that every
+   thread reads the hub page and records decisions there, since instructions
+   reach every thread from its first turn and memory only when it is read.
+6. Record the link on the Constellation side. Give the person one line to add
    to the initiative's description in Constellation's editor, naming the
    Claude project and saying its threads are titled with task keys. Do not
    write it with `update_initiative` yourself: that call replaces the whole
    description, and the text the tools read back is a lossy rendering of it
    (mentions and tables can be flattened), so writing it back can damage
    what others wrote. Write it yourself only when the description is empty,
-   and with the person's yes.
-6. Group the work in epics: one epic per stream of work, tagged to the
+   and with the person's yes. The line names the hub page only when the
+   audience rule (§ 6) allows it.
+7. Group the work in epics: one epic per stream of work, tagged to the
    initiative, with its tasks under it (`task-lifecycle`). An epic is what a
    long-running thread or a set of related threads hangs on.
 
@@ -125,6 +181,12 @@ incomplete, it says which.
 
 ## 4. Steps that need the developer's machine
 
+A thread whose project holds several repositories may start in the
+directory above them. A repository's own settings, hooks and skills load
+from inside its checkout, so the thread moves into the checkout before it
+works there, and runs the repository's session checks itself when they
+did not run at start.
+
 A cloud thread's container has the repository, the package manager and the
 tracker. It lacks what a developer set up by hand: a second reviewer's command
 line (such as Codex), credentials for a local service, an operating system
@@ -179,27 +241,80 @@ API's rate limit for every session sharing the person's token.
 
 ## 5. Two coordinators
 
-The **project coordinator** routes the person's asks to threads, keeps the
-project's memory and summarises results in the project chat.
+The **project coordinator** routes the person's asks to threads and
+summarises results in the project chat. It is private to the person.
 **Constellation's coordinator** (`consult_coordinator`) answers questions
-across the initiative and keeps each answer in the team's record.
+across the initiative for the whole team, and keeps each answer in the
+initiative's decision log.
 
-The project coordinator consults Constellation's, passing the initiative's id,
-before it starts a thread for non-trivial work ("is this already in flight?")
-and when the person asks what to do next (`working-with-constellation` § 6).
-A decision the person makes in the project chat that changes a task goes onto
-that task as a comment, because the project chat is not the team's record.
+The project coordinator reads the hub page (§ 1) before it routes work, and
+consults Constellation's coordinator before it starts a thread for
+non-trivial work ("is this already in flight?") and when the person asks what
+to do next (`working-with-constellation` § 6). A consult passes the
+initiative's id. When the coordinator can read the hub page and the
+audience rule (§ 6) allows it, the consult also names it by its slug and
+space and asks the coordinator to read it: the coordinator does not find the
+page on its own.
 
-## 6. Memory, and where lessons go
+Check what Constellation's coordinator can read before you rely on it. Its
+tools may skip task comments, and may read only some wiki spaces or
+classifications. When the hub is out of its reach, or the audience rule
+does not allow naming it, leave the hub's name, slug and content out of the
+consult and tell the person in the thread instead. When the coordinator's answer shows it
+could not read the hub, say so to the person rather than rely on that
+answer. A decision the person makes in the
+project chat goes to two places, in the same turn:
 
-Project memory holds what the next thread would otherwise have to ask: the
-links from § 1, the person's standing rules, and pointers. It never holds task
-state (that is Constellation's), nor facts the repository already records.
+- onto the task it changes, as a comment, because the project chat is not
+  the team's record; and
+- onto the hub page's decision log, one dated line naming who decided and
+  linking the task, so the team, and Constellation's coordinator where it
+  can read the page, see it. Before writing, read the page by its id and
+  check it is still the initiative's hub (§ 1). When the audience rule
+  (§ 6) does not allow the task on the hub, the decision stays on the task
+  alone, with no line and no link or key on the hub.
 
-When a thread loses time to something every session would hit, such as a
-missing tool, a failing install step or a refused API call, saving it to
-project memory helps only this project. Propose it for the repository's agent
-notes, or for the team-defaults page, so that every team and session sees it.
+Keep the hub short enough for Constellation's coordinator to read whole:
+its tools may cut off a long page entirely rather than return the start.
+When the decision log grows long, move its older entries to a linked
+history page with the same classification, and keep the newest on the hub.
+
+A decision about no single task goes only to the hub page. The coordinator
+writes these itself; the thread that owns a task records the decisions taken
+inside that thread the same way.
+
+## 6. Where each fact lives
+
+The project's memory, its chat and its files are visible to one person.
+Anything a teammate, another tool or Constellation's coordinator could need
+is written to Constellation first; memory keeps a pointer to it, never the
+only copy.
+
+**The audience rule.** Name, link or quote the initiative, the hub page or a
+task only in a place where everyone who can read that place may also see
+it; this includes the initiative's name, id and intent on the hub page. The
+places this skill writes to are the hub page, task comments, the
+initiative's description and consults. A consult's question is kept: it can
+be listed to anyone who can read the initiative, and filed back to the wiki
+as a page at a lower classification, so its readers include the wiki's.
+Two audiences can
+overlap without one containing the other: guests, for example, can be given
+an initiative while the wiki refuses every guest. When you cannot confirm
+it, leave the name, link and content out, and tell the person in the thread.
+
+| Fact                                                                                         | Where it lives                                                           |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| A task's state, claim, hand-over and the decisions about it                                  | the task: status, assignee, comments, session summary                    |
+| A decision about the initiative, a standing rule for this stream of work                     | the hub page (§ 1)                                                       |
+| What is in flight                                                                            | the initiative's epics and tasks, which the hub page links to            |
+| How the whole team works                                                                     | the team-defaults page                                                   |
+| A gotcha every session would hit: a missing tool, a failing install step, a refused API call | the repository's agent notes, by pull request, or the team-defaults page |
+| Ids, slugs and links that save the next thread a lookup; the person's private notes          | project memory                                                           |
+
+Project memory never holds task state, a decision or a rule that exists
+nowhere else, nor facts the repository already records. When the coordinator
+finds such a fact in memory, it proposes moving it to its place above and
+leaves a pointer behind.
 
 ## 7. Who approves
 

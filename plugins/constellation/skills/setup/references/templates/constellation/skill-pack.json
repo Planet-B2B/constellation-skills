@@ -1,0 +1,6 @@
+{
+  "pack": "{{PACK_NAME}}",
+  "version": "{{PACK_VERSION}}",
+  "commit": "{{PACK_COMMIT}}",
+  "treeDigest": "{{PACK_TREE_DIGEST}}"
+}

@@ -1,0 +1,11 @@
+# Codex settings for this repository. AGENTS.md holds the rules; this file only
+# sets how Codex runs here. Codex applies a project configuration once the
+# repository is trusted.
+
+# Workspace-scoped writes, approvals on request, network off unless a task needs
+# an approved destination.
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+
+[sandbox_workspace_write]
+network_access = false

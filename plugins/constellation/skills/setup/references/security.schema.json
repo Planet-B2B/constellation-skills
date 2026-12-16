@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Security step answers",
+  "description": "The answers to the opt-in security step's three questions, written to .agentsetup/security.json and committed with the setup pull request. Every later run reads it before anything else in the repository and follows it. It holds no secret. After a no or a deferral to question 1 the setup asks nothing more, so the record holds question 1 alone.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "recordedOn", "codeToProvider"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "recordedOn": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "codeToProvider": {
+      "description": "Question 1: may the agent send this repository's code to the provider of the running coding agent. A run by an agent of another provider asks it again.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "answer"],
+      "properties": {
+        "provider": {
+          "description": "The model provider the question was asked for.",
+          "type": "string",
+          "minLength": 1
+        },
+        "answer": {
+          "enum": ["yes", "no", "deferred"]
+        }
+      }
+    },
+    "excludedPaths": {
+      "description": "Question 2: the paths the agent must never read. They are left out of every scan and named in AGENTS.md.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["answer", "paths"],
+      "properties": {
+        "answer": {
+          "enum": ["none", "paths", "deferred"]
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^/]"
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "answer": {
+            "const": "paths"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "paths": {
+            "minItems": 1,
+            "type": "array"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "paths": {
+            "maxItems": 0,
+            "type": "array"
+          }
+        }
+      }
+    },
+    "destructiveApprover": {
+      "description": "Question 3: who approves deletes, migrations and deploys. AGENTS.md names them; deferred keeps \"a person\".",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["answer"],
+      "properties": {
+        "answer": {
+          "enum": ["named", "deferred"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "answer": {
+            "const": "named"
+          }
+        }
+      },
+      "then": {
+        "required": ["name"],
+        "properties": {
+          "name": true
+        }
+      },
+      "else": {
+        "not": {
+          "required": ["name"]
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "codeToProvider": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "const": "yes"
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "required": ["excludedPaths", "destructiveApprover"],
+    "properties": {
+      "excludedPaths": true,
+      "destructiveApprover": true
+    }
+  },
+  "else": {
+    "properties": {
+      "excludedPaths": false,
+      "destructiveApprover": false
+    }
+  }
+}

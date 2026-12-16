@@ -1,0 +1,73 @@
+# The setup checklist
+
+One list for the setup and for Project Tracker's **Getting started** page. The
+page shows six steps for each person; they are the items marked
+"(Getting started page)" below, with the same ids and titles, in the same
+order. The setup adds the organisation's and the repository's items around
+them, under its four phases. A test keeps the two lists equal: change an id,
+a title or the order on one side only and it fails.
+
+Each item names what makes it done and the readiness check that shows it
+([`readiness.md`](readiness.md)). Phase 4 ends by pointing the person at the
+page's next step not done.
+
+Each item's line has this shape, which the test reads:
+``- `<id>`: **<title>**``, then "(Getting started page)" for a page step,
+then a dash and what makes it done.
+
+## Phase 1 of 4: connect
+
+- `pack-installed`: **Install the pack once on this machine** — one install,
+  at user scope in Claude Code, at the release the repository pins. Check 8.
+- `connect-agent`: **Connect your agent** (Getting started page) — the
+  connector answers, signed in as you. Check 1.
+- `organisation`: **Work in your own organisation** — the organisation the
+  sign-in belongs to, confirmed with a scoped read. Check 2.
+- `cloud-sessions`: **Add the pack to cloud sessions** — the Claude
+  organisation's Owner adds it to managed settings, or each person to their
+  account. Check 13.
+
+## Phase 2 of 4: organisation and project
+
+- `github-app`: **Link the repository through the GitHub App** — the App holds
+  the repository and a merge closes the task it names. Check 4.
+- `team-defaults`: **Read the team defaults** (Getting started page) — one
+  team-defaults page says how the team works, and you can read it. Check 9.
+- `find-project`: **Find your project** (Getting started page) — the
+  repository's tasks land in a project. Check 5.
+- `claim-path`: **Know how to claim a task** — one claim rule, the same in the
+  workspace and the team defaults. Check 3.
+- `active-cycle`: **Have a cycle for the work** — when the team plans in
+  cycles, an active cycle covers the project. Check 12.
+- `setup-epic`: **Track the setup in one epic** — the setup epic exists, and
+  is tagged to an initiative. Check 16.
+
+## Phase 3 of 4: repository
+
+- `secret-scan`: **Scan the repository for secrets** — the scan ran, and each
+  finding has a decision. Check 17.
+- `agents-md`: **Tell agents the repository's rules** — `AGENTS.md` names
+  where the work lives, the team defaults, the pin and the spec rule; each
+  agent's own file defers to it. Checks 6 and 7.
+- `check-commands`: **Make the checks runnable** — every check command's tool
+  is installed, and CI runs the checks on pull requests. Checks 18 and 19.
+- `pack-pinned`: **Pin the pack release** — `.constellation/skill-pack.json`
+  names the release installed. Check 8.
+- `allowed-commands`: **Let agents read Constellation without a prompt** —
+  the connector's read tools are allowed in `.claude/settings.json`. Check 20.
+
+## Phase 4 of 4: first task and pull request
+
+- `first-task`: **Pick or file your first task** (Getting started page) — you
+  have a task; the setup task makes this true.
+- `setup-pr`: **Open the setup pull request with its key** — the pull
+  request's title ends with the setup task's key.
+- `delivery`: **See the merge close the task** — the task moved when its pull
+  request opened, and closes when a person merges. Check 14.
+- `planning`: **Learn how the team plans** (Getting started page) — you know
+  how the team estimates and plans its cycles: the `task-lifecycle` skill's
+  § 8.
+- `docs`: **Find the docs** (Getting started page) — the guide says what
+  Constellation can do and how a team adopts it.
+- `monitoring-consent`: **Answer the monitoring question** — consent, refusal
+  or "defer", recorded with the setup.

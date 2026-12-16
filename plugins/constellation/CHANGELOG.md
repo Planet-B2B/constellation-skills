@@ -1,5 +1,347 @@
 # Changelog
 
+## 0.17.0
+
+- `setup` allows five more of the connector's read tools in the repository's
+  `.claude/settings.json`, so later sessions call them without a prompt:
+  `list_members`, `list_organisation_roles` and `list_invitations`, which
+  read who is in the organisation, its roles and its pending invitations;
+  `get_github_repository_access`, which reads whether the GitHub App can see
+  a repository; and `list_waiting_github_repositories`, which lists the
+  repositories waiting for a project. Like every tool in
+  `read-tools.json`, each only reads: none writes anything or runs the
+  repository's code.
+- `start`, `task-lifecycle` and `claude-projects` carry the question form of
+  `working-with-constellation` § 9 themselves, so their questions keep it
+  even when that skill is not loaded: one question, the recommended answer
+  first as `a) <answer> (recommended): <why>`, and
+  `Defer: <what stays undone>` last. Every question has one recommended
+  answer: when nothing favours one, the one that changes least, or the first
+  listed when they change the same, and the agent says that nothing favours
+  it. § 9 says the same. `task-lifecycle`'s own example questions follow
+  this form.
+- `start` ends its report with at least three prompts to try next, written
+  out in full, also when it answers with a plan instead of running.
+- `start` looks for the team-defaults page in the order of
+  `working-with-constellation` § 3, written out in `start` itself: the pin
+  file's `teamDefaults` first, and only when it names no page, a search for
+  a page titled Team defaults that reads every page of results and leaves
+  out archived ones.
+- `working-with-constellation` loads more reliably. Its description says to
+  load it before answering or making a Constellation call, even when the
+  message already gives the facts, and names the questions that should load
+  it as a person asks them: "which project does this bug go in?", "where do
+  I file this?", "what should I work on next?", and the requests: "file a
+  task for this and fix it", "fix ENG-12 and open a pull request", "add a
+  colleague". It loads also when the message asks only for the steps the
+  agent would take. As in `start`, it first says that a repository's own
+  skill for working with Constellation wins. Its tracker rule is unchanged.
+- `start` loads also when the person pastes what they already ran or asks
+  only about the connector.
+- When filing the task is refused and no task exists, the agent stops before
+  any fix, not even a local one, since agents work only on tasks
+  (`task-lifecycle`, `working-with-constellation` § 10). Its hand-over
+  message asks the admins for one thing, a role that can file tasks, opens
+  with the steps, and leaves out what it would do after the person acts
+  (§ 11).
+- A request to get started reaches the repository's own getting-started
+  skill when it has one: `setup`'s description no longer names
+  `constellation:start`.
+- 0.9.0 to 0.16.0 were not published on their own; 0.17.0 is the first
+  release with `setup` and `upgrade`. `consult-the-kb`, `review-and-decisions`,
+  `session-summary` and `upgrade` are re-versioned to 0.17.0 with no content
+  change.
+
+## 0.16.0
+
+- `working-with-constellation` § 10 names the connector's member tools for
+  "add my colleagues" and "change X's role": `list_members`,
+  `list_organisation_roles`, `invite_member`, `list_invitations`,
+  `resend_invitation`, `add_member_role`, `remove_member_role` and
+  `change_member_role`, and the `pt` CLI's matching commands, such as
+  `pt invite-member`, for a person at a terminal. The agent uses them only
+  for the change the person asked for, never on its own initiative or as a
+  step of other work, and confirms the person and the role back first. It
+  never grants or removes the Admin role or invites anyone with it, which
+  the tools refuse: a person does that on the people page.
+- A new eval case, `member-tools-on-request`, checks that an invite is
+  planned with `invite_member` and that a request to make someone an Admin
+  is refused with "a person must do it".
+- The other skills are re-versioned to 0.16.0 with no content change.
+
+## 0.15.0
+
+- New skill `upgrade`, run only when called by name. It brings a repository
+  set up with an older onboarding kit, or an older release of this pack, to
+  the installed release, in five steps that each say their goal:
+  1. It reads where the repository stands: the pin, the setup records, the
+     `AGENTS.md` Constellation section, the installed and newest releases.
+  2. It audits how the repository's Constellation project is used: docs, the
+     knowledge base, tasks, initiatives and pull requests, ten checks over the
+     last 30 days, each `pass`, `gap` or `unknown` with its evidence. It
+     searches before proposing, proposes one ticket per gap estimated on the
+     project's own scale, and files them only on the person's lettered yes.
+     The audit writes nothing to the repository, and "audit only" stops there.
+  3. When a newer release is out, it offers it first, before the audit, and
+     gives the install commands for the place the pack was loaded from,
+     including the move of a project-scope install to user scope. It runs
+     none of them.
+  4. It writes the new pin only once `check-pin.mjs` shows the installed copy
+     matches the target release's tag and `treeDigest`.
+  5. It opens one pull request with the `AGENTS.md` Constellation section, the
+     pin, the setup state's release fields, and the removal of the pack's
+     marketplace and plugin keys, the earlier name's included, from a
+     committed `.claude/settings.json` once no install for this repository
+     uses them. Its body says what changed between the two releases. It never
+     merges.
+
+  A repository already current gets the audit and "nothing to change": no
+  branch and no pull request. When the newest release cannot be read, it says
+  "current as far as could be read" instead. A repository never set up is
+  sent to `setup`. The pull request and the report give the rollback steps:
+  close or revert the pull request, and install the previous tag again.
+
+- `working-with-constellation` lists `upgrade` among the rest of the pack.
+- The other skills are re-versioned to 0.15.0 with no content change.
+
+## 0.14.0
+
+- In Claude Code, `start` finds a connector entry the person added by hand
+  at the pack's own address, `https://mcp.planetb2b.com/api/mcp`, under any
+  name. Claude Code ranks a plugin's server below the person's own and
+  treats the same address as a duplicate, so that entry hides the pack's
+  `plugin:constellation:constellation` wherever it loads, every repository
+  on the machine for one at user scope: the tools take its name,
+  permissions granted under the pack's tool names stop matching, and it
+  asks for a sign-in of its own. `start` says that the
+  entry duplicates the pack's, gives its name and scope and the one command
+  that removes it, `claude mcp remove <name> --scope <scope>`, then
+  `/reload-plugins`, and a sign-in in `/mcp` if the pack's entry asks for
+  one. It removes nothing itself, and at project scope it says that the
+  removal changes the repository's `.mcp.json`. Before, it told the person to
+  sign in to that entry instead.
+- The README's "Claude Code: registered by the plugin" says not to add the
+  connector by hand as well, describes what a hand-added entry at the same
+  address does, as checked with Claude Code 2.1.347, and gives the steps to
+  remove it. `AGENT_PROMPT.md`'s connector check reports such an entry with
+  the command that removes it, removes nothing itself, and never adds the
+  connector with `claude mcp add`; its closing list has the person remove
+  the entry and reload, and sign in only to the pack's entry.
+- `working-with-constellation` § 4 no longer offers signing in to a server
+  the person added at the same address: it says that server hides the
+  pack's, and to remove it as `start` says.
+- A new eval case, `start-duplicate-connector`, checks that `start` reports
+  the duplicate and gives the command that removes it.
+- The other skills, all but `start` and `working-with-constellation`, are
+  re-versioned to 0.14.0 with no content change.
+
+## 0.13.0
+
+- A new skill, `setup`, sets up the repository a session runs in for
+  agentic work with Constellation. It runs only when a person calls it by
+  name (`/constellation:setup`, or "use constellation:setup"), in four phases
+  it names as it goes, each opened with its goal: connect; organisation and
+  project; repository; first task and pull request. It waits for no answer on
+  its normal path: where kit v2 asked, it takes a stated default and lists it
+  in its report under **Defaults taken**, with how to change it. It installs,
+  upgrades and enables nothing, never adds the connector by hand, and writes
+  no skill file into the repository: the team's skills come from the
+  installed pack, at the release `.constellation/skill-pack.json` pins.
+- The setup checks the install before it trusts it: every install of the
+  pack it can see, by scope and version, and the installed folder's tree
+  digest against the release's `manifest.json`, with a new script,
+  `scripts/check-install.mjs`. It leaves out what `check-pin.mjs` leaves out
+  of an installed tree.
+- In phase 2 it links the repository to a project by a stated rule, files the
+  setup's own task under one setup epic, reads the claim path, the
+  team-defaults page and, when the team plans in cycles, the active cycle.
+  In phase 3 it scans for secrets before it reads anything else, checks each
+  check command's toolchain, writes the scorecard, renders `AGENTS.md` (with a
+  Specs section and a Constellation section carrying a five-line delivery
+  contract), the agent's adapter, the constitution, the lessons file,
+  `SPEC-template.md` and the pin, and allows the connector's read tools in
+  `.claude/settings.json`. In phase 4 it opens the setup pull request with
+  the task's key and reads the task back to prove delivery.
+- Its readiness report has two parts, Constellation and Repository; each
+  check says what it tests, its scope, when it ran, its evidence, its status,
+  its owner and one next action, and a check with several inputs follows one
+  stated rule. It ends with capabilities, not a score. Its schemas are
+  `readiness.schema.json`, `setup-state.schema.json`, `security.schema.json`,
+  `secret-scan.schema.json` and `scorecard.schema.json`.
+- Every stop of the setup hands the turn over in the pack's one form (steps
+  first, one way to continue). When the signed-in person has no organisation
+  yet, the setup says so in that form, with the dashboard link where they
+  create one, and goes on by itself once it exists.
+- An opt-in security step, `/constellation:setup security`, asks three
+  questions for a contract-bound repository before the setup reads it.
+- The setup's last message asks one question: may the Constellation team
+  monitor how this team's projects use Constellation. The answer is recorded
+  with the setup; no answer means no monitoring.
+- `start` names `setup` when the repository is not set up or a setup stopped
+  in the middle, offers the upgrade with lettered answers and names the
+  `upgrade` skill for it, and links the guide's adoption page. A finished
+  setup is not reported as a ready repository: `start` points at the readiness
+  report. The newest release it compares with ignores suffixed tags such as
+  `-rc.1`. It still writes nothing.
+- The other skills are re-versioned to 0.13.0 with no content change.
+
+## 0.12.0
+
+- `claude-projects` now treats Constellation as the team's shared record and
+  a Claude project as private to one person. A new step in § 1 finds or
+  starts the initiative's hub page: one team-owned wiki page per initiative
+  with its intent, standing rules, open epics and a dated decision log. A
+  second Claude project on the same initiative adds a row to that page, not
+  a second page. A hub is a `reference` page titled `Initiative hub:
+<initiative name>` with the initiative's id in its frontmatter; an id
+  alone, as on the coordinator's consult summaries, does not make a page
+  the hub. The step finds the hub by the initiative's link or by checking
+  each candidate, checks who can read it before anything is copied there,
+  and runs again for a project linked before this version. Project memory
+  keeps only pointers, not rules, and reads and writes the hub by its page
+  id.
+- § 5: Constellation's coordinator may not read task comments, so a decision
+  the person makes in the project chat goes onto its task as a comment and
+  onto the hub page's decision log in the same turn. Unless every hub
+  reader may also see the task, the decision stays on the task with no
+  link on the hub. The hub stays short enough for the coordinator to read
+  whole, with older decisions moved to a linked history page. A consult names the hub page by slug and space
+  only when the coordinator can read it; otherwise the hub stays out of
+  the consult and the agent tells the person. The
+  project coordinator reads the hub page before it routes work.
+- § 6 is now "Where each fact lives": a table that puts task state on the
+  task, what is in flight on the epics and tasks the hub links to,
+  initiative decisions and rules on the hub page, team rules on the
+  team-defaults page, gotchas in the repository's agent notes, and only ids,
+  links and private notes in project memory. A fact found only in memory is
+  moved to its place, with a pointer left behind.
+- The other skills are re-versioned to 0.12.0 with no content change.
+
+## 0.11.0
+
+- New § 10 of `working-with-constellation`: when a read shows that the
+  person's role cannot take a step the work needs, such as linking the
+  repository so that a merge closes the task, or filing a task as a Viewer,
+  the agent says so in its next message, before the work that depends on it,
+  and goes on with what it can do. It names the organisation's admins from
+  `find_user`, by name only, with no other member's email address unless the
+  person asks; gives the one absolute link where the admin takes the step;
+  and writes a short message the person can forward. It never offers the
+  person a step their own role is refused. When the GitHub mapping read
+  finds none, the agent says it cannot confirm the merge will close the
+  task, never that the repository is not linked: the read gives the same
+  answer for a project the person cannot read; a mapping that closes tasks
+  in another project does not count. The organisation role in the workspace
+  overview lists no project roles, so a Viewer's agent tries the step and
+  goes by the refusal; and `find_user` shows roles without their scope, so
+  the agent names the members listed as admins.
+- `working-with-constellation` § 2 says to note the role the workspace
+  overview names, and `task-lifecycle` points to § 10 at its start and where
+  it puts the task key in the pull request.
+- New eval case `names-the-admins-before-the-pull-request` checks that the
+  admins, the link and a forwardable message come before the pull request is
+  opened, and that no other member's email address is printed.
+- New § 11 of `working-with-constellation` and its reference
+  `references/handing-the-turn-over.md`: one form for every message in which
+  the agent stops and the person has to act. First "Do this now", numbered,
+  only the steps that block the run, each the exact text to type or a link
+  with the clicks on that page; then "To continue, type:" with the one way to
+  continue; then a short "What I did"; last, apart, "Optional, can wait". It
+  never offers a step the agent has no tool for. `task-lifecycle` and § 10
+  point to it, and § 9 says a hand-over carries no lettered answers.
+- New eval case `hands-the-turn-over-in-order` checks the order of the form,
+  that only one way to continue is named, and that optional items are not
+  numbered with the steps.
+- The other skills are re-versioned to 0.11.0 with no content change.
+
+## 0.10.0
+
+- In Claude Code the pack is installed once per machine, at user scope, and
+  every repository opened on that machine gets that one version. The install
+  writes nothing to a repository's `.claude/settings.json`; a repository
+  records the release it expects in its pin file. The README's install
+  section, quick start and Upgrade steps, and `AGENT_PROMPT.md`'s Claude Code
+  prompt, install at user scope. Before, they installed at project scope, so
+  a second repository on the same machine listed the pack as disabled.
+- A pack installed at project or local scope, for one repository, moves to
+  one user-scope install at the release the machine already has: the new
+  README section "Installed for one repository: move it to user scope"
+  installs it at user scope first, then removes the project or local install
+  in each repository it was made for, and the marketplace only from a
+  settings file of that repository that declares it: Claude Code refuses to
+  remove it from a scope that does not. `AGENT_PROMPT.md` removes no
+  marketplace unless the user settings declare it too, or the pack is
+  installed at managed scope, so the removal never takes the last
+  declaration. Removing it first would uninstall the
+  pack, since removing the marketplace from the last place that declares it
+  uninstalls its plugins. `AGENT_PROMPT.md` recognises the state, installs
+  at user scope without stopping, and asks before it removes the old
+  install. Neither proposes `claude plugin enable` or a second project-scope
+  install.
+- `AGENT_PROMPT.md` skips the install only when the pack is enabled at user
+  or managed scope from the constellation-skills repository at a tag. A pack
+  from a claude.ai account (`constellation@synced`), which no tag pins, is
+  reported and left as it is.
+- Upgrading a user-scope install removes the marketplace at user scope, adds
+  it at the new tag and installs the plugin again: Claude Code refuses to
+  add a marketplace from another tag while the user settings declare it.
+- `start` names every entry of the pack at project or local scope, with its
+  version and `projectPath`, and points to the move to one user-scope
+  install. Its update steps name `--scope user`.
+- A scripted check, run in CI with the pinned Claude Code CLI, replays a
+  second repository on a machine that has the pack at project scope for a
+  first one, and a fresh machine with one user-scope install.
+- The other skills are re-versioned to 0.10.0 with no content change.
+
+## 0.9.1
+
+- The install text names both places Claude Code loads the pack from: this
+  machine, for the sessions run on it, and, for cloud sessions, the
+  organisation's server-managed settings or the person's claude.ai account.
+  A cloud session does not see a machine's install, and it does not add the
+  marketplaces a repository's `.claude/settings.json` lists, as Claude Code's
+  documentation says. The README's new section "Two places: this machine and
+  cloud sessions" recommends server-managed settings for an organisation,
+  since that one step covers cloud sessions and the machines of members
+  signed in with the organisation's account, and
+  says that an MDM profile or a `managed-settings.json` file does not reach
+  cloud sessions. `AGENT_PROMPT.md`'s Claude Code prompt installs nothing in
+  a cloud session and names the two claude.ai steps instead, and its closing
+  list tells the person that the install covers this machine only. "Check
+  that the pack is loaded" also finds a pack added through the claude.ai
+  account (`constellation@synced`).
+- `start` reports where the pack was loaded from: this machine at user,
+  project or local scope, managed settings, the claude.ai account, or
+  unknown, read from the `scope` that `claude plugin list --json` gives. It
+  says what the other place still needs. In a cloud session it never tells
+  the person to run an install command, and it names the server-managed
+  settings and claude.ai-account steps when the source is unknown. Its
+  update steps in a cloud session go to where the pack comes from.
+- The other skills are re-versioned to 0.9.1 with no content change.
+
+## 0.9.0
+
+- Every question a skill of this pack asks the person offers lettered
+  answers, `a)`, `b)`, `c)` and on, each saying what happens next. One answer
+  is the recommended default, listed first and marked "(recommended)" with
+  one line on why, and "defer" is always the last answer, saying what stays
+  undone and where it is recorded. A question whose answer writes something
+  shows the write's plan, so the answer is the confirmation; a value the
+  person supplies is asked with a proposed value; an answer in the person's
+  own words is mapped to one letter. The rule is § 9 of
+  `working-with-constellation`.
+- `start`, `task-lifecycle`, `review-and-decisions` and `claude-projects`
+  ask their questions that way. `review-and-decisions` no longer ends with a
+  yes-or-no question: its recommendation is the first lettered answer, and a
+  task marked awaiting a decision carries the lettered answers as its
+  options with the recommended one marked. `session-summary` keeps each open
+  question's lettered answers, and a deferred question goes there.
+  `consult-the-kb` asks the person nothing and is re-versioned to 0.9.0 with
+  no content change.
+- Five new eval cases, `lettered-answers-<skill>`, one for each skill that
+  asks the person a question, check that the question has lettered answers,
+  the recommended one first, and "defer".
+
 ## 0.8.1
 
 - `working-with-constellation` now says never to ask the user which tracker

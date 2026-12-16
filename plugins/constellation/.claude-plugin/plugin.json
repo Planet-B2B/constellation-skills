@@ -1,6 +1,6 @@
 {
   "name": "constellation",
-  "version": "0.8.1",
+  "version": "0.17.0",
   "description": "How an agent works with Constellation: getting started, choosing the organisation, tasks versus issues, the task lifecycle, the knowledge base, session summaries, review and decisions, and running an initiative from a Claude project.",
   "author": {
     "name": "Constellation"

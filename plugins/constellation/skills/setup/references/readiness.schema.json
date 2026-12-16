@@ -1,0 +1,1900 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Constellation readiness report",
+  "description": "The readiness report the setup skill writes to .agentsetup/readiness.json, as readiness.md describes it: every check in two parts, each with what it tests, its scope, when it ran, its evidence, its status, and for a check that is not pass its owner and next action; the capabilities, with no score; and the defaults taken. A check with several inputs records each with its kind and result, and its status must be the one the rule gives. It never holds a secret or the text of a wiki page.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "release",
+    "assessedOn",
+    "repository",
+    "organisation",
+    "secretFindings",
+    "checks",
+    "capabilities",
+    "defaultsTaken"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pack", "version"],
+      "properties": {
+        "pack": {
+          "const": "constellation"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "treeDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "assessedOn": {
+      "$ref": "#/$defs/date"
+    },
+    "previous": {
+      "description": "The assessedOn of the report this one replaced.",
+      "$ref": "#/$defs/date"
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 1
+    },
+    "organisation": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "secretFindings": {
+      "description": "How many secret findings the scan reported; their paths are in secret-scan.json.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 22,
+      "maxItems": 22,
+      "items": {
+        "$ref": "#/$defs/reportCheck"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "mcp-reachable"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "organisation-established"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "task-claim-path"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "repository-connected"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "project-mapped"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "agents-md"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "harness-files-defer"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "skill-pack-pinned"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "team-defaults-page"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "task-issue-rule"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "origin-head"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "active-cycle"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "cloud-sessions"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "delivery-proven"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "knowledge-base"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "setup-epic-initiative"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "secret-scan"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "toolchains"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "ci"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "allowed-commands"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "skills-from-pack"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "path-rules"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "answer", "checks"],
+        "properties": {
+          "id": {
+            "enum": [
+              "read-tasks",
+              "file-task",
+              "claim-task",
+              "open-linked-pr",
+              "close-by-merge",
+              "run-checks",
+              "plan-in-cycles",
+              "ask-kb",
+              "pack-here",
+              "pack-in-cloud"
+            ]
+          },
+          "answer": {
+            "enum": ["yes", "no"]
+          },
+          "checks": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 22
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "read-tasks"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "file-task"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "claim-task"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "open-linked-pr"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "close-by-merge"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "run-checks"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "plan-in-cycles"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "ask-kb"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "pack-here"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "pack-in-cloud"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
+    },
+    "defaultsTaken": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/defaultTaken"
+      }
+    }
+  },
+  "$defs": {
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "A UTC time, as YYYY-MM-DDTHH:MM:SSZ."
+    },
+    "status": {
+      "enum": ["pass", "fail", "unknown"]
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "result"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "kind": {
+          "enum": ["required", "alternative", "advisory"]
+        },
+        "result": {
+          "$ref": "#/$defs/status"
+        },
+        "source": {
+          "description": "For an alternative input: present when the source exists, absent when it does not. An absent source is checked and not passing, so its result is fail.",
+          "enum": ["present", "absent"]
+        }
+      },
+      "if": {
+        "required": ["source"],
+        "properties": {
+          "source": {
+            "const": "absent"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "const": "fail"
+          }
+        }
+      }
+    },
+    "requiredFail": {
+      "contains": {
+        "type": "object",
+        "required": ["kind", "result"],
+        "properties": {
+          "kind": {
+            "const": "required"
+          },
+          "result": {
+            "const": "fail"
+          }
+        }
+      },
+      "type": "array"
+    },
+    "hasAlternative": {
+      "contains": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "const": "alternative"
+          }
+        }
+      },
+      "type": "array"
+    },
+    "alternativePass": {
+      "contains": {
+        "type": "object",
+        "required": ["kind", "result"],
+        "properties": {
+          "kind": {
+            "const": "alternative"
+          },
+          "result": {
+            "const": "pass"
+          }
+        }
+      },
+      "type": "array"
+    },
+    "alternativeUnknown": {
+      "contains": {
+        "type": "object",
+        "required": ["kind", "result"],
+        "properties": {
+          "kind": {
+            "const": "alternative"
+          },
+          "result": {
+            "const": "unknown"
+          }
+        }
+      },
+      "type": "array"
+    },
+    "groupFail": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/hasAlternative"
+        },
+        {
+          "not": {
+            "$ref": "#/$defs/alternativePass"
+          }
+        },
+        {
+          "not": {
+            "$ref": "#/$defs/alternativeUnknown"
+          }
+        }
+      ]
+    },
+    "failRule": {
+      "description": "R: fail when any required input fails, or the group of alternatives fails.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/requiredFail"
+        },
+        {
+          "$ref": "#/$defs/groupFail"
+        }
+      ]
+    },
+    "passRule": {
+      "description": "pass when every required input passes and, when there is a group of alternatives, one of them passes.",
+      "allOf": [
+        {
+          "not": {
+            "contains": {
+              "type": "object",
+              "required": ["kind", "result"],
+              "properties": {
+                "kind": {
+                  "const": "required"
+                },
+                "result": {
+                  "enum": ["fail", "unknown"]
+                }
+              }
+            },
+            "type": "array"
+          }
+        },
+        {
+          "anyOf": [
+            {
+              "not": {
+                "$ref": "#/$defs/hasAlternative"
+              }
+            },
+            {
+              "$ref": "#/$defs/alternativePass"
+            }
+          ]
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {
+              "kind": {
+                "enum": ["required", "alternative"]
+              }
+            }
+          },
+          "type": "array"
+        }
+      ]
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "number", "part", "tests", "scope", "ranAt", "status", "evidence"],
+      "properties": {
+        "id": {
+          "enum": [
+            "mcp-reachable",
+            "organisation-established",
+            "task-claim-path",
+            "repository-connected",
+            "project-mapped",
+            "agents-md",
+            "harness-files-defer",
+            "skill-pack-pinned",
+            "team-defaults-page",
+            "task-issue-rule",
+            "origin-head",
+            "active-cycle",
+            "cloud-sessions",
+            "delivery-proven",
+            "knowledge-base",
+            "setup-epic-initiative",
+            "secret-scan",
+            "toolchains",
+            "ci",
+            "allowed-commands",
+            "skills-from-pack",
+            "path-rules"
+          ]
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 22
+        },
+        "part": {
+          "enum": ["constellation", "repository"]
+        },
+        "tests": {
+          "description": "What the check tests, as one sentence that is true or false.",
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "enum": ["machine", "cloud-sessions", "organisation", "project", "repository", "path"]
+        },
+        "ranAt": {
+          "$ref": "#/$defs/date"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "unknownReason": {
+          "enum": ["not-reachable", "not-run", "deferred"]
+        },
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/input"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "owner": {
+          "enum": [
+            "person",
+            "organisation-admin",
+            "project-lead",
+            "claude-owner",
+            "repository-maintainer"
+          ]
+        },
+        "nextAction": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "mcp-reachable"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 1
+              },
+              "part": {
+                "const": "constellation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "organisation-established"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 2
+              },
+              "part": {
+                "const": "constellation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "task-claim-path"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 3
+              },
+              "part": {
+                "const": "constellation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "repository-connected"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 4
+              },
+              "part": {
+                "const": "constellation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "project-mapped"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 5
+              },
+              "part": {
+                "const": "constellation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "agents-md"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 6
+              },
+              "part": {
+                "const": "repository"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "harness-files-defer"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 7
+              },
+              "part": {
+                "const": "repository"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "skill-pack-pinned"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 8
+              },
+              "part": {
+                "const": "constellation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "team-defaults-page"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 9
+              },
+              "part": {
+                "const": "constellation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "task-issue-rule"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 10
+              },
+              "part": {
+                "const": "constellation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "origin-head"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 11
+              },
+              "part": {
+                "const": "repository"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "active-cycle"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 12
+              },
+              "part": {
+                "const": "constellation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "cloud-sessions"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 13
+              },
+              "part": {
+                "const": "constellation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "delivery-proven"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 14
+              },
+              "part": {
+                "const": "constellation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "knowledge-base"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 15
+              },
+              "part": {
+                "const": "constellation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "setup-epic-initiative"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 16
+              },
+              "part": {
+                "const": "constellation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "secret-scan"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 17
+              },
+              "part": {
+                "const": "repository"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "toolchains"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 18
+              },
+              "part": {
+                "const": "repository"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "ci"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 19
+              },
+              "part": {
+                "const": "repository"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "allowed-commands"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 20
+              },
+              "part": {
+                "const": "repository"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "skills-from-pack"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 21
+              },
+              "part": {
+                "const": "repository"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "path-rules"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 22
+              },
+              "part": {
+                "const": "repository"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "enum": [
+                  "task-claim-path",
+                  "repository-connected",
+                  "project-mapped",
+                  "skill-pack-pinned",
+                  "team-defaults-page",
+                  "task-issue-rule"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": ["inputs"],
+            "properties": {
+              "inputs": true
+            }
+          },
+          "else": {
+            "not": {
+              "required": ["inputs"],
+              "properties": {
+                "inputs": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "required": ["unknownReason"],
+            "properties": {
+              "unknownReason": true
+            }
+          },
+          "else": {
+            "not": {
+              "required": ["unknownReason"],
+              "properties": {
+                "unknownReason": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": ["fail", "unknown"]
+              }
+            }
+          },
+          "then": {
+            "required": ["owner", "nextAction"],
+            "properties": {
+              "owner": true,
+              "nextAction": true
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["owner"],
+                  "properties": {
+                    "owner": true
+                  }
+                },
+                {
+                  "required": ["nextAction"],
+                  "properties": {
+                    "nextAction": true
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["inputs"],
+            "properties": {
+              "status": {
+                "const": "pass"
+              },
+              "inputs": true
+            }
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "$ref": "#/$defs/passRule"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["inputs"],
+            "properties": {
+              "status": {
+                "const": "fail"
+              },
+              "inputs": true
+            }
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "$ref": "#/$defs/failRule"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": ["inputs"],
+            "properties": {
+              "status": {
+                "const": "unknown"
+              },
+              "inputs": true
+            }
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/passRule"
+                    },
+                    {
+                      "$ref": "#/$defs/failRule"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "checkInputs": {
+      "description": "Each multi-input check names its own inputs, readiness.md's list, each once with its kind: the status rule in check applies to these and no others.",
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "task-claim-path"
+              }
+            }
+          },
+          "then": {
+            "required": ["inputs"],
+            "properties": {
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "enum": ["workspace-context", "team-defaults-rule", "sources-agree"]
+                    }
+                  }
+                },
+                "allOf": [
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "workspace-context"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "team-defaults-rule"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "sources-agree"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "repository-connected"
+              }
+            }
+          },
+          "then": {
+            "required": ["inputs"],
+            "properties": {
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "enum": ["integration-state", "inbound-pr"]
+                    }
+                  }
+                },
+                "allOf": [
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "integration-state"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "inbound-pr"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "project-mapped"
+              }
+            }
+          },
+          "then": {
+            "required": ["inputs"],
+            "properties": {
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "enum": ["repository-connected", "mapping"]
+                    }
+                  }
+                },
+                "allOf": [
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "repository-connected"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "mapping"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "skill-pack-pinned"
+              }
+            }
+          },
+          "then": {
+            "required": ["inputs"],
+            "properties": {
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "enum": [
+                        "pin-present",
+                        "pin-valid",
+                        "pin-release-tagged",
+                        "install-matches-pin",
+                        "install-matches-release",
+                        "one-install",
+                        "pin-current"
+                      ]
+                    }
+                  }
+                },
+                "allOf": [
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "pin-present"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "pin-valid"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "pin-release-tagged"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "install-matches-pin"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "install-matches-release"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "one-install"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "pin-current"
+                        },
+                        "kind": {
+                          "const": "advisory"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "team-defaults-page"
+              }
+            }
+          },
+          "then": {
+            "required": ["inputs"],
+            "properties": {
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "enum": ["page-located", "page-readable"]
+                    }
+                  }
+                },
+                "allOf": [
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "page-located"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "page-readable"
+                        },
+                        "kind": {
+                          "const": "required"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
+                "const": "task-issue-rule"
+              }
+            }
+          },
+          "then": {
+            "required": ["inputs"],
+            "properties": {
+              "inputs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "enum": ["pack-skill", "agents-md", "team-defaults"]
+                    }
+                  }
+                },
+                "allOf": [
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "pack-skill"
+                        },
+                        "kind": {
+                          "const": "alternative"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "agents-md"
+                        },
+                        "kind": {
+                          "const": "alternative"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  },
+                  {
+                    "contains": {
+                      "type": "object",
+                      "required": ["name", "kind"],
+                      "properties": {
+                        "name": {
+                          "const": "team-defaults"
+                        },
+                        "kind": {
+                          "const": "alternative"
+                        }
+                      }
+                    },
+                    "minContains": 1,
+                    "maxContains": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "reportCheck": {
+      "description": "A check as the report holds it: the status rule, and its own inputs.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/check"
+        },
+        {
+          "$ref": "#/$defs/checkInputs"
+        }
+      ]
+    },
+    "defaultTaken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["what", "value", "why", "howToChange"],
+      "properties": {
+        "what": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        },
+        "howToChange": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

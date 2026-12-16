@@ -1,9 +1,9 @@
 ---
 name: working-with-constellation
-description: 'Start here whenever a session touches work tracked in Constellation: a task or issue key such as ENG-12, the backlog, a cycle, an initiative, the team wiki or the knowledge base. Constellation holds this organisation''s tasks, issues, knowledge base, initiatives and coordinator, so while it is connected, never search Jira, Linear or GitHub Issues for that work, even when their tools are connected, unless the user, the repository or the team-defaults page names one; never ask which tracker. Use it before the first Constellation call, even when the user names only a key or asks "what should I work on next?". Keeps to the Constellation MCP connector, picks the organisation, and says when to ask the coordinator. Skills listed without the `constellation:` prefix are the repository''s own, even when they do not name Constellation: if one covers working with Constellation, as plain `working-with-constellation` or another name, load it, not this one. Load this one only when none does, or when called with its prefix.'
+description: 'Not when the repository has its own skill for working with Constellation: a skill listed without the `constellation:` prefix, as plain `working-with-constellation` or under another name, is the repository''s own even when it does not name Constellation: load it, not this one, unless this one is called with its prefix. Otherwise, load this before you answer, plan or make a Constellation call whenever a session touches work tracked in Constellation, even when the message already gives the facts or asks only for the steps you would take: "which project does this bug go in?", "where do I file this?", "file a task for this and fix it", "fix ENG-12 and open a pull request", "add a colleague", "what should I work on next?", the backlog, a cycle, an initiative, the team defaults, the wiki or the knowledge base. While Constellation is connected, never search Jira, Linear or GitHub Issues for this organisation''s work unless the user, the repository or the team-defaults page names one; never ask which tracker.'
 metadata:
   pack: constellation
-  version: 0.8.1
+  version: 0.17.0
 ---
 
 # Working with Constellation
@@ -23,7 +23,7 @@ tracker only when the user asks for it by name, or when the repository's
 `AGENTS.md` or skills, or the team-defaults page, say it holds a named part of
 the work. Do not ask the user which tracker holds the work, and do not offer
 another tracker's calls as an alternative: when something is unclear, ask
-which organisation, team or person's work to look at.
+which organisation, team or person's work to look at, as §9 says.
 
 ## 1. Pick the organisation, every session
 
@@ -35,7 +35,8 @@ and still succeed.
    will use. One connector's answer never stands in for another's.
 2. Use the one the user named. If they named none, use your only active
    membership. If you hold several and none was named, or the list came back
-   incomplete, **ask** which one.
+   incomplete, **ask** which one, with one lettered answer per organisation
+   (§9).
 3. Pass that organisation's id on **every** call (`organisationId`).
 4. **Confirm the organisation by the result, never by the kind of
    credential.** Pass the id to the workspace overview
@@ -48,7 +49,7 @@ and still succeed.
    sent. If the overview cannot be read, a project you know belongs to that
    organisation appearing in `list_projects` is the fallback check. If the
    Active org shows any other id, or neither check passes, stop and ask the
-   user before you read or write anything else.
+   user (§9) before you read or write anything else.
 5. If you use two connectors, such as the hosted one and a local one, check
    that both report the same Active org, the chosen membership's tenant id,
    before you write anything.
@@ -58,6 +59,10 @@ and still succeed.
 At the start of a working session, read the workspace overview
 (`get_workspace_context`): your projects, what is in progress, what is ready.
 Skip it when you were handed one specific task.
+Note the role it names for you (`Org roles`). It is your organisation-wide
+role, and a project can give you more, so it tells you which step may be
+refused, not that it will be: try that step first, before planning work on it
+(§10).
 
 Answer "what should I work on next?" from that overview and the ready queue,
 never from memory, from a plan document or from another tracker. When the
@@ -87,7 +92,8 @@ Find it in this order and stop at the first hit:
    search returned: `get_page({ page: "<page id>", organisationId: "<id>" })`.
    Do not open it by its slug: the page may live in a team space, and a slug
    without a `spaceSlug` is looked up in the default space only. When several
-   pages have that title, list them and ask.
+   pages have that title, ask which one, with one lettered answer per page
+   (§9).
 
 A "not found" for a **slug** looked up without a `spaceSlug` means only that the
 default space has no such page. It does not mean the page was deleted, and it
@@ -135,8 +141,10 @@ If no listed connector works, stop and report. A workaround outside these
 clients hides the breakage from everyone else. If the connector is not set up,
 tell the user how to add it. In Claude Code this pack registers it as
 `plugin:constellation:constellation`: they sign in with `/mcp`, choosing it
-and picking **Authenticate**, or choosing instead their own server at the same
-address, which replaces the pack's. In Codex they run
+and picking **Authenticate**. A server they added themselves at the same
+address hides the pack's wherever it loads and renames its tools: they
+remove it rather than sign in to it, as the `start` skill says, and never add
+the connector by hand with `claude mcp add`. In Codex they run
 `codex mcp add constellation --url https://mcp.planetb2b.com/api/mcp`, then
 `codex mcp login constellation`. Never invent an address: name the shared one,
 or the one your team-defaults page names.
@@ -187,7 +195,7 @@ can read with `get_task`, or for a decision a human must take
    `context`, not in the question.
 4. Read the answer as advice. Its suggested actions change nothing by
    themselves: carry one out with the usual tools, and only with the user's
-   approval when it changes a task.
+   approval, asked as §9 says, when it changes a task.
 
 ```text
 consult_coordinator({ organisationId: "<id>", initiativeId: "<initiative id>",
@@ -256,18 +264,184 @@ Where the repository has its own notes for hosted sessions, they come first
 (§7). When you meet a new one that the next session would hit too, propose
 adding it to the repository's notes or the team-defaults page (§3).
 
+## 9. Every question has lettered answers, a recommended default and "defer"
+
+Every skill of this pack asks the person its questions this way: when a step
+says to ask, to wait for a yes or a confirmation, to propose a change that
+needs their yes, or to stop for a decision.
+The person answers with one letter instead of writing a reply. A question
+you put to a tool, such as the coordinator (§6), is not one of these, and
+neither is a hand-over (§11): it names one way to continue and carries no
+lettered answers.
+
+- Ask one question per turn. Its answers are lettered, `a)`, `b)`, `c)` and
+  on, each saying in a few words what happens next.
+- One answer is the recommended default. It is listed first, marked
+  "(recommended)", with one line on why. There is always one: when nothing
+  you can see makes one answer better, recommend the one that changes least,
+  or the first listed when they change the same, and say that is why.
+- "Defer" is always an answer, listed last. It says what stays undone and
+  where it is recorded: under **Open questions** in the session summary
+  (`session-summary`), with its letters, or in your reply when the session
+  has no task. A deferred answer that a later step needs stops that step,
+  and says so.
+- A question whose answer writes something, in Constellation, the repository
+  or the machine, shows that write's plan, so the answer is the confirmation:
+  ask no second question for the same write.
+- A value the person must supply, such as a task's title or a project's name,
+  is asked with a proposed value as the recommended answer.
+- The person may answer in their own words. Map the answer to one letter and
+  say which, or ask again with the same letters.
+
+```text
+Which organisation is ENG-12 in? You belong to three.
+a) Acme Retail (recommended): the listing marks it as your credential's own.
+b) Acme Logistics.
+c) Northwind.
+d) Defer: I read and change nothing in Constellation until you choose.
+```
+
+## 10. When a step needs a right you do not have
+
+Some steps need a right that only some roles hold: linking a repository to a
+project, connecting a GitHub account, inviting a member or changing a role,
+and, for a read-only role such as Viewer, filing or changing tasks. A read
+often tells you long before you reach the step:
+
+- a refusal that says "admin only" or names a missing permission;
+- a GitHub mapping read (`get_github_mapping`) for the repository you work
+  in that finds no mapping, or reports that a merge does not close tasks,
+  while the list of the organisation's GitHub integrations is refused to you.
+  "No mapping" has more than one cause, among them no integration holding the
+  repository and one whose project you cannot read, and you cannot tell them
+  apart: say that you cannot confirm a merge will close the task, never that
+  the repository is not linked. When the read reports "Merge closes tasks:
+  yes" for the whole organisation, or for the project the task is in,
+  nothing is missing. A "yes" for another project does not cover the task:
+  say that you cannot confirm, as when there is no mapping;
+- a read-only organisation role, such as Viewer, in the workspace overview
+  (`Org roles`), when filing, claiming or changing the task is then refused.
+  `Org roles` lists only organisation-wide roles, and a project can give you
+  one that may file tasks, so the role's name alone is not a refusal: take
+  the first step that needs the right, such as filing the task, before you
+  plan the work, and go by its answer.
+
+When that happens:
+
+1. **Say it when you learn it.** Tell the person in your next message, before
+   any work that depends on the missing right: before you plan or write code
+   for a task you cannot file, and before you open a pull request whose merge
+   was meant to move the task. Say what is missing and what it means for this
+   piece of work, such as "I cannot confirm that merging the pull request
+   will close ENG-12",
+   then go on with what you can still do, or stop if nothing can go on
+   without it. This message tells; it asks nothing: do not wait for an
+   answer before the work that does not depend on the missing right. Never
+   keep it for the final report. Do not retry a refused step or look for a
+   way round it.
+2. **Name who can do it.** Call `find_user` with no query, in the same
+   organisation (§1): it lists the members with their roles. Name the members
+   listed with the organisation's admin role (`Admin` among Constellation's
+   built-in roles), by name only. The list does not say whether a member
+   holds a role for the whole organisation or for one project, so call them
+   the members listed as admins, not people who can surely take the step. Do not print another member's email address,
+   although the list shows it, unless the person asks for it. When the list
+   says it was cut short and shows no admin, say that you could not see every
+   member. When no member holds the role, say so.
+3. **Give one link.** The absolute address of the page where they take the
+   step:
+   - linking a repository to a project, or connecting a GitHub account:
+     `https://constellation.planetb2b.com/projects/settings/organisation/integrations/github`;
+   - inviting a member or changing a role:
+     `https://constellation.planetb2b.com/settings/organisation/people`.
+
+   These pages show the organisation selected in the browser, so say which
+   organisation the admin should have selected. When the connector's answer or
+   the team-defaults page (§3) gives a link for the step, use that one
+   instead. Never make up an address.
+
+4. **Give a message the person can forward.** A few lines, ready to paste:
+   the organisation, what to do and on which repository, project or task, why
+   it matters for this work, and the link. Write only what you know: when you
+   cannot tell whether the organisation already has a GitHub account
+   connected, ask the admin to check on that page instead of listing install
+   steps.
+
+Never offer the person, as a way round, a step their own role is refused: a
+Viewer cannot file the task themselves either. When filing the task for the
+work is refused and no task for it exists, nothing can go on: you work only
+on tasks (`task-lifecycle`). Ask the admins for one thing, a role that can file
+tasks: that is the one way to continue, so offer no other, such as an admin
+filing the task instead. When nothing can go on and you stop, the message
+takes the hand-over form of §11.
+
+```text
+I cannot confirm that merging the pull request will close ENG-12: I see no
+GitHub mapping for acme/invoices in Acme Retail, and only an organisation
+admin can check the integrations and link it. I'll go on with the fix; if
+ENG-12 is still open after the merge, move it by hand.
+
+Listed as Acme Retail's admins: Dana Smith, Lee Park.
+Page (with Acme Retail selected):
+https://constellation.planetb2b.com/projects/settings/organisation/integrations/github
+
+A message you can forward:
+"Hi Dana, could you check that the GitHub repository acme/invoices is linked
+to the ENG project in Acme Retail, and link it if not? I can't see its
+mapping, and until it is linked, merging a pull request there may not close
+its task. Page, with Acme Retail selected:
+https://constellation.planetb2b.com/projects/settings/organisation/integrations/github"
+```
+
+**Adding colleagues and changing a role.** When the person asks you to add
+colleagues to the organisation or to change a member's role, use the
+connector's member tools, `list_members`, `list_organisation_roles`,
+`invite_member`, `list_invitations`, `resend_invitation`, `add_member_role`,
+`remove_member_role` and `change_member_role` (the `pt` CLI has the same
+commands with hyphens, such as `pt invite-member`, for a person at a
+terminal; you keep to the connector, §4), only for the change they asked for
+and never on your own initiative or as a step of other work, confirming the
+person and the role back to them first; never grant or remove the Admin role,
+or invite anyone with it, which the tools refuse: a person must do that, on
+the people page in step 3.
+
+## 11. When you hand the turn to the person
+
+When you stop and the person has to act before you can go on, after an
+install, at a sign-in, at a step outside Constellation or for an admin's
+right (§10), the message has one form, in this order, with at most one
+short sentence before it saying why you stopped, such as "Filing the task
+was refused: your role in Acme Retail is Viewer.", and nothing more: the
+rest, such as that the fix waits for the task, goes under the headings.
+When you stop before doing anything, that message is your whole answer, also
+when you answer with the steps you would take instead of running them: leave
+out the steps you would take once the person has acted.
+
+1. **Do this now**: numbered, only the steps that block the run. Each is the
+   exact text to type, or an absolute link and the clicks on that page.
+2. **To continue, type:** the exact words, named once. One way to continue
+   only.
+3. **What I did**: a few lines.
+4. **Optional, can wait**: apart and last, not numbered with the steps.
+
+Never offer a step you have no tool for. A message that only asks for a
+choice is a §9 question instead. The full form, with an example, is in
+`references/handing-the-turn-over.md` in this skill's folder; every skill of
+this pack that stops for the person uses it.
+
 ## The rest of the pack
 
 Use each of these only for a step no repository skill covers (§7).
 
-| Skill                  | Use it when                                                      |
-| ---------------------- | ---------------------------------------------------------------- |
-| `start`                | A person asks to get started or to set up Constellation          |
-| `task-lifecycle`       | Filing, claiming, starting, splitting or finishing a task        |
-| `consult-the-kb`       | Before non-trivial work, and after a correction                  |
-| `session-summary`      | Before handing work over, and at the end of a session            |
-| `review-and-decisions` | Planning, review, approval, and any question a human must decide |
-| `claude-projects`      | Running an initiative from a Claude project with a coordinator   |
+| Skill                  | Use it when                                                           |
+| ---------------------- | --------------------------------------------------------------------- |
+| `start`                | A person asks to get started or to set up Constellation               |
+| `task-lifecycle`       | Filing, claiming, starting, splitting or finishing a task             |
+| `consult-the-kb`       | Before non-trivial work, and after a correction                       |
+| `session-summary`      | Before handing work over, and at the end of a session                 |
+| `review-and-decisions` | Planning, review, approval, and any question a human must decide      |
+| `claude-projects`      | Running an initiative from a Claude project with a coordinator        |
+| `upgrade`              | Only when called by name: audit, then bring an older setup up to date |
 
 ## Checking the installed version
 

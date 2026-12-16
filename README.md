@@ -33,7 +33,10 @@ The full prompts are in [AGENT_PROMPT.md](AGENT_PROMPT.md), one for Claude
 Code and one for Codex, with what the agent may and may not do without asking.
 Two steps stay yours: you sign in, in your browser with your own
 Constellation account (in Claude Code you start it with `/mcp`), and you load
-the pack, with `/reload-plugins` in Claude Code or a new Codex session.
+the pack, with `/reload-plugins` in Claude Code or a new Codex session. The
+agent installs the pack on your machine; Claude Code's cloud sessions get it
+another way, as [Two places](#two-places-this-machine-and-cloud-sessions)
+says.
 
 ## Quick start
 
@@ -63,14 +66,20 @@ with `/mcp`, before the third command: see [The connector](#the-connector).
 
 A session that is already running does not load a plugin installed during it:
 run `/reload-plugins` (or start a new session) between the second command and
-the third. To lock the whole team to one release, use the pinned install below
-instead.
+the third. To install one set release, use the pinned install below instead.
 
-Installed the pack before, for this or another repository? The commands can run
-again, but adding the marketplace from another source or release is either
-refused or moves the marketplace you already have to the new release,
-depending on where it is declared: check first, as
-[Installing again](#installing-again) says.
+The pack is installed once per machine, at user scope, the default: every
+repository you open in Claude Code on this machine gets it, and nothing is
+written to a repository. If you are asked for a scope, choose user scope.
+Claude Code's cloud sessions do not see this install: they get the pack from
+your organisation's settings or your claude.ai account, as
+[Two places](#two-places-this-machine-and-cloud-sessions) says.
+
+Installed the pack before, for this or another repository? Do not install it
+again for this one: check first, as [Installing again](#installing-again)
+says. A pack installed at project scope for another repository is listed
+here as disabled, and the fix is one install at user scope, not a second
+project-scope copy or `claude plugin enable`.
 
 ### Codex
 
@@ -164,6 +173,10 @@ If the pack is useful to you, star the repository so other teams can find it.
 [docs-starter-kit]: https://docs.planetb2b.com/getting-started/agent-starter-kit
 [docs-onboarding-kit]: https://docs.planetb2b.com/getting-started/agent-onboarding-kit
 [docs-onboard-organisation]: https://docs.planetb2b.com/product/onboard-a-new-organisation
+[cc-plugins-install]: https://code.claude.com/docs/en/plugins/install
+[cc-cloud-environments]: https://code.claude.com/docs/en/cloud-environments
+[cc-server-managed-settings]: https://code.claude.com/docs/en/server-managed-settings
+[claude-ai-plugins]: https://claude.ai/customize/plugins
 
 ---
 
@@ -177,15 +190,17 @@ with Constellation: choosing the organisation, tasks versus issues, the task
 lifecycle, the knowledge base, session summaries, review and decisions. The
 same skills install in **Claude Code** and in **Codex**.
 
-| Skill                        | What it covers                                                           |
-| ---------------------------- | ------------------------------------------------------------------------ |
-| `start`                      | A first run: connector, organisation, team defaults, what to try         |
-| `working-with-constellation` | Start here: organisation, orientation, team defaults, coordinator        |
-| `task-lifecycle`             | Search before create, tasks vs issues, claiming, links, follow-ups       |
-| `consult-the-kb`             | Ask the knowledge base first, cite it, record lessons                    |
-| `session-summary`            | The one comment a session leaves on its task                             |
-| `review-and-decisions`       | Who decides, planning, review, approval                                  |
-| `claude-projects`            | Running an initiative from a Claude project: threads, tasks, local steps |
+| Skill                        | What it covers                                                              |
+| ---------------------------- | --------------------------------------------------------------------------- |
+| `start`                      | A first run: connector, organisation, team defaults, what to try            |
+| `setup`                      | Called by name only: sets up a repository for Constellation, in four phases |
+| `working-with-constellation` | Start here: organisation, orientation, team defaults, coordinator           |
+| `task-lifecycle`             | Search before create, tasks vs issues, claiming, links, follow-ups          |
+| `consult-the-kb`             | Ask the knowledge base first, cite it, record lessons                       |
+| `session-summary`            | The one comment a session leaves on its task                                |
+| `review-and-decisions`       | Who decides, planning, review, approval                                     |
+| `claude-projects`            | Running an initiative from a Claude project: threads, tasks, local steps    |
+| `upgrade`                    | Called by name: audit the project, then bring an older setup up to date     |
 
 Constellation is where the team's tasks, issues, knowledge base, initiatives
 and coordinator live. While the Constellation connector is available, the
@@ -216,19 +231,47 @@ choose that server and pick **Authenticate**. Until you do, `claude mcp list`
 shows it as needing authentication and the skills report the connector as not
 connected.
 
-If you registered the connector yourself before, this is what happens, as
-checked with Claude Code 2.1.332:
+Do not add this connector yourself as well: the plugin's entry is the only
+one you need. If you registered it yourself, before or after installing the
+plugin, this is what happens, as checked with Claude Code 2.1.347:
 
 - **Your server points at the same address**, under any name and at user,
-  project or local scope: Claude Code connects once, with your registration,
-  and does not list the plugin's. Sign in to your own server in `/mcp` if you
-  have not already. A server in a project's `.mcp.json` counts once you have
-  approved it; until then both are listed.
+  project or local scope: Claude Code connects once, with your server, and
+  stops listing the plugin's wherever your server loads: in every repository
+  on the machine for a user-scope server, in that repository for a project
+  or local one. Claude
+  Code ranks a plugin's server below yours and treats the same address as a
+  duplicate ([Scope hierarchy and
+  precedence](https://code.claude.com/docs/en/mcp#scope-hierarchy-and-precedence)).
+  The tools are then named after your server, such as
+  `mcp__constellation__<tool>`, so permissions you granted under the
+  plugin's tool names no longer match, and your server asks for its own
+  sign-in. A server in a project's `.mcp.json` counts once you have approved
+  it; until then both are listed. Remove yours to go back to the plugin's
+  entry, as below.
 - **Your server is named `constellation` but points elsewhere**: it does not
   replace the plugin's. The two are different servers (`constellation` and
   `plugin:constellation:constellation`), so Claude Code connects to both and
   the agent sees two sets of Constellation tools. Turn one of them off, as
-  below.
+  in "To use another address" below.
+
+To remove your server at the same address:
+
+1. Run `claude mcp list` and find the server at
+   `https://mcp.planetb2b.com/api/mcp` that is not
+   `plugin:constellation:constellation`. `claude mcp get <name>` shows its
+   scope.
+2. Run `claude mcp remove <name> --scope <scope>` with that name and scope:
+   `user`, or `local` from the repository it was added in. At `project`
+   scope the server is in the repository's `.mcp.json`, so removing it
+   changes that file for everyone who works in the repository.
+3. Run `/reload-plugins`, or start a new session. `claude mcp list` shows
+   `plugin:constellation:constellation` again, and the tools take the
+   plugin's names. If `/mcp` shows it as needing authentication, sign in
+   there.
+
+`/constellation:start` reports a server like this, with the command that
+removes it.
 
 To use another address, such as a self-hosted or staging connector:
 
@@ -289,25 +332,85 @@ or a local path to a checkout. `<version>` is the release you want, for example
 before 0.3.0 were tagged `working-with-constellation@<version>`, the pack's
 earlier name.
 
+### Two places: this machine and cloud sessions
+
+In Claude Code, a session loads the pack from where the session runs, so the
+pack has two places to be installed:
+
+- **This machine**, for the Claude Code sessions you run on it: the commands
+  below, once, at user scope.
+- **Cloud sessions**, which run in a fresh container hosted by Anthropic, not
+  on your machine: Claude Code on the web, and the cloud sessions the Claude
+  app starts. They get the pack from your organisation's server-managed
+  settings, or from your own claude.ai account.
+
+A cloud session does not see this machine's install. In the words of Claude
+Code's documentation:
+
+- "Plugins you install on your computer at user or local scope aren't
+  available in cloud sessions" ([Install plugins][cc-plugins-install]).
+- "The session doesn't add the marketplaces a repository lists under
+  `extraKnownMarketplaces`" ([Cloud environments][cc-cloud-environments]). So
+  a repository whose `.claude/settings.json` declares the marketplace, from
+  an install made for that repository, does not register it in a cloud
+  session either.
+
+To make the pack available in cloud sessions, take one of these two steps.
+Both are done in claude.ai by a person; an agent cannot do them for you.
+
+1. **Recommended for an organisation: server-managed settings.** An Owner or
+   Primary Owner of a Claude for Teams or Claude for Enterprise organisation
+   adds the pack in claude.ai, under **Organization settings → Claude Code →
+   Managed settings**, with the keys in
+   [Claude Code: managed settings](#claude-code-managed-settings). A cloud
+   session fetches these settings when it starts and installs the plugin
+   after it has them. A member's Claude Code on their own machine receives
+   them too when it signs in with the organisation's Team or Enterprise
+   account, so this one step covers both places. It does not reach a
+   session that signs in with an API key from another organisation, or that
+   goes through Amazon Bedrock or Google Cloud with a `CLAUDE_CODE_USE_*`
+   variable: [Server-managed settings][cc-server-managed-settings] lists
+   who receives them. An MDM profile or a `managed-settings.json` file covers
+   machines only: it does not reach a cloud session.
+2. **Otherwise: your own claude.ai account.** Add the plugin to your claude.ai
+   account at [claude.ai/customize/plugins][claude-ai-plugins], then start a
+   new cloud session. This covers your own cloud sessions only, so each
+   person who uses cloud sessions does it.
+
+After either step, `/constellation:start` in a cloud session says where the
+pack was loaded from. Working inside a cloud session once the pack is there,
+where the connector and the organisation may need setting up again, is
+`working-with-constellation` § 8.
+
+These two places are Claude Code's. In Codex, the install below is the
+machine's, and this pack says nothing about Codex cloud tasks.
+
 ### Claude Code
 
 ```bash
-claude plugin marketplace add "<git url>#constellation@<version>" --scope project
-claude plugin install constellation@constellation-skills --scope project
+claude plugin marketplace add "<git url>#constellation@<version>" --scope user
+claude plugin install constellation@constellation-skills --scope user
 ```
 
-The `#<tag>` suffix pins the marketplace to that release: Claude Code records
-it as the source's `ref` and refuses a tag that does not exist. `--scope
-project` records the marketplace and the plugin in the repository's
-`.claude/settings.json`, so everyone who opens the repository is offered the
-same release. In an interactive Claude Code terminal session, `/plugin` does
+**Claude Code installs the pack once per machine, at user scope.** Every
+repository you open in Claude Code on this machine gets that one version, so
+you run these commands once, not once per repository. They write your own
+settings (`~/.claude/settings.json`, under `$CLAUDE_CONFIG_DIR` when that is
+set) and nothing in a repository. The `#<tag>` suffix pins the marketplace to
+that release: Claude Code records it as the source's `ref` and refuses a tag
+that does not exist. The repository records the release it expects in its
+pin file ([Pin the version in the repository](#pin-the-version-in-the-repository)),
+not in its `.claude/settings.json`. Each teammate runs the commands on their
+own machine. In an interactive Claude Code terminal session, `/plugin` does
 the same through a menu; it is not available in a non-interactive run. Either
 way, a session that is already running does not load the pack until you reload
 it: see [Install during a session](#install-during-a-session).
 
-If this machine already has the `constellation-skills` marketplace, from the
-quick start or from another repository, check it before you run the first
-command: see [Installing again](#installing-again).
+Do not install the pack at project or local scope. A project-scope install
+loads in that one repository only, and every other repository lists it as
+disabled. If this machine already has the pack or the `constellation-skills`
+marketplace, from the quick start or from another repository, check it before
+you run the first command: see [Installing again](#installing-again).
 
 ### Codex
 
@@ -333,13 +436,31 @@ install commands on every upgrade.
 
 ### Installing again
 
-The install commands can run more than once on a machine. Before you add the
-marketplace, check whether it is already registered, take the branch that
-matches what you find, and say which one you took. Adding it again from
-another source or release is either refused or moves the marketplace you
-already have.
+The install commands can run more than once on a machine. Before you install,
+check what is already there, take the branch that matches what you find, and
+say which one you took. Adding the marketplace again from another source or
+release is either refused or moves the marketplace you already have.
 
-**Claude Code.** List the marketplaces:
+**Claude Code.** First list the plugin, from the repository's root:
+
+```bash
+claude plugin list --json
+```
+
+Find each entry with the id `constellation@constellation-skills`. Its `scope`
+says where it is installed, and a `project` or `local` entry also gives the
+`projectPath` of the one repository it was installed for.
+
+- **At user scope and enabled:** the pack is already installed for every
+  repository on this machine. Do not install it again.
+- **Only at project or local scope**, for this repository or another one:
+  the pack was installed for one repository at a time. Move it to user scope,
+  as [Installed for one repository](#installed-for-one-repository-move-it-to-user-scope)
+  says. Do not run `claude plugin enable` and do not install a second copy at
+  project scope.
+- **Not listed:** check the marketplace, below, then install at user scope.
+
+Then list the marketplaces:
 
 ```bash
 claude plugin marketplace list --json
@@ -352,54 +473,124 @@ that `url`, and a `#<tag>` suffix as its `ref`. The list does not show where
 the entry is declared. To see that, look for `constellation-skills` under
 `extraKnownMarketplaces` in:
 
-- the repository's `.claude/settings.json` (project scope);
-- its `.claude/settings.local.json` (local scope);
 - your own `~/.claude/settings.json` (user scope), under `$CLAUDE_CONFIG_DIR`
-  instead of `~/.claude` when that is set.
+  instead of `~/.claude` when that is set;
+- the repository's `.claude/settings.json` (project scope) and its
+  `.claude/settings.local.json` (local scope), left by an install made for
+  one repository.
 
 An administrator can also declare it in managed settings.
 
-1. **No entry: add it.** Run the install commands as written. This includes a
-   repository whose committed `.claude/settings.json` already declares the
-   marketplace from the same source and tag you are adding, on a machine that
-   has not added it yet: the list is empty there, and installing the plugin
-   before the add fails. If that committed entry names another source or tag,
-   the add would move it: follow branch 3 instead.
-2. **The same source and the same tag: skip the add.** The marketplace is
-   already registered, so go on with `claude plugin install`. Running the add
-   anyway changes nothing. It prints
-   `Marketplace 'constellation-skills' already on disk — declared in <scope> settings`,
-   and installing a plugin that is already installed says so.
+1. **No entry: add it.** Run the install commands as written, at user scope.
+   This includes a repository whose committed `.claude/settings.json`
+   declares the marketplace, on a machine that has not added it: the
+   user-scope install does not need that entry. Claude Code 2.1.347 adds the
+   marketplace at user scope from inside such a repository, at another tag
+   too, keeps the user-scope release there and leaves the repository's file
+   as it is.
+2. **The same source and the same tag: the add changes nothing.** Run it
+   anyway at user scope: it prints
+   `Marketplace 'constellation-skills' already on disk — declared in user settings`,
+   and records the marketplace in your user settings when only a
+   repository's settings declared it. Then install the plugin; installing a
+   plugin that is already installed at that scope says so.
 3. **Another source or another tag: do not add it again.** What follows
    depends on where the entry is declared.
    - **In your user settings, or in managed settings**, the add is refused,
-     whether you add it at user, project or local scope. Claude Code 2.1.332
-     and 2.1.339 answer:
+     whether you add it at user, project or local scope. Claude Code 2.1.332,
+     2.1.339 and 2.1.347 answer:
 
      ```text
      Cannot add marketplace "constellation-skills": its source doesn't match its extraKnownMarketplaces entry in user or managed settings; add it from the source that entry lists, or change the entry.
      ```
 
-     This is what you meet when you ran the quick start once, for any
-     repository, and now run the pinned install. You have two options:
+     This is what you meet when you ran the quick start once and now run the
+     pinned install. You have two options:
      - Install the plugin from the marketplace you already have, with
-       `claude plugin install constellation@constellation-skills --scope project`.
+       `claude plugin install constellation@constellation-skills --scope user`.
        You get the release that source carries: check it with
        `claude plugin list`.
-     - To pin this repository, first remove your user entry with
+     - To install a pinned release instead, first remove your user entry with
        `claude plugin marketplace remove constellation-skills --scope user`,
        then run the pinned install. This also uninstalls the plugin you
-       installed at user scope from that marketplace, for every repository on
-       this machine, so it is your decision, not your agent's.
+       installed from that marketplace, for every repository on this
+       machine, until the pinned install puts it back, so it is your
+       decision, not your agent's.
 
      An entry in managed settings belongs to your administrator: leave it
      alone, and see [Org-wide install](#org-wide-install).
 
-   - **In a repository's own settings**, the add is accepted and moves the
-     marketplace to the new source or tag. Do that only to upgrade, and
-     follow [Upgrade](#upgrade). Claude Code keeps one copy of the
-     marketplace on a machine, and says that plugins already installed from
-     it then update from the new source.
+   - **Only in a repository's own settings**, from an install made for one
+     repository, the add is accepted and moves the marketplace to the new
+     source or tag. Claude Code keeps one copy of the marketplace on a
+     machine, and says that plugins already installed from it then update
+     from the new source. Do that only to upgrade, and follow
+     [Upgrade](#upgrade). To install at user scope without upgrading, add it
+     at the tag it already has, as the next section does.
+
+### Installed for one repository: move it to user scope
+
+Earlier releases of this README and of `AGENT_PROMPT.md` installed the pack at
+project scope, for one repository. Such an install loads only in the
+repository it was made for, the `projectPath` that
+`claude plugin list --json` gives. In every other repository Claude Code lists
+it as `Scope: project` and `Status: ✘ disabled`. Do not enable it there with
+`claude plugin enable`, which writes the plugin into that repository's
+`.claude/settings.json`, and do not install a second copy at project scope.
+Move it to one install at user scope, at the release the machine already has:
+
+1. Read the release: the `ref` of the `constellation-skills` entry in
+   `claude plugin marketplace list --json`, for example `constellation@0.8.1`.
+   Compare it with the `version` of the plugin's entries in
+   `claude plugin list --json`: the marketplace and the plugin update
+   separately, so they can differ. If the entries name more than one
+   version, or another version than the tag, decide which release to keep
+   first: moving to another release is an [upgrade](#upgrade).
+2. Install the pack at user scope, at that tag:
+
+   ```bash
+   claude plugin marketplace add "<git url>#constellation@<version>" --scope user
+   claude plugin install constellation@constellation-skills --scope user
+   ```
+
+   The first prints
+   `Marketplace 'constellation-skills' already on disk — declared in user settings`:
+   it is the same marketplace, now declared in your user settings too. The
+   pack now loads in every repository. Until step 3, `claude plugin list`
+   shows it twice, at project and at user scope, both from the same installed
+   copy.
+
+3. In each repository the old install was made for, its `projectPath`, remove
+   it, the plugin first:
+
+   ```bash
+   claude plugin uninstall constellation@constellation-skills --scope project
+   claude plugin marketplace remove constellation-skills --scope project
+   ```
+
+   Use `--scope local` for a local install. Run the second command only for
+   a settings file of that repository whose `extraKnownMarketplaces` declares
+   `constellation-skills`: `--scope project` for `.claude/settings.json`,
+   `--scope local` for `.claude/settings.local.json`. The plugin and the
+   marketplace can be declared at different scopes, for example the plugin
+   at local scope and the marketplace in your user settings, and Claude Code
+   refuses to remove a marketplace from a scope that does not declare it
+   (`Marketplace 'constellation-skills' is not declared in local settings`).
+   Run this step only after step 2: removing the marketplace from the last
+   place that declares it also uninstalls every plugin installed from it.
+   The two commands remove the plugin and the marketplace from that
+   repository's settings file, which keeps an empty `enabledPlugins` and
+   `extraKnownMarketplaces`.
+   When that file is committed, the change is yours to commit, with your
+   team: a teammate who relied on it installs the pack at user scope on their
+   own machine.
+
+4. Check: `claude plugin list --json`, in any repository, lists the pack
+   once, at user scope, enabled. Run `/reload-plugins` in a session that is
+   already running.
+
+Claude Code 2.1.317 and 2.1.347 were measured doing this, on a machine with a
+project-scope install for one repository and a second repository beside it.
 
 **Codex.** Read the `[marketplaces.constellation-skills]` entry of your Codex
 `config.toml`, in `$CODEX_HOME` or `~/.codex`. Its `source` is the address and
@@ -438,12 +629,15 @@ file fails it.
 ### Check that the pack is loaded
 
 ```bash
-claude plugin list | grep -A3 'constellation@constellation-skills'
+claude plugin list | grep -A3 -E 'constellation@(constellation-skills|synced)'
 codex plugin list | grep 'constellation@constellation-skills'
 ```
 
-The output must show the version you pinned, and the plugin as enabled: an
-installed plugin that is disabled is not loaded. This list is the check. Do not
+The output must show the plugin as enabled: an installed plugin that is
+disabled is not loaded. For a marketplace install, it must also show the
+version you pinned. In Claude Code, a pack added through your claude.ai account
+is listed as `constellation@synced`; this repository does not pin it. This list
+is the check. Do not
 rely on asking an agent which version it has loaded, since it can read a
 version from this README or from the pin without having the pack.
 
@@ -462,6 +656,11 @@ shell, but it cannot run a slash command, reload its own plugins or open a new
 session. Asked to "install the skill pack", it should run the commands and then
 tell you to reload or start a new session. Until then, none of the pack's
 skills can fire, and the pack cannot explain why, because it is not loaded yet.
+
+In a Claude Code cloud session the agent should not run the install commands
+at all: the container does not keep them, and they do not reach your machine.
+It should tell you the two claude.ai steps in
+[Two places](#two-places-this-machine-and-cloud-sessions) instead.
 
 ### Use the skills
 
@@ -517,17 +716,20 @@ space.
 
 ## Org-wide install
 
-With many repositories, install the pack once for the whole organisation
-instead of once per repository. Each repository then keeps only its
+With many machines, install the pack once for the whole organisation
+instead of once per machine. Each repository then keeps only its
 `AGENTS.md` section and its pin file, and the pin check compares the pin with
 the version each machine has installed.
 
 ### Claude Code: managed settings
 
 An administrator puts three keys in Claude Code's managed settings, either as
-server-managed settings (claude.ai, **Organization settings → Claude Code →
-Managed settings**; an Owner, on a Team or Enterprise plan) or in a
-`managed-settings.json` file or MDM profile on each machine:
+[server-managed settings][cc-server-managed-settings] (claude.ai,
+**Organization settings → Claude Code → Managed settings**; an Owner or
+Primary Owner, on a Team or Enterprise plan) or in a `managed-settings.json`
+file or MDM profile on each machine. Only server-managed settings also reach
+Claude Code's cloud sessions: the file and the MDM profile stay on the
+machine (see [Two places](#two-places-this-machine-and-cloud-sessions)).
 
 ```json
 {
@@ -575,8 +777,8 @@ settings, then MDM, then the file. If server-managed settings deliver any key
 at all, the plugin keys in an MDM profile or a file on that machine are
 ignored, unless `managedSourcesBehavior` is set to `"merge"`.
 
-To upgrade, change the tag in both places and the version in each
-repository's pin file.
+To upgrade, change the tag in `extraKnownMarketplaces` and, when you set it,
+in `strictKnownMarketplaces`, and the version in each repository's pin file.
 
 ### Codex: a default, not a rule
 
@@ -603,11 +805,17 @@ plugin's namespace and its pinned version, which the pin check cannot see.
 
 1. Change `version` (and `commit`, `treeDigest`) in
    `.constellation/skill-pack.json`, and commit it.
-2. Claude Code: re-add the marketplace with the new `#<tag>` and
-   `--scope project`, then run
-   `claude plugin update constellation@constellation-skills --scope project`.
-   If the add is refused because your user or managed settings declare the
-   marketplace, see [Installing again](#installing-again).
+2. Claude Code, on each machine: your user settings declare the marketplace
+   at the old tag, and Claude Code refuses to add it again from another tag.
+   Remove it, then add it at the new tag and install the plugin again, all
+   at user scope: `claude plugin marketplace remove constellation-skills --scope user`,
+   `claude plugin marketplace add "<git url>#constellation@<version>" --scope user`,
+   `claude plugin install constellation@constellation-skills --scope user`.
+   The first command also uninstalls the plugin until the third puts it
+   back. A pack still installed at project scope for one repository moves to
+   user scope first, as
+   [Installed for one repository](#installed-for-one-repository-move-it-to-user-scope)
+   says. An entry in managed settings is your administrator's to change.
 3. Codex: remove the marketplace and add it again with the new `--ref` (Codex
    refuses to re-add a marketplace from a different ref), then add the plugin
    again: `codex plugin marketplace remove constellation-skills`,
@@ -633,9 +841,10 @@ To move:
    both if you installed it that way).
 2. Add the marketplace again:
    `/plugin marketplace add Planet-B2B/constellation-skills`, or for a pinned
-   install `claude plugin marketplace add "<git url>#constellation@<version>" --scope project`.
-3. Install the plugin: `/plugin install constellation@constellation-skills`,
-   or `claude plugin install constellation@constellation-skills --scope project`.
+   install `claude plugin marketplace add "<git url>#constellation@<version>" --scope user`.
+3. Install the plugin at user scope, once per machine:
+   `/plugin install constellation@constellation-skills`, or
+   `claude plugin install constellation@constellation-skills --scope user`.
 4. Update `.constellation/skill-pack.json`: set `"pack"` to `"constellation"`,
    `version` to the release (`0.3.1` or later), and `commit` and `treeDigest`
    to that release's. Commit it.
