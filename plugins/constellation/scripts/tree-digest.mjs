@@ -14,7 +14,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, realpathSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -206,13 +206,21 @@ export function treeDigest(root, exclude = [], excludeDirs = []) {
   return treeDigestOf(readTree(root, exclude, excludeDirs)).digest;
 }
 
-function isMain() {
-  return (
-    process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-  );
+/**
+ * Node 20 resolves links in the module URL but leaves them in argv.
+ * @param {{ url: string, main?: boolean }} meta
+ */
+export function isMain(meta) {
+  if (meta.main !== undefined) return meta.main;
+  // With node -e or -p, argv[1] is user data and can name the imported module.
+  if (process.execArgv.some((flag) => /^(?:-[ep]+$|--(?:eval|print)(?:=|$))/.test(flag)))
+    return false;
+  const entry = process.argv[1];
+  if (!entry || !existsSync(entry)) return false;
+  return realpathSync(entry) === realpathSync(fileURLToPath(meta.url));
 }
 
-if (isMain()) {
+if (isMain(import.meta)) {
   const args = process.argv.slice(2);
   /** @type {string[]} */
   const exclude = [];

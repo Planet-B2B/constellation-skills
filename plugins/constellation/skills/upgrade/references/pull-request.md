@@ -16,6 +16,28 @@ and the audit:
   and its `updatedOn`. The state's schema is `setup`'s, and `setup` treats a
   state that does not match it as unusable.
 
+### Rendering the section for comparison and merge
+
+Use the same inputs for the older-release check, audit check 1 and the pull
+request. Read the files at the revision being checked. Take `codingAgents`
+from a valid setup state. Otherwise read the generated **Coding agents**
+bullet in **Working with Constellation**. Accept only one unambiguous
+“This repository is set up for …” declaration naming Claude Code, Codex or
+both. Map them to `claude-code` and `codex` respectively. A file named
+`CLAUDE.md` or `.codex/config.toml` can predate setup. Never infer clients
+from filenames, the running client or legacy sign-in advice.
+When neither source identifies the set, report the comparison as `unknown`
+and leave the section unchanged. Tell the team to run setup with the intended
+client before refreshing it. Never invent state or add an adapter during upgrade.
+
+Use this set for the coding agent list and both sign-in conditions. Apply the
+template map's optional blocks and **Refreshing Working with Constellation**
+rules before comparing. Compare only applicable guidance. A command already
+present in custom text satisfies its step. An unchanged legacy combined
+bullet needs refreshing. Report conflicting custom text separately, without
+treating it as a missing generated line. Never write unresolved placeholders
+or condition markers.
+
 ## 1. The install matches the release before the pin moves
 
 1. **The tag's commit.** Ask for the exact tag only:
@@ -121,14 +143,15 @@ Delete the temporary folder when done.
    When that branch already exists, or git still refuses to switch, say so
    and stop, with nothing written. Never reuse or overwrite the branch.
 3. **The files.** Change only these:
-   - **`AGENTS.md`.** Replace the Constellation section, from its
-     `## Working with Constellation` heading up to the next `## ` heading, with
-     the section the template renders (the section template, above). Fill it with:
+   - **`AGENTS.md`.** Merge the rendered section under
+     `## Working with Constellation` up to the next `## ` heading. Follow
+     **Rendering the section for comparison and merge** above on the new
+     branch. Preserve team lines and refresh only generated guidance. Use:
      - the project the old section or the setup state names;
      - the team-defaults page the pin names, when it names one.
 
      Keep the rest of the file byte for byte. When the file has no such
-     section, add it at the end. When the installed pack has no `setup`
+     section, append it only when rendering succeeded. When the installed pack has no `setup`
      section template, leave the section as it is and say so in the report.
 
    - **`.constellation/skill-pack.json`.** The candidate pin of § 1, written

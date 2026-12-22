@@ -46,9 +46,9 @@ its evidence.
 How to read each:
 
 - **1 and 2:** from the files § 1 of `SKILL.md` read. Compare check 1 with the
-  section that the section template renders (`references/pull-request.md`
-  names it). When that template is not in the installed pack, the check is
-  `unknown`.
+  applicable guidance in **Rendering the section for comparison and merge**
+  in `references/pull-request.md`. Ignore excluded blocks. A missing template
+  or unknown client set makes the comparison `unknown`.
 - **3:** the pin's `teamDefaults` first, then a search for a page titled
   **Team defaults**.
 - **4:** one `query_knowledge_base` question about the project's own work

@@ -1,5 +1,5 @@
 {
-  "description": "The connector's read-only tools: the setup grants each, as mcp__plugin_constellation_constellation__<tool>, in the repository's committed .claude/settings.json, so later sessions read Constellation without a prompt. Every one is a pure read; none runs the repository's code or writes anything. A test checks that each is in the connector's read-only set. A read tool the connector adds later is not granted until a pack release lists it, so it asks first.",
+  "description": "Generated from the connector's read-only scope for this pack version. In Claude Code, setup grants each exact mcp__plugin_constellation_constellation__<tool> name in the repository's .claude/settings.json for later sessions. The optional --include-connector-reads preview uses the same list for a person to review and save across repositories. The preview writes no settings. Reads may return sensitive content. Codex receives the list for review. Client restrictions still apply. New reads require a pack update before they are listed.",
   "schemaVersion": 1,
   "tools": [
     "find_project",

@@ -65,7 +65,7 @@
       "description": "UTC time of the last write."
     },
     "constellation": {
-      "description": "Whether Constellation is in use and what the run settled there. inUse is false when sign-in never completed: the repository part ran alone.",
+      "description": "Whether Constellation is in use and what the run settled there. inUse is false when sign-in never completed: resume at sign-in before repository work.",
       "type": "object",
       "additionalProperties": false,
       "required": ["inUse", "organisation", "mapping", "setupProject", "setupEpic", "setupTask"],

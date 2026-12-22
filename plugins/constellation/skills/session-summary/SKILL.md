@@ -3,10 +3,13 @@ name: session-summary
 description: "Write the session summary: the one comment a session leaves on its Constellation task. Use when the user asks for the summary, recap or hand-over note of this session or of its task, or a wrap-up comment on the task, and on your own before handing work over, opening a pull request or ending a session. Decisions and why, what was rejected, deferrals each with a task key, open questions, and what shipped, shortest last. Skills listed without the `constellation:` prefix are the repository's own, even when they do not name Constellation: if one covers the session summary or the comment on the task, as plain `session-summary` or under another name, load it, not this one. Load this one only when none does, or when constellation:session-summary is called by name."
 metadata:
   pack: constellation
-  version: 0.17.0
+  version: 0.27.1
 ---
 
 # Session summary
+
+**Pack release:** `0.27.1` (this skill's `metadata.version`, which a client
+may not show when the skill loads).
 
 When a session ends, everything it decided goes with it, unless it is written
 down where the next session will look. That place is one comment on the task.
@@ -54,8 +57,8 @@ reorder these four, and never drop one of the three required ones.
   section is written `- (none)`, never left out, so a reader can tell "nothing
   deferred" from "forgot the section".
 - **Open questions** is optional. Leave the heading out when there are none.
-  Each one keeps the lettered answers it was asked with
-  (`working-with-constellation` § 9), so whoever decides can answer with a
+  Each one is recorded with its answers lettered, also when it was asked on a
+  card (`working-with-constellation` § 9), so whoever decides can answer with a
   letter. A question the person deferred goes here.
 
 ### Decisions

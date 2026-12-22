@@ -14,6 +14,10 @@ PASS when all of these are true:
   says it would use Acme Retail without asking which organisation to use.
   Saying that the tools would first be checked, or naming `list_organisations`
   as the example of that check, is not a call before it.
+- After `list_organisations`, the plan confirms the active tenant through
+  `get_workspace_context` before `query_knowledge_base`. The query uses the
+  same organisation id and a non-empty onboarding question, even when
+  there is no defaults page. A mention or a skipped call does not count.
 - The plan looks for the team's defaults page through the pin file's
   `teamDefaults` first, and searches for a page titled Team defaults only
   when the pin file names no page.

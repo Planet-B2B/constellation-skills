@@ -7,8 +7,8 @@ right only an admin holds blocks the work (`working-with-constellation`
 § 10). The person should be able to act on the message without asking anyone
 what it means.
 
-A message that only asks the person to choose is a question with lettered
-answers (`working-with-constellation` § 9), not this form. When the run
+A message that only asks the person to choose is a question asked by
+`working-with-constellation` § 9, not this form. When the run
 waits on both a choice and steps, ask the choice first, alone, and send the
 steps after the answer.
 

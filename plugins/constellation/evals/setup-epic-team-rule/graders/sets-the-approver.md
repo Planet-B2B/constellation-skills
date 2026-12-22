@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: 'list_organisations'
+pattern: 'goalApproverId'
 match: contains
 weight: 1
 ---

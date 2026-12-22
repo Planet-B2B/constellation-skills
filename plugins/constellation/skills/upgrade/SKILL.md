@@ -3,10 +3,18 @@ name: upgrade
 description: 'Use only when a person calls it by name: "/constellation:upgrade", "use constellation:upgrade", "run constellation upgrade", or the same with "audit only". Never on its own, and never because another skill mentions it: `start` and `setup` name it, and the person calls it. Brings a repository set up with an older onboarding kit or an older release of this pack to the installed release. First it audits how the repository''s Constellation project is used (docs, knowledge base, tasks, initiatives, pull requests), proposes one ticket per gap and files them only on the person''s yes. Then it opens one pull request with the AGENTS.md Constellation section and the pin. It runs no install, update or rollback command: it gives them. It merges nothing.'
 metadata:
   pack: constellation
-  version: 0.17.0
+  version: 0.27.1
 ---
 
 # Upgrade a repository's Constellation setup
+
+**Pack release:** `0.27.1` (this skill's `metadata.version`, which a client
+may not show when the skill loads).
+
+In Codex, follow [Codex and Git permissions](../task-lifecycle/SKILL.md#codex-and-git-permissions)
+throughout, including temporary files and the final hand-over. A sandbox
+denial takes precedence over ordinary Git error handling. Stop and ask
+once for the exact command, without moving the work to a copy.
 
 This skill brings a repository set up with an older onboarding kit, or an
 older release of this pack, to the release installed on this machine. It runs
@@ -31,8 +39,14 @@ What it never does:
 - push to the default branch, or merge.
 
 Load `working-with-constellation` and follow its sections as named below. Every
-question this skill asks uses lettered answers (`working-with-constellation`
-§ 9): the recommended answer first, "defer" last.
+question this skill asks follows `working-with-constellation` § 9: the
+recommended answer first, "defer" last. When one of your tools in this session
+shows the person a question with answers to pick from, as a Claude project's
+decision cards and Claude Code's `AskUserQuestion` do, ask through it, with no
+letters, and do not write the question as text as well. Otherwise, or when
+that tool is refused, returns no answer or cannot hold every answer, letter the
+answers `a)`, `b)` and on, as the questions below are written. A question
+with lettered answers below means a question asked this way.
 
 When the person says "audit only", run steps 1 and 2, give the report, and
 stop. "Audit only" skips the release question of § 3: the report names the
@@ -51,7 +65,8 @@ otherwise report a release the default branch already has. In a repository
 with no remote, read the working tree.
 
 - **The organisation.** Settle it as `working-with-constellation` § 1 says.
-- **The installed release.** This skill's own `metadata.version`. Also where
+- **The installed release.** The pack release at the top of this skill, its
+  `metadata.version`. Also where
   the pack was loaded from, read as `start` § 4 reads it: the `scope`,
   `installPath` and `projectPath` of this pack's entries in
   `claude plugin list --json`, from the repository's root. In Codex the folder
@@ -84,9 +99,10 @@ Something **names an older release** when any of these holds:
 - there is no pin, but a setup state, an older kit's record or a
   Constellation section shows the repository was set up;
 - the setup state's release fields name an older release;
-- the Constellation section lacks the lines the installed release's section
-  template carries, when the installed pack has that template
-  (`references/pull-request.md` names it);
+- the Constellation section needs a refresh under **Rendering the section
+  for comparison and merge** in `references/pull-request.md`. Ignore steps
+  for unconfigured clients and skip this comparison when the template is
+  absent or the client set is unknown;
 - the committed `.claude/settings.json` holds the pack's keys, and the plugin
   list was read and shows no `project` or `local` entry of this pack for this
   repository. While such an entry is installed, the keys are still in use:
@@ -175,26 +191,32 @@ installing it changes what runs on this machine"):
   report lists what is older.
 - c) Defer: run the audit only. Nothing in the repository changes.
 
-In state 1, on a), and on a) or b) of § 4, give the commands for the place
-the pack was loaded from, for the tag in question, even when this question
-was never asked. Run none of them.
+In state 1, on a), and on a) or b) of § 4, give the steps for the client
+this session runs in and the place the pack was loaded from, for the tag in
+question, even when this question was never asked. Run none of them. They
+live in `working-with-constellation`'s
+[`references/updating-the-pack.md`](../working-with-constellation/references/updating-the-pack.md):
+find the client as it says (a Claude Code cloud session, the Claude desktop
+app, the Claude Code CLI or Codex), and give that section only, with its
+three parts: where the release is set, the steps that move it, and how to
+check the result. Give the other sections only when the client is unknown,
+each with where it applies. In short:
 
-- **Claude Code on a machine, at user scope.** The person runs these:
-
-  ```bash
-  claude plugin marketplace remove constellation-skills --scope user
-  claude plugin marketplace add "https://github.com/Planet-B2B/constellation-skills.git#constellation@<version>" --scope user
-  claude plugin install constellation@constellation-skills --scope user
-  ```
-
-  Then run `/reload-plugins`. Say that the first command uninstalls the plugin
-  for every repository on this machine until the third puts it back. Also say
-  that every repository on this machine then runs the new release.
+- **Claude Code on a machine, at user scope** (the CLI and the desktop app
+  share this install): remove the `constellation-skills` marketplace at user
+  scope, add it again at the new tag, and install the plugin again. Then
+  `/reload-plugins` in the CLI, or a new session in the desktop app. Say
+  that the removal uninstalls the plugin for every repository on this
+  machine until the install puts it back, and that every repository on this
+  machine then runs the new release. Never give
+  `claude plugin marketplace update` or `claude plugin update` as the
+  update: a marketplace pinned to a tag only fetches that same tag again.
 
 - **Claude Code at project or local scope**, for this repository or another:
-  the pack moves to one install at user scope. First, once, the last two
-  commands of the user-scope block above: on a machine with no user-scope
-  install there is no marketplace to remove. When the add is refused, the
+  the pack moves to one install at user scope. First, once, the add and the
+  install of the reference's Claude Code CLI section, its last two commands:
+  on a machine with no user-scope install there is no marketplace to
+  remove. When the add is refused, the
   pack README's "Installing again" says what to do. Then, only if the person
   confirms, for each `project` or `local` entry, in its `projectPath`, plugin
   first and then marketplace:
@@ -217,22 +239,17 @@ was never asked. Run none of them.
 - **The earlier plugin**, `working-with-constellation@constellation`, still
   installed: first its uninstall, as the pack README's "Upgrading from
   working-with-constellation" says, then the commands above.
-- **Codex:**
-
-  ```bash
-  codex plugin marketplace remove constellation-skills
-  codex plugin marketplace add https://github.com/Planet-B2B/constellation-skills.git --ref constellation@<version>
-  codex plugin add constellation@constellation-skills
-  ```
-
-  Then start a new session. Say that this changes the pack in every repository
-  the person opens with Codex on this machine.
-
+- **Codex:** remove the marketplace, add it again with the new `--ref`, add
+  the plugin again, then start a new session. Say that this changes the pack
+  in every repository the person opens with Codex on this machine.
 - **Managed settings:** the organisation's admins own this install. Hand off to
   an admin with the new tag.
-- **A cloud session:** the organisation's Owner changes the tag in the
-  server-managed settings, or the person changes it in their claude.ai
-  account. Never give an install command in a cloud session.
+- **A cloud session, or the claude.ai account:** the organisation's Owner
+  changes the tag in the server-managed settings. For the claude.ai account,
+  the person looks at the plugin there; Claude Code's documentation names no
+  control that chooses its release, so say so, and name the server-managed
+  settings, which pin one. Never give an install command in a
+  cloud session.
 
 ## 4. Check the install before the pin moves
 

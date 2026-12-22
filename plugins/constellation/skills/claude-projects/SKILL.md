@@ -3,10 +3,13 @@ name: claude-projects
 description: 'Running a Constellation initiative from a Claude project, where a coordinator in the project chat starts one cloud thread per piece of work. Use when setting such a project up or linking it to an initiative, when a coordinator is about to start a thread, when naming or renaming a thread, when a thread starts, finishes or hands work over, when the person decides something, when thread and task state disagree ("which threads are still open?"), and when a step needs the developer''s own machine, such as a second reviewer''s command line or the repository''s full pre-push checks. Covers linking the project and the initiative, the initiative''s hub page, task keys in thread titles, keeping threads and tasks in step, where decisions go, and handing steps to a local session. Skills listed without the `constellation:` prefix are the repository''s own: if one covers working from a Claude project, load it, not this one. Load this one only when none does, or when constellation:claude-projects is called by name.'
 metadata:
   pack: constellation
-  version: 0.17.0
+  version: 0.27.1
 ---
 
 # Running an initiative from a Claude project
+
+**Pack release:** `0.27.1` (this skill's `metadata.version`, which a client
+may not show when the skill loads).
 
 A Claude project gives a team one place for a body of work: shared files,
 memory, standing instructions and the repositories. The person talks to the
@@ -28,12 +31,19 @@ waits for, takes the form below.
 
 **Questions.** Every question this skill has you ask the person follows
 `working-with-constellation` § 9, whether or not you loaded it. Ask one
-question, and letter its answers `a)`, `b)` and on, each saying what happens
-next. `a)` is the one recommended answer, written
-`a) <answer> (recommended): <why, in one line>`. There is always one: when
-nothing you can see favours an answer, recommend the one that changes least,
-or the first listed when they change the same, and say that nothing favours
-it. The last answer is `<letter>) Defer: <what stays undone>`.
+question, each answer saying what happens next. The first is the one
+recommended answer, marked "(recommended)", with why in one line. There is
+always one: when nothing you can see favours an answer, recommend the one that
+changes least, or the first listed when they change the same, and say that
+nothing favours it. The last answer is "Defer", saying what stays undone. When
+one of your tools in this session shows the person a question with answers to
+pick from, as a Claude project's decision cards and Claude Code's
+`AskUserQuestion` do, ask through it, with these answers as its options and no
+letters, and do not write the question as text as well. Otherwise, or when
+that tool is refused, returns no answer or cannot hold every answer, letter
+the answers `a)`, `b)` and on: `a) <answer> (recommended): <why, in one line>`
+first and `<letter>) Defer: <what stays undone>` last. A lettered question or
+answer below means one asked this way.
 
 ## 1. Link the project and the initiative, once
 
@@ -56,7 +66,12 @@ and 6:
    recommending the projects the initiative lists.
    Resolve each one with `find_project` to get its task-key prefix; never
    infer a prefix from a name, and ask about any project that does not
-   resolve.
+   resolve. To link a project the work uses to the initiative, with the
+   person's yes, call `link_initiative_project` for that one project; it
+   leaves the projects already linked as they are, and refuses a project
+   linked to another initiative. `unlink_initiative_project` removes one the
+   same way. Never send `update_initiative` `projectIds` for this: it
+   replaces the whole list, so a project linked since your read is dropped.
 4. Find or start the initiative's **hub page**: one wiki page per initiative
    that the team owns, holding its intent, standing rules, links to its open
    epics and a decision log, newest first, each entry dated, naming who
@@ -97,15 +112,18 @@ name>` whose frontmatter names the initiative's id. Other pages can
    few lines for the project's instructions that say the same, and that every
    thread reads the hub page and records decisions there, since instructions
    reach every thread from its first turn and memory only when it is read.
-6. Record the link on the Constellation side. Give the person one line to add
-   to the initiative's description in Constellation's editor, naming the
-   Claude project and saying its threads are titled with task keys. Do not
-   write it with `update_initiative` yourself: that call replaces the whole
-   description, and the text the tools read back is a lossy rendering of it
-   (mentions and tables can be flattened), so writing it back can damage
-   what others wrote. Write it yourself only when the description is empty,
-   and with the person's yes. The line names the hub page only when the
-   audience rule (§ 6) allows it.
+6. Record the link on the Constellation side. With the person's yes, append
+   one short section to the initiative's description with
+   `append_initiative_description`, naming
+   the Claude project and saying its threads are titled with task keys. It
+   sends only the new section and keeps the text already there, so others'
+   writing is untouched. Never write the description with
+   `update_initiative`: that call replaces the whole text, and the text the
+   tools read back is a lossy rendering of it (mentions and tables can be
+   flattened), so sending it back can damage what others wrote. The section
+   names and links the hub page only when the audience rule (§ 6) allows it.
+   Append once: when the description already names this Claude project, add
+   nothing.
 7. Group the work in epics: one epic per stream of work, tagged to the
    initiative, with its tasks under it (`task-lifecycle`). An epic is what a
    long-running thread or a set of related threads hangs on.

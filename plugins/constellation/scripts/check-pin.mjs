@@ -33,9 +33,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-import { DIGEST_RE, treeDigest } from './tree-digest.mjs';
+import { DIGEST_RE, isMain, treeDigest } from './tree-digest.mjs';
 
 export const PACK_NAME = 'constellation';
 /**
@@ -590,13 +589,7 @@ export function parseArgs(argv) {
   return options;
 }
 
-function isMain() {
-  return (
-    process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-  );
-}
-
-if (isMain()) {
+if (isMain(import.meta)) {
   /** @type {CheckPinOptions & { json: boolean }} */
   let options = { json: false };
   try {

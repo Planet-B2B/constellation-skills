@@ -21,8 +21,9 @@ then a dash and what makes it done.
   at user scope in Claude Code, at the release the repository pins. Check 8.
 - `connect-agent`: **Connect your agent** (Getting started page) — the
   connector answers, signed in as you. Check 1.
-- `organisation`: **Work in your own organisation** — the organisation the
-  sign-in belongs to, confirmed with a scoped read. Check 2.
+- `organisation`: **Verify the selected organisation** — honour the request,
+  context or saved team. Use the sign-in's own team only as a fallback.
+  Confirm the active tenant with a scoped read. Check 2.
 - `cloud-sessions`: **Add the pack to cloud sessions** — the Claude
   organisation's Owner adds it to managed settings, or each person to their
   account. Check 13.
@@ -39,8 +40,9 @@ then a dash and what makes it done.
   workspace and the team defaults. Check 3.
 - `active-cycle`: **Have a cycle for the work** — when the team plans in
   cycles, an active cycle covers the project. Check 12.
-- `setup-epic`: **Track the setup in one epic** — the setup epic exists, and
-  is tagged to an initiative. Check 16.
+- `setup-epic`: **Track the setup in one epic** — the setup epic exists, is
+  tagged to an initiative and has what the team-defaults page requires of an
+  epic. Checks 16 and 23.
 
 ## Phase 3 of 4: repository
 
@@ -49,8 +51,9 @@ then a dash and what makes it done.
 - `agents-md`: **Tell agents the repository's rules** — `AGENTS.md` names
   where the work lives, the team defaults, the pin and the spec rule; each
   agent's own file defers to it. Checks 6 and 7.
-- `check-commands`: **Make the checks runnable** — every check command's tool
-  is installed, and CI runs the checks on pull requests. Checks 18 and 19.
+- `check-commands`: **Make the checks runnable** — checks 18 and 19 both
+  pass. At least one routine check remains, every required tool is verified,
+  no safety decision is pending and CI runs all checks on pull requests.
 - `pack-pinned`: **Pin the pack release** — `.constellation/skill-pack.json`
   names the release installed. Check 8.
 - `allowed-commands`: **Let agents read Constellation without a prompt** —

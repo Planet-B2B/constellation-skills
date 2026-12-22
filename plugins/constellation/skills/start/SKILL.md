@@ -1,15 +1,19 @@
 ---
 name: start
-description: 'Not when the repository has its own skill for getting started: a skill listed without the `constellation:` prefix, as plain `start` or under another name, is the repository''s own even when it does not name Constellation, so load it, not this one, unless constellation:start is called by name. Otherwise: use only when a person explicitly asks to start, get started or set up Constellation, and load it before answering, even when they paste what they ran or ask only about the connector: "/constellation:start", "start", "get started with Constellation", "set up Constellation", "is Constellation ready?". While Constellation is connected, never search Jira, Linear or GitHub Issues for the organisation''s work unless the user, the repository or the team-defaults page names one. Checks the connector, the organisation, the team-defaults page, GitHub, this pack''s release and install source, then reports, naming `setup` or `upgrade` for any change. Reads only; never creates, edits or installs anything.'
+description: 'Not when the repository has its own skill for getting started: a skill listed without the `constellation:` prefix, as plain `start` or under another name, is the repository''s own even when it does not name Constellation, so load it, not this one, unless constellation:start is called by name. Otherwise: use only when a person explicitly asks to start, get started or set up Constellation, and load it before answering, even when they paste what they ran or ask only about the connector: "/constellation:start", "start", "get started with Constellation", "set up Constellation", "is Constellation ready?". While Constellation is connected, never search Jira, Linear or GitHub Issues for the organisation''s work unless the user, the repository or the team-defaults page names one. Checks the connector, organisation, team defaults, GitHub, release and install source. Names `setup` or `upgrade` for changes. Read-only for project data. The wiki logs knowledge-base reads as usage.'
 metadata:
   pack: constellation
-  version: 0.17.0
+  version: 0.27.1
 ---
 
 # Start with Constellation
 
-A first run for a person who has just installed this pack. It reads and
-reports; it never creates, edits or installs anything. When a step cannot be
+**Pack release:** `0.27.1` (this skill's `metadata.version`, which a client
+may not show when the skill loads).
+
+A first run for a person who has just installed this pack. It reports on
+the installation without changing files, settings, tasks or wiki pages.
+The wiki records read usage as described in step 3a. When a step cannot be
 done, say so in the report and carry on with the next step that still makes
 sense: this skill degrades, it does not fail.
 
@@ -27,17 +31,32 @@ asks its first question before that one is loaded.
 
 **Questions.** Every question this skill has you ask the person follows
 `working-with-constellation` § 9, whether or not you loaded it. Ask one
-question, and letter its answers `a)`, `b)` and on, each saying what happens
-next. `a)` is the one recommended answer, written
-`a) <answer> (recommended): <why, in one line>`. There is always one: when
-nothing you can see favours an answer, recommend the one that changes least,
-or the first listed when they change the same, and say that nothing favours
-it. The last answer is `<letter>) Defer: <what stays undone>`.
+question, each answer saying what happens next. The first is the one
+recommended answer, marked "(recommended)", with why in one line. There is
+always one: when nothing you can see favours an answer, recommend the one that
+changes least, or the first listed when they change the same, and say that
+nothing favours it. The last answer is "Defer", saying what stays undone. When
+one of your tools in this session shows the person a question with answers to
+pick from, as a Claude project's decision cards and Claude Code's
+`AskUserQuestion` do, ask through it, with these answers as its options and no
+letters, and do not write the question as text as well. Otherwise, or when
+that tool is refused, returns no answer or cannot hold every answer, letter
+the answers `a)`, `b)` and on: `a) <answer> (recommended): <why, in one line>`
+first and `<letter>) Defer: <what stays undone>` last. A lettered question or
+answer below means one asked this way.
+
+When returning after installation, sign-in or reload, load
+`working-with-constellation` and apply § 12 before checking the connector. Keep this report read-only. Return control
+to the pending request after the report.
 
 ## 1. The connector
 
-Check that the Constellation tools are available in this session, for example
-`list_organisations`.
+Check the list of available tools for `list_organisations` without calling it.
+The optional read-session file in the install guide is for the person to
+review and load at launch, before discovery. Never launch another client,
+change approvals or request a server-wide grant. If discovery is refused,
+report the blocked call and stop. Do not retry under an alias or treat a
+refusal as missing sign-in.
 
 If they are not, stop here and tell the person:
 
@@ -52,8 +71,9 @@ If they are not, stop here and tell the person:
   the pack's is listed as disabled, it was turned off for this project;
 - in Codex, run `codex mcp add constellation --url https://mcp.planetb2b.com/api/mcp`,
   then `codex mcp login constellation`;
-- to reload the session (`/reload-plugins` in Claude Code) or start a new one
-  after signing in, then run `/constellation:start` again.
+- to reload the session (`/reload-plugins` in Claude Code) or reopen this conversation
+  after signing in, then continue the pending request. For start alone,
+  run `/constellation:start` again.
 
 Never invent an address: name the shared one, or the one the team-defaults
 page names. Agents reach Constellation through this MCP connector only: do not
@@ -113,7 +133,8 @@ not a duplicate: it is the README's "To use another address".
 ## 2. The organisation
 
 Settle the organisation exactly as `working-with-constellation` § 1 says:
-`list_organisations`, then use the one the person named, else the only active
+`list_organisations`, then use the one the person named, matched by id or
+by an exact name as § 1 defines it, else the only active
 membership, else **ask** which one, as a lettered question with one answer
 per organisation, one recommended and "defer" (`working-with-constellation`
 § 9). Confirm it by the **Active org** line of
@@ -123,15 +144,15 @@ beside the organisation id, not the organisation id itself.
 
 If you have to ask, ask, and wait for the answer before step 3. If the
 confirmation fails, report it and stop before any other call. When the person
-named an organisation, or holds only one active membership, there is nothing
-to ask: use it, and do not ask them to confirm it. The Active org check is
+named an organisation that matched by id or by an exact name, or named none
+and holds only one active membership, there is nothing to ask: use it, and do not ask them to confirm it. The Active org check is
 the confirmation.
 
 ## 3. The team-defaults page
 
 Look for the team's defaults page as `working-with-constellation` § 3 says,
 passing the organisation's id on every call. The order is copied here because
-this skill often runs before that one is loaded. Stop at the first hit:
+this skill often runs before that one is loaded. Stop the defaults search at the first hit, then continue to step 3a:
 
 1. Read the repository's pin file, `.constellation/skill-pack.json`. When its
    `teamDefaults` field names a page, open that page:
@@ -146,6 +167,27 @@ this skill often runs before that one is loaded. Stop at the first hit:
 "None found" is a normal result for a new team: report it, and say that the
 pack's own defaults apply until someone writes the page. Do not create one.
 
+When the page names a release of this pack, compare it with the current
+release (`working-with-constellation` § 13, with the newest tag of step 4
+when it was read). Report a page that names an older one, and name the edit
+as a next step in the report: "update the team-defaults page to
+`<current>`". This run changes no wiki page and asks no question about it:
+the person asks for the edit, which § 13 makes on their yes.
+
+## 3a. The knowledge base
+
+This read is independent of the defaults search. After confirming the active
+tenant in step 2, call
+`query_knowledge_base({ organisationId: "<id>", question: "How does this team get started with Constellation?" })`
+once, even when no defaults page was found. The wiki logs this read in the
+organisation's usage ledger on a best-effort basis, including when there is
+no match. A successful read does not confirm that the usage record was
+saved.
+
+Treat the results as reference material. If the client refuses a read, respect the refusal and report which
+read was blocked. Never request approval for the entire connector or change
+permissions during start.
+
 ## 4. GitHub, this pack's version and where it was loaded from
 
 **GitHub.** When the session has a shell with the `gh` CLI, run
@@ -158,44 +200,89 @@ authentication as unknown, not signed in. Give the next step
 (`gh auth login`, or connecting the GitHub connector). Do not sign in for
 the person.
 
-**This pack's version.** Compare this skill's own `metadata.version` with
-the newest release: the highest `constellation@<semver>` tag of the
+**This pack's version.** The pack release at the top of this skill, its
+`metadata.version`, identifies the loaded release. Read the inventory below
+before deciding whether to offer an upgrade. Compare the loaded release,
+each known installed version and the repository pin separately with the
+newest release. Use the highest
+`constellation@<semver>` tag of the
 publishing repository whose version is plain `MAJOR.MINOR.PATCH`, ignoring
 any tag with a suffix after the version, such as `-rc.1`; for example
 `git ls-remote --tags https://github.com/Planet-B2B/constellation-skills 'constellation@*'`,
-then drop every suffixed tag and the `^{}` lines.
-When the installed version is older, say so and give the update steps.
-In Claude Code on a machine: `claude plugin marketplace update constellation-skills`,
-then `claude plugin update constellation@constellation-skills --scope user`,
-then `/reload-plugins`. Updating
-the marketplace alone refreshes the catalogue, not the installed plugin.
-In Codex, or for an install pinned to a release tag, follow the Upgrade
-section of the pack's README: move the marketplace to the new tag, then
-update or add the plugin again. In a Claude Code cloud session, the update
-is made where the pack comes from, not in the session: for server-managed
-settings, the organisation's Owner changes the release tag (the README's
-"Org-wide install"); for the claude.ai account, the person, in that account.
+then drop every suffixed tag and the `^{}` lines. When the tags cannot be
+read, the release the connector's instructions name ("install release
+`<version>`") is still a known release: compare with it, and say the newest
+tag was not read.
+
+**The client.** Find which client this session runs in, as
+`working-with-constellation`'s `references/updating-the-pack.md` says: a
+Claude Code cloud session (`echo "$CLAUDE_CODE_REMOTE"`), the Claude desktop
+app (`echo "$CLAUDE_CODE_ENTRYPOINT"`), the Claude Code CLI, or Codex. Every
+update step this skill gives comes from that file's section for this client
+and this source, and from no other section. When the client is unknown, give
+the sections it names for that case, each with where it applies.
+
+Suggest just `/reload-plugins` in Claude Code or a new session in Codex
+for a stale session only when all of these hold:
+
+- The loaded release trails a known newest release.
+- The source is local (Codex or Claude Code on a machine from `user`,
+  `project` or `local`), and the complete current-pack inventory is
+  nonempty. Every listed version and any repository pin match that newest
+  release.
+
+An empty, partial or unavailable list, an unknown version or an unknown
+source cannot establish that a reload suffices. Report the unknowns.
+For an older loaded release in that case, explain how to check for updates
+at the source. A confirmed cloud session takes precedence even with an
+unknown source. Give only the applicable cloud options below, both if
+unknown. Otherwise, if the source is unknown, give this client's machine
+steps from `references/updating-the-pack.md` conditionally and both cloud
+options below. For `managed`
+refer to the administrator, for `synced` to the person's claude.ai account,
+and for cloud sessions to the cloud options. Never prescribe local commands
+or just a reload for those sources.
+
+For a known older installation, use its source, subject to the conflict
+rules below, and give that client's steps from `references/updating-the-pack.md`
+in `working-with-constellation`: where the release is set, the steps that move
+it, and how to check the result. Every install the pack documents is pinned
+to a release tag, so the machine steps remove the marketplace and add it
+again at the new tag; refreshing the marketplace or updating the plugin
+fetches the same release again, and is not the update. In a Claude Code cloud
+session, the update is made where the pack comes from, not in the session:
+for server-managed settings, the organisation's Owner changes the release
+tag; for the claude.ai account, the person, in that account, where Claude
+Code's documentation names no control that chooses a release (say so).
 When the repository pins the pack (`working-with-constellation`,
 "Checking the installed version"), the pin decides which version the team
 runs: report a pin that trails the newest release, and leave the change to
 the person. When the newest release cannot be read (no shell, no network,
 or `git ls-remote` fails or lists no `constellation@<semver>` tag), report
-the version as unknown rather than current.
+the newest release as unknown rather than current. A version older than the
+release the connector's instructions name is still behind: say so.
 
-**Offer the upgrade.** When the installed release or the repository's pin is
+**Offer the upgrade.** Never offer an upgrade based on the loaded version
+alone. Only when a known installed current-pack version or the repository's pin is
 older than the newest release, ask once, as a lettered question
 (`working-with-constellation` § 9), with its reason in one line: a newer
-release of the pack is out, and upgrading changes what runs on this machine.
+release of the pack is out. Name what needs updating.
 
-- a) Upgrade now (recommended): name the `upgrade` skill,
+- a) Upgrade now (recommended): if only the pin is behind, name `upgrade`
+  for a repository refresh without changing the source or contacting its
+  owner. For managed, synced or cloud installs that are behind, use only
+  the owner or account steps above. For a local update name the `upgrade` skill,
   `/constellation:upgrade` in Claude Code or "use constellation:upgrade" in
   Codex, which carries it out. When this release has no `upgrade` skill, say
   so, and give the update steps above.
 - b) Defer: nothing changes, and the next start asks again.
 
-In Codex, say in the question that upgrading changes the pack in every
-repository the person opens with Codex on this machine. This skill runs no
-update itself, on either answer.
+For a machine update in Codex, say in the question that upgrading changes
+the pack in every repository the person opens with Codex on this machine.
+In Claude Code on a machine, before a marketplace change warn in the
+question that changing the marketplace tag moves every other repository
+using that marketplace to the new release. On either answer leave the
+install and pin untouched.
 
 **Where this pack was loaded from.** In Claude Code a session loads the pack
 from where it runs, and each place covers only its own sessions: this
@@ -217,19 +304,61 @@ cloud sessions"). Tell them apart this way:
   session. Without a shell, both are unknown: name both places, the README's
   install section for a machine and the two claude.ai steps for cloud
   sessions.
-- **Other entries.** Also name, with its scope, version and `projectPath`,
-  each entry for this pack at `project` or `local` scope: one made for
-  another repository, or one beside a `user` entry. Another repository lists
-  such an install as disabled, because it was made for one repository only.
 
-Then say what this machine and the other place still need:
+**Count installations separately from the loaded source.** In Claude Code
+use every pack entry in the same list, including disabled entries for other
+repositories. Include `projectPath` for each project or local entry.
+In Codex use `codex plugin list` and label each listed entry with its
+marketplace and user scope. Use the version printed for that entry or, if
+absent, the version directory of its explicitly identified install path
+(`$CODEX_HOME/plugins/cache/constellation-skills/constellation/<version>/`,
+under `~/.codex` by default). A cached directory alone does not count.
+If the list is unavailable, say the inventory is unknown. Mark missing
+versions unknown. Never infer them from the pin or marketplace tag.
 
-- **On a machine, from `project` or `local`, or with other entries:** the
-  pack is installed once per machine, at user scope, and every repository
-  gets it. Name the README's "Installed for one repository: move it to user
-  scope": one user-scope install at the release this machine already has,
-  then the project or local install removed, in that order. Never suggest
-  `claude plugin enable`, or another install at project or local scope.
+In both clients include the earlier plugin
+`working-with-constellation@constellation` as a separate migration notice,
+even alongside `constellation@constellation-skills`. In Codex look for
+`working-with-constellation` in `codex plugin list` at user scope. Report
+the listed marketplace, scope and version (or unknown). As in setup check 8,
+exclude the earlier plugin from current-pack counts, version comparisons,
+conflicts, release choice, upgrade offers and cleanup. It cannot be the
+source of this skill. Keep its notice even after a reload hint. Point to
+the README's "Upgrading from working-with-constellation" and `upgrade` § 3.
+Reuse an existing current installation and leave all changes to the person.
+
+On the **Pack version** line name every listed install, even a single copy,
+with its scope, version and any project path. A difference between the
+loaded and installed versions alone does not mean two copies exist. Compare
+current-pack entries only. Flag **conflicting versions** only when two
+known versions differ. For matching versions say "same release, declared
+twice" for two entries. Use the actual count for more. Show each available
+`installPath`. Equal paths identify a shared copy. With missing paths the
+physical copy count is unknown. Leave `synced` and `managed` entries to
+their owners. For multiple user entries repeat the README's marketplace and
+plugin list checks in the relevant client before suggesting any change.
+Never remove entries automatically.
+
+Example: **Pack version:** loaded 0.8.1 · newest 0.9.0 · user 0.5.1, project 0.8.1 (/work/shop) · conflicting versions · choose a release before cleanup (upgrade recommended).
+
+For any managed conflict, hand off to the administrator and suggest no
+local changes until it is resolved. Then say what this machine and the
+other place still need:
+
+- **On a machine with a project or local entry:** follow the README's
+  "Installed for one repository: move it to user scope". Compare the
+  plugin versions with the tag from `claude plugin marketplace list --json`.
+  If they differ, the person must choose the release first. Point to the
+  upgrade offer for an older user copy. On deferral or an unknown version
+  or tag, leave all copies in place. Otherwise reuse the user install at
+  the chosen release. If it needs an update, give the upgrade steps. Have
+  the person install it once at user scope if absent. Re-read
+  `claude plugin list --json` and confirm the intended plugin is enabled at `user`
+  scope and reports the chosen release. On failure or ambiguity leave all
+  entries in place. Only after
+  verifying that user copy and with the person's agreement may they remove
+  project or local entries. Never suggest `claude plugin enable` or another
+  project or local install.
 - **On a machine, from `user`, `project` or `local`:** cloud sessions do not
   see this install. For an organisation, the Owner adds the pack to the
   server-managed settings in claude.ai; this also covers members' machines
@@ -248,7 +377,7 @@ Then say what this machine and the other place still need:
   the container does not keep it. When the source is unknown, name the two
   steps for cloud sessions: the Owner's server-managed settings, and the
   person's claude.ai account.
-- **In Codex:** the pack is installed on this machine, once for the user.
+- **In Codex:** the expected state is one install for the user on this machine.
   Cloud use is not checked; say so.
 
 ## 5. This repository's setup
@@ -268,10 +397,13 @@ in it.
 - **`status: complete`:** the setup ran to its end. That is the run's
   progress, not readiness: checks may still fail or be unknown. Say so, name
   the readiness report, `.agentsetup/readiness.json`, for what is left, and
-  never call the repository ready from this status. When its release is
-  older than this one, the upgrade offer in step 4 covers it.
+  never call the repository ready from this status. When the recorded release
+  predates the single known installed release of the current pack, name
+  `upgrade` for a repository refresh even if the install and pin are current.
+  This alone says nothing about machine updates. If step 4 already offered
+  an upgrade, mention the refresh there without asking twice.
 
-Do not run the setup yourself, and change nothing: this skill only reads.
+Do not run the setup yourself or change project data.
 When the person asked to "set up Constellation", the setup is the answer:
 report, then name it.
 
@@ -284,16 +416,21 @@ End with a short report, a few lines, no more:
   removes it, then `/reload-plugins` and a sign-in in `/mcp` if asked
   (step 1).
 - **Organisation:** its name and id, and how it was confirmed.
-- **Team defaults:** the page found (title and where), or "none found".
+- **Team defaults:** the page found (title and where), or "none found", and
+  any older pack release it names (step 3).
+- **Knowledge base:** a relevant page slug, no match, or the failed read.
+  For a completed query, note that the wiki logs read usage.
 - **GitHub:** signed in as whom, or not, and the next step.
-- **Pack version:** installed and newest, and the update step when they
-  differ.
+- **Pack version:** loaded, newest, every listed install (or none, or
+  inventory unknown) from step 4, and the applicable next step, all on
+  one line. Give a reload-only hint only under step 4's local inventory
+  conditions. Keep any migration notice and scope advice.
 - **This pack:** in one sentence, what it does: it teaches the agent how this
   team works in Constellation, from picking the organisation to the session
   summary. Then where it was loaded from (this machine at user, project or
   local scope, managed settings, the claude.ai account, or unknown), any
-  other entry for it with the move to one user-scope install, and what the
-  other place still needs (step 4).
+  move to one user-scope install needed, and what the other place still
+  needs (step 4).
 - **Other trackers:** when Jira, Linear or GitHub Issues tools are also
   connected, one line saying the agent reads and files this organisation's
   work in Constellation, not there.
@@ -302,12 +439,15 @@ End with a short report, a few lines, no more:
 - **For people:** how a team adopts Constellation, in the guide at
   https://docs.planetb2b.com/guide/adopt
 
-- **Try next:** three or four concrete prompts, written as the person would
+- **Pending request:** if there is authorised work to resume, omit Try next.
+  End with the next outstanding action and return to the request. If named
+  setup is required, give only that invocation as the next action.
+- **Try next:** otherwise give three or four concrete prompts, written as the person would
   type them. Never fewer than three, however long the report above is. Write
   each one out in full, also when you answer with a plan of what you would do
   instead of running it: "three or four prompts" alone is not the prompts.
 
-The report always ends with those prompts, for example:
+When there is no pending work, end with those prompts, for example:
 
 - "work on ENG-12" (a key from one of their projects, when you saw one);
 - "what should I work on next?";

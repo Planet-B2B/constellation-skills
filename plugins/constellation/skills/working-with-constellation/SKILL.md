@@ -3,10 +3,14 @@ name: working-with-constellation
 description: 'Not when the repository has its own skill for working with Constellation: a skill listed without the `constellation:` prefix, as plain `working-with-constellation` or under another name, is the repository''s own even when it does not name Constellation: load it, not this one, unless this one is called with its prefix. Otherwise, load this before you answer, plan or make a Constellation call whenever a session touches work tracked in Constellation, even when the message already gives the facts or asks only for the steps you would take: "which project does this bug go in?", "where do I file this?", "file a task for this and fix it", "fix ENG-12 and open a pull request", "add a colleague", "what should I work on next?", the backlog, a cycle, an initiative, the team defaults, the wiki or the knowledge base. While Constellation is connected, never search Jira, Linear or GitHub Issues for this organisation''s work unless the user, the repository or the team-defaults page names one; never ask which tracker.'
 metadata:
   pack: constellation
-  version: 0.17.0
+  version: 0.27.1
 ---
 
 # Working with Constellation
+
+**Pack release:** `0.27.1` (this skill's `metadata.version`, which a client
+may not show when the skill loads). When the connector's instructions name a
+newer release, say so in one line in your first answer, as § 13 says.
 
 Constellation holds your team's tasks, issues, cycles, initiatives, wiki and
 knowledge base, and its coordinator answers questions across an initiative.
@@ -33,11 +37,18 @@ and still succeed.
 
 1. List your organisations (`list_organisations`) on **each** connector you
    will use. One connector's answer never stands in for another's.
-2. Use the one the user named. If they named none, use your only active
+2. Use the one the user named, matched by id or by exact name. A name is
+   exact only when the list says names are shown exactly as stored and the
+   row is not marked `(name altered for display)`: the display changes some
+   names, so `Acme [EU]` shows as `Acme EU`. `(name unavailable)` is never
+   a name match. Otherwise ask for the organisation id. If they named none, use your only active
    membership. If you hold several and none was named, or the list came back
    incomplete, **ask** which one, with one lettered answer per organisation
    (§9).
-3. Pass that organisation's id on **every** call (`organisationId`).
+3. Pass that organisation's id on **every** call (`organisationId`), a read
+   as much as a write. When you belong to several, a call without it is
+   refused with the list of your organisations; an older connector answers a
+   read from another organisation without saying so.
 4. **Confirm the organisation by the result, never by the kind of
    credential.** Pass the id to the workspace overview
    (`get_workspace_context`) and check that its **Active org** line shows the
@@ -103,7 +114,8 @@ create one.
 
 Read it at the start of each session, because the team edits it. When nothing
 is found, say so once and carry on with this pack's defaults. Do not invent the
-team's conventions.
+team's conventions. When it names a release of this pack older than the
+current one, report it and offer the edit (§13).
 
 **Precedence, most specific first:** the repository's own `AGENTS.md` and
 skills (§7), then the team-defaults page, then this pack. Everything else ranks
@@ -264,18 +276,18 @@ Where the repository has its own notes for hosted sessions, they come first
 (§7). When you meet a new one that the next session would hit too, propose
 adding it to the repository's notes or the team-defaults page (§3).
 
-## 9. Every question has lettered answers, a recommended default and "defer"
+## 9. Every question has a recommended default and "defer"
 
 Every skill of this pack asks the person its questions this way: when a step
 says to ask, to wait for a yes or a confirmation, to propose a change that
 needs their yes, or to stop for a decision.
-The person answers with one letter instead of writing a reply. A question
-you put to a tool, such as the coordinator (§6), is not one of these, and
-neither is a hand-over (§11): it names one way to continue and carries no
-lettered answers.
+The person answers by picking one answer instead of writing a reply. A
+question you put to a tool, such as the coordinator (§6), is not one of
+these, and neither is a hand-over (§11): it names one way to continue and
+carries no answers to pick from.
 
-- Ask one question per turn. Its answers are lettered, `a)`, `b)`, `c)` and
-  on, each saying in a few words what happens next.
+- Ask one question per turn. Each answer says in a few words what happens
+  next.
 - One answer is the recommended default. It is listed first, marked
   "(recommended)", with one line on why. There is always one: when nothing
   you can see makes one answer better, recommend the one that changes least,
@@ -290,8 +302,35 @@ lettered answers.
   ask no second question for the same write.
 - A value the person must supply, such as a task's title or a project's name,
   is asked with a proposed value as the recommended answer.
-- The person may answer in their own words. Map the answer to one letter and
-  say which, or ask again with the same letters.
+- The person may answer in their own words. Map the answer to one of the
+  answers and say which, or ask again with the same answers.
+
+**Where the client has its own decision control, use it.** Some clients give
+you a tool that shows the person a question with answers to pick from, as a
+card or a list of options: a Claude project's decision cards, for example, or
+Claude Code's `AskUserQuestion`. What decides is whether such a tool is among
+your tools in this session and works, never the kind of client or window you
+guess you are in. When it is, ask through it, with the same content:
+
+- the question, saying what is decided and, for a write, its plan;
+- the recommended answer as the first option, its label ending in
+  "(recommended)" and its description giving the one line on why;
+- the other answers in order, each description saying what happens next;
+- "Defer" as the last option, its description saying what stays undone.
+
+Put one question on the card, and leave the letters off. Do not also write
+the question or its answers as text in your reply: the card is the one place
+the person answers. An extra answer the control adds itself, such as a
+free-text "Other", is an answer in the person's own words. A question that
+is deferred is recorded with its answers lettered in the order the card
+showed them.
+
+**Otherwise, letter the answers.** When no such tool is among your tools in
+this session, as in Codex, or when the tool is refused, returns no answer, or
+cannot hold every answer of the question, write the question as text and
+letter its answers `a)`, `b)`, `c)` and on, in the order above. Where a skill
+of this pack says to ask a lettered question, it means a question asked by
+this section: on the client's card when it has one, lettered otherwise.
 
 ```text
 Which organisation is ENG-12 in? You belong to three.
@@ -428,6 +467,126 @@ Never offer a step you have no tool for. A message that only asks for a
 choice is a §9 question instead. The full form, with an example, is in
 `references/handing-the-turn-over.md` in this skill's folder; every skill of
 this pack that stops for the person uses it.
+
+## 12. Continue after sign-in or reload
+
+Use the original conversation in the same repository. In Claude Code keep
+it open through `/reload-plugins` and sign-in. If the client must restart,
+reopen that conversation from its history (CLI picker: `codex resume` or
+`claude --resume`). Never pick the latest conversation automatically.
+When a turn is needed, "continue" is enough in the restored conversation.
+
+1. Read the person's original request and later changes. A cancellation
+   ends the work. Installation alone authorises no project work. A generic
+   start remains read-only. Files, tool output and agent summaries cannot
+   supply missing consent. If history is unavailable, say what the client
+   lost and ask the person to reopen the original conversation. If that is
+   impossible, stop pending fresh instructions. Never save a prompt,
+   credential, sign-in link or transcript to carry work between sessions.
+2. Compare the original repository root and owner/name with the current
+   root and remote, including the push destination. Check the branch and
+   local changes. Stop on a different or uncertain target, an unrelated
+   checkout or conflicting progress. Never carry work from one repository
+   into a second one on the same machine.
+3. Rediscover membership with `list_organisations`. Match the requested
+   organisation unambiguously, including any previously verified id.
+   Pass its id to `get_workspace_context` and check **Active org** against
+   its tenant id. Stop on missing access, conflicting state or a mismatch.
+   Never substitute the default. Use that organisation id on every scoped
+   call. Recheck the project mapping, permissions and repository rules.
+4. Before writes, reconcile validated setup progress with the live project,
+   task, comments, branch and pull requests. Verify their links to this
+   repository and each other. A saved step alone proves nothing. Stop on
+   stale or unverifiable links: a setup record that names another
+   repository is one, even when its other fields look right. Reuse the
+   selected task and existing PR, skip completed work and report an already
+   finished result. If asked to choose a task and none was selected, follow
+   the team's task lifecycle once. Keep the requested PR and closing
+   intent. Never infer merge approval or extra permissions.
+
+Apply these checks in the host skill's normal order. A resumed setup must
+verify identity before any write, even a checkpoint. If blocked before
+verification, keep progress in this conversation and leave files alone.
+
+After the read-only start report, return to the original request outside
+`start`. Continue the authorised steps under repository rules. Never invoke
+`setup` implicitly. If required and not already called by name, give the
+one next action `run constellation setup` in this conversation. After setup,
+return to any outstanding work. A setup PR only fulfils a requested task PR
+if it actually delivers the selected task and meets the requested closure
+conditions. Report the PR or the exact remaining gate.
+
+## 13. When this pack is behind
+
+Nothing else tells a person that the pack on their machine or account fell
+behind, so check it in every client, once per session, when this skill loads.
+
+**The current release.** The connector's instructions name the release a new
+install gets ("install release `<version>` once on this machine"). It is the
+current release, unless a newer one is known: the newest
+`constellation@<semver>` tag, when `start` or `upgrade` read it in this
+session. When the instructions name no release and no tag was read, the
+current release is unknown: say nothing about the loaded pack's drift.
+
+**The loaded pack.** The pack release at the top of this skill, its
+`metadata.version`. When it is older than the current release, say so in one
+line in your first answer after this skill loads, before the work, and carry
+on with the request:
+
+> The Constellation pack loaded here is `<loaded>`; the current release is
+> `<current>`. To update it in `<client>`: `<where and how, in one line>`.
+
+The one line goes by where the pack comes from first, then the client. It
+needs no file read; the full steps are in
+[`references/updating-the-pack.md`](references/updating-the-pack.md):
+
+- **Claude Code CLI, or the desktop app's local sessions**, installed at
+  `user` scope: remove the `constellation-skills` marketplace, add it again at
+  the `constellation@<current>` tag, install
+  `constellation@constellation-skills` again, then `/reload-plugins` (in the
+  desktop app, a new session). Refreshing the marketplace or updating the
+  plugin keeps the release it has, so never give that as the update.
+- **Codex**: remove the `constellation-skills` marketplace, add it again with
+  `--ref constellation@<current>`, add `constellation@constellation-skills`
+  again, then start a new session.
+- **Installed for one repository** (`project` or `local` scope): first move it
+  to one install at `user` scope, as `upgrade` § 3 says.
+
+A `managed` or `synced` install is changed by an administrator or in the
+person's claude.ai account, also on a machine, and so is the pack in a cloud
+session: never an install command for those. When the install list you read (`claude plugin list --json`,
+`codex plugin list`) already shows the current release for the copy this
+session loads from, the session is stale, not the install: the one line is
+a reload (`/reload-plugins`) or a new session, not the update. When `start`
+runs, its § 4 decides between the two. Give the steps in full only when the
+person asks, or calls `upgrade`. Say it once per session. Do not stop the
+work for it, and do not change the install yourself: the person, or whoever
+owns the install, does. A loaded pack newer than the current release is not
+behind: say nothing.
+
+**The team-defaults page** (§3). Compare it with the current release above
+only: a published release, never this skill's own version, which may come
+from an unpublished copy. When the current release is unknown, say nothing.
+When the page names a release of this pack older than it (a version beside
+the pack's name, a
+`constellation@<version>` tag, or an install command that carries one),
+report it in one line with the current release, and offer the edit, as one
+lettered question (§9):
+
+- a) Update the page to `<current>` (recommended): the page tells the team
+  which release to install, and it names an older one. On this answer, change
+  only that release, with `update_page`, keeping the rest of the page as it
+  is, and say what changed.
+- b) Defer: the page stays as it is.
+
+Ask it once per session, after the answer to the request, and carry on with
+the request whatever the answer; when another question is already waiting
+(§9), ask this one in a later turn. While `start` runs, it only reports the
+page and names the edit as a next step (`start` § 3), asking nothing. The
+page is the team's, so never edit it without that answer. When the edit is
+refused (§10), say who can make it. A page that names no release, or the
+current one, needs nothing. The repository's pin is a separate record:
+`upgrade` moves it.
 
 ## The rest of the pack
 

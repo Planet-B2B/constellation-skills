@@ -24,11 +24,9 @@
  */
 
 import { existsSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { INSTALLED_RUNTIME_DIRS, INSTALLED_RUNTIME_FILES } from './check-pin.mjs';
-import { DIGEST_RE, treeDigest } from './tree-digest.mjs';
+import { DIGEST_RE, isMain, treeDigest } from './tree-digest.mjs';
 
 export const CHECK_NAME = 'install-matches-release';
 
@@ -118,13 +116,7 @@ export function exitCodeFor(result) {
   return result.status === 'fail' ? 1 : 2;
 }
 
-function isMain() {
-  return (
-    process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-  );
-}
-
-if (isMain()) {
+if (isMain(import.meta)) {
   /** @type {{ installed: string, expect: string }} */
   let options;
   try {

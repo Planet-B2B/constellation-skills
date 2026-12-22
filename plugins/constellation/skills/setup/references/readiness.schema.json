@@ -66,8 +66,8 @@
     },
     "checks": {
       "type": "array",
-      "minItems": 22,
-      "maxItems": 22,
+      "minItems": 23,
+      "maxItems": 23,
       "items": {
         "$ref": "#/$defs/reportCheck"
       },
@@ -286,6 +286,19 @@
             "required": ["id"],
             "properties": {
               "id": {
+                "const": "setup-epic-team-rule"
+              }
+            }
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {
                 "const": "secret-scan"
               }
             }
@@ -393,7 +406,7 @@
             "items": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 22
+              "maximum": 23
             }
           }
         }
@@ -737,6 +750,7 @@
             "delivery-proven",
             "knowledge-base",
             "setup-epic-initiative",
+            "setup-epic-team-rule",
             "secret-scan",
             "toolchains",
             "ci",
@@ -748,7 +762,7 @@
         "number": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 22
+          "maximum": 23
         },
         "part": {
           "enum": ["constellation", "repository"]
@@ -1214,6 +1228,25 @@
               },
               "part": {
                 "const": "repository"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "const": "setup-epic-team-rule"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "number": {
+                "const": 23
+              },
+              "part": {
+                "const": "constellation"
               }
             }
           }

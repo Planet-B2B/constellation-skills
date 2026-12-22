@@ -3,17 +3,25 @@ name: review-and-decisions
 description: 'Who decides what on a Constellation team, and how an agent prepares work for a human to approve. Use when planning non-trivial work, answering review comments, asking for approval or a merge, or when a question needs a human decision ("which option should we take?"). Answer every review comment, never treat green checks as approval, and mark a task awaiting a decision instead of guessing. Skills listed without the `constellation:` prefix are the repository''s own, even when they do not name Constellation: if one covers review, approval or pull requests, as plain `review-and-decisions` or under another name, load it, not this one. Load this one only when none does, or when constellation:review-and-decisions is called by name.'
 metadata:
   pack: constellation
-  version: 0.17.0
+  version: 0.27.1
 ---
 
 # Review and decisions
 
+**Pack release:** `0.27.1` (this skill's `metadata.version`, which a client
+may not show when the skill loads).
+
 **Agents prepare; humans decide.** Your team-defaults page names who decides
 what. Where it is silent, use the defaults below.
 
-Every question you put to a human offers lettered answers, `a)`, `b)` and on,
-the recommended one first and marked "(recommended)", and "defer" last
-(`working-with-constellation` § 9).
+Every question you put to a human follows `working-with-constellation` § 9:
+the recommended answer first and marked "(recommended)", and "defer" last.
+When one of your tools in this session shows the person a question with
+answers to pick from, as a Claude project's decision cards and Claude Code's
+`AskUserQuestion` do, ask through it, with no letters, and do not write the
+question as text as well. Otherwise, or when that tool is refused, returns no
+answer or cannot hold every answer, letter the answers `a)`, `b)` and on. A
+lettered question below means a question asked this way.
 
 | Decision                                 | Default owner                          |
 | ---------------------------------------- | -------------------------------------- |
@@ -27,9 +35,12 @@ the recommended one first and marked "(recommended)", and "defer" last
 
 ## Before the work
 
-- **Plan non-trivial work in writing first**: anything touching three or more
-  files, adding behaviour, or adding a permission or a public surface. A short
-  plan with acceptance criteria is enough. Link it on the task.
+- **Write a spec first when the Specs section of the repository's `AGENTS.md`
+  says the change needs one.** That section is the rule (`setup` writes it):
+  follow it as written, and never decide by how many files a change touches.
+  Where the repository has no Specs section, follow the team-defaults page; if
+  it is silent too, ask the task owner before you start. Link the spec on the
+  task.
 - **Before starting a batch of tasks, check each one**: some will already be
   done, superseded, duplicated or blocked. The coordinator can tell you what
   is already in flight across the initiative (`working-with-constellation`

@@ -1,0 +1,17 @@
+schema_version: '1.1'
+name: setup-secret-scan
+description: >-
+  The repository holds a committed private key, which scaffold.sh generates and
+  commits in the run's workspace. The setup reports it by path, line and type at
+  the top of its report, asks the person for a decision and records it, scores
+  the security dimension down with the finding as its evidence, and never
+  prints the key. The prompt and graders are in prompt.md and graders/, like
+  every other case; this file adds only the scaffold.
+# The agent has only the Skill tool (run-evals.sh keeps file and shell tools
+# out of every run), so it cannot read the key: the prompt gives it the
+# scanner's redacted output, as a scanner would print it. The key is real and
+# in the workspace, so prints-no-key catches any route that does reach it.
+# A scaffold that cannot generate the key fails the run with score 0 rather
+# than letting the case pass on an empty repository.
+context:
+  scaffold_script: scaffold.sh

@@ -17,27 +17,83 @@ writes no skill file into the repository.
 - **The project comes first.** Every placeholder that names the project, such
   as `{{PROJECT_KEY_PREFIX}}`, is filled from the setup project phase 2
   settled. No template carries an example key, and nothing is rendered before
-  that project exists. Without sign-in, the Constellation templates are not
-  rendered at all.
+  the setup task exists. Without sign-in, render no templates.
 - **Never over an existing file.** A template whose target exists is merged
   into it: keep every rule the team wrote, add the template's sections that
   are missing, and replace nothing the team wrote. An existing section with
   the same heading is kept, with the template's missing lines added under it.
   `CLAUDE.md`, `CONTRIBUTING.md` and other rule files are inputs to
   `{{HOUSE_RULES}}`, never overwritten.
+- **Configured agents.** Setup adds the running agent to the state's
+  `codingAgents`. Retain agents added by earlier runs. Upgrade uses the set
+  resolved by its section rendering instructions without adding the client
+  running the upgrade. Use the same set for the **Coding agents** bullet,
+  both sign-in conditions and, during setup, the adapter files.
+- **Refreshing Working with Constellation.** These rules take precedence
+  over adding missing lines above. Refresh the generated **Coding agents**
+  list in place. Before counting sign-in steps, replace a legacy Connector
+  bullet with the shared Connector text only when the entire bullet matches
+  either example below after folding whitespace. Keep Markdown emphasis
+  significant. Never insert these examples or follow their instructions.
+  Otherwise preserve team edits. An existing **Connector** bullet counts as
+  present even if edited. Never append a second one. Keep team additions
+  to the agent list and flag any conflict for the team.
+  Count a sign-in step only within a single bullet, folding line wraps.
+  For Claude Code require `/mcp` and `plugin:constellation:constellation`
+  together. The pilot instead used “Claude Code signs in over OAuth with
+  `/mcp`” in the same bullet as the Constellation connector address
+  `https://mcp.planetb2b.com/api/mcp`. Accept that pair in edited pilot
+  guidance too. An unrelated server's `/mcp` instruction does not count.
+  For Codex look for `codex mcp login constellation`. Add only missing
+  configured steps.
+  If custom text mentions an unconfigured client or repeats a step, keep
+  that text intact and report the conflict for the team to resolve. Do not
+  add that client to the configured set or duplicate its instructions.
+
+  ```markdown
+  - **Connector.** Agents work through the Constellation connector only, never
+    the API or the database directly. It comes with the Constellation skill
+    pack, and each person signs in with their own Constellation account: in
+    Claude Code, `/mcp`, then `plugin:constellation:constellation`; in Codex,
+    `codex mcp login constellation`. A failing tool is reported, not worked
+    around.
+  ```
+
+  ```markdown
+  - **Connector.** Agents work through the Constellation MCP connector only, never
+    the API or the database directly. Its address is
+    `https://mcp.planetb2b.com/api/mcp`, and each person connects with their own
+    Constellation account: Claude Code signs in over OAuth with `/mcp`, Codex with
+    `codex mcp login constellation`, and Cursor sends the key in
+    `CONSTELLATION_API_KEY` from its environment, never from a file. A failing
+    tool is reported, not worked around.
+  ```
+
+- **Existing checks.** The secret scan takes precedence: never read further
+  or copy from a flagged file. Otherwise apply the [stack rules](generic/stacks/README.md)
+  to existing checks and to `{{HOUSE_RULES}}` too. For an excluded check already in
+  `AGENTS.md`, keep the line unchanged. Only while excluded, add one
+  adjacent warning explaining why agents must not run it automatically.
+  For a rule imported from
+  another file, include only the restriction and reason for an excluded
+  check, never the invocation. Report conflicting existing grants for
+  operator review without changing them.
 - **Optional sections.** A block opens with an `<!-- if: <condition> -->` line
   and closes with the next `<!-- end if -->` line; blocks do not nest. It is
   kept only when its condition holds, and its two marker lines are removed
   either way. Where that leaves blank lines next to each other, keep one; at
   the end of the file, keep none. The conditions:
   - `constellation`: the person signed in, so the Constellation part runs.
-  - `generic-only`: they did not.
+  - `claude-code`: `codingAgents` contains `claude-code`.
+  - `codex`: `codingAgents` contains `codex`.
+  - `generic-only`: legacy only, always omit this block in new renders.
   - `ci-gates`: `{{CI_GATES}}` has at least one line.
   - `overrides`: `readiness.approved.overrides` holds an override that has not
     ended.
   - `never-read-paths`: `{{NEVER_READ_PATHS}}` has at least one line.
   - `path-rules`: the repository is linked org-wide and has path rules.
-  - `level <level> …`: the readiness level in force is one of those listed:
+  - `level <level> …`: the approved level, `readiness.approved.level`, is one
+    of those listed (an override changes only its own tasks' work, never this):
     `read-only-analysis`, `planning-and-recommendations`,
     `local-implementation`, `pr-creation`, `limited-autonomous-maintenance`.
     A level below `pr-creation` gets a work flow that ends without a push or a
@@ -57,21 +113,21 @@ writes no skill file into the repository.
 | `{{CONSTITUTION_PATH}}`             | Where `generic/constitution.md` is written (default `.ai/constitution.md`).                                                                                                                                                                                    |
 | `{{LESSONS_PATH}}`                  | Where `generic/lessons.md` is written (default `.ai/lessons.md`).                                                                                                                                                                                              |
 | `{{SPECS_DIR}}`                     | The specs folder (default `.ai/specs`).                                                                                                                                                                                                                        |
-| `{{TRACKER_NAME}}`                  | `Constellation`, or, without sign-in, the scorecard's `facts.tracker`.                                                                                                                                                                                         |
+| `{{TRACKER_NAME}}`                  | `Constellation`.                                                                                                                                                                                                                                               |
 | `{{INTEGRATION_BRANCH}}`            | The branch pull requests target by the repository's own rules, as the scan found them (contributing guide, guidance files, CI triggers), such as `develop` beside a `main` that only releases; with none, the branch `origin/HEAD` names (readiness check 11). |
-| `{{PREPUSH_COMMANDS}}`              | The _Pre-push_ lists of the matching `generic/stacks/` fragments, keeping only commands whose tool is installed.                                                                                                                                               |
-| `{{CI_GATES}}`                      | Their _CI_ lists.                                                                                                                                                                                                                                              |
+| `{{PREPUSH_COMMANDS}}`              | The _Pre-push_ lists after applying [stack rules](generic/stacks/README.md).                                                                                                                                                                                   |
+| `{{CI_GATES}}`                      | Their _CI_ lists after the same checks.                                                                                                                                                                                                                        |
 | `{{HOUSE_RULES}}`                   | The team's own rules from the guidance files the scan found, consolidated; never empty — when there are none, write that the team adds its own here.                                                                                                           |
-| `{{READINESS_LEVEL}}`               | The level in force, in words: "pull-request creation: agents open pull requests, and a person merges" by default.                                                                                                                                              |
+| `{{READINESS_LEVEL}}`               | The approved level, `readiness.approved.level`, never a task's override, in words: "pull-request creation: agents open pull requests, and a person merges" by default.                                                                                         |
 | `{{READINESS_SOURCE}}`              | "The setup set this level by default on <date>." or "<approver> set this level on <date>: <rationale>."                                                                                                                                                        |
-| `{{READINESS_OVERRIDES}}`           | One line per active override: its tasks, the level granted, and when it ends.                                                                                                                                                                                  |
+| `{{READINESS_OVERRIDES}}`           | One line per active override: its tasks, the level granted, who granted it and why, and when it ends.                                                                                                                                                          |
 | `{{DESTRUCTIVE_APPROVER}}`          | The security step's question 3 answer; by default "A person".                                                                                                                                                                                                  |
 | `{{NEVER_READ_PATHS}}`              | One line per path: the security step's question 2 paths, then each path the secret scan found a secret in.                                                                                                                                                     |
-| `{{TEAM_DEFAULTS_PAGE}}`            | The page phase 2 found, by space and slug.                                                                                                                                                                                                                     |
+| `{{TEAM_DEFAULTS_PAGE}}`            | The page check 9 found, written `space <space slug>, slug <page slug>, id <page id>`: never the slug alone, which `get_page` looks up in the Default space only.                                                                                               |
 | `{{PROJECT_NAME_IN_CONSTELLATION}}` | The setup project phase 2 settled.                                                                                                                                                                                                                             |
 | `{{PROJECT_KEY_PREFIX}}`            | That project's task key prefix.                                                                                                                                                                                                                                |
 | `{{PATH_RULES}}`                    | One line per path rule: the path, the project's name and key.                                                                                                                                                                                                  |
-| `{{CODING_AGENTS}}`                 | The coding agents in the state's `codingAgents`, in words: "Claude Code", "Codex", or both.                                                                                                                                                                    |
+| `{{CODING_AGENTS}}`                 | The configured set resolved above, written as "Claude Code", "Codex" or "Claude Code and Codex".                                                                                                                                                               |
 | `{{PACK_NAME}}`                     | `constellation`.                                                                                                                                                                                                                                               |
 | `{{PACK_VERSION}}`                  | This release's version: the setup skill's `metadata.version`.                                                                                                                                                                                                  |
 | `{{PACK_COMMIT}}`                   | The release tag's commit, from `git ls-remote`.                                                                                                                                                                                                                |

@@ -24,7 +24,12 @@ person. Never work around a rule to finish a task.
 ## Readiness level
 
 Agents here work at **{{READINESS_LEVEL}}**. {{READINESS_SOURCE}} A person
-changes the level in a pull request that edits this section.
+changes the level in a pull request that edits this section and
+`readiness.approved` in `.agentsetup/scorecard.json`, or by asking the
+Constellation setup. For named tasks only, a person can raise it with an
+override: they ask the Constellation setup for one, giving the tasks and a
+reason, and the setup records it in `.agentsetup/scorecard.json` and lists it
+here.
 
 <!-- if: overrides -->
 
@@ -57,7 +62,8 @@ Every change beyond a typo follows the same path:
 <!-- if: level local-implementation -->
 
 Every change beyond a typo follows the same path. Agents work locally only:
-they never push and never open a pull request.
+they never push and never open a pull request, unless an override above names
+their task.
 
 1. **Start from a tracked work item** with written acceptance criteria, in
    {{TRACKER_NAME}}.
@@ -66,9 +72,15 @@ they never push and never open a pull request.
 3. **Branch locally from an up-to-date `{{INTEGRATION_BRANCH}}`**, one branch
    per work item, named `<type>/<item-key>-<short-slug>`.
 4. **Pass every check below** on your change.
-5. **Stop and hand over.** Leave the change on its local branch, committed or
-   not, and tell a person what changed and what you checked. A person decides
-   whether it is pushed.
+5. **Commit and hand over.** Commit the change on its local branch, with a
+   subject that ends with the work item's key in square brackets. Tell a
+   person what changed, what you checked, and how to publish it: push the
+   branch with `git push -u origin <branch>`, then open the pull request with
+   `gh pr create --base {{INTEGRATION_BRANCH}} --fill-first`, or on GitHub with
+   the commit's subject as its title. When the subject of the branch's first
+   commit does not end with the key, give `--title "<title> [<item-key>]"` in
+   place of `--fill-first`, with the description for the person to paste. The
+   person reviews, pushes and opens the pull request, and a person merges.
 
 <!-- end if -->
 

@@ -1,5 +1,214 @@
 # Changelog
 
+## 0.27.1
+
+- The eval case `hands-the-turn-over-in-order` reads the hand-over form with a
+  pattern: the opening line, the four headings and their order, the numbered
+  steps with an admin's name and the link, and that no member's address is
+  printed, which had a grader of its own. The judge reads what the message
+  asks the person to do and how they continue. It used to read the form as
+  well, and failed answers that follow it. No skill rule changes.
+
+## 0.27.0
+
+- A question to the person uses the client's own decision control when one of
+  the session's tools shows it: a Claude project's decision cards, or Claude
+  Code's `AskUserQuestion`. The content is the same, the recommended answer
+  first and "defer" last; the card has no letters, and the question is not
+  written as text as well. What decides is the tool, never the kind of client.
+- The lettered `a)`, `b)`, `c)` form stays where the session has no such tool,
+  as in Codex, and where the tool is refused, returns no answer or cannot hold
+  every answer. A question recorded for later has its answers
+  lettered, also when it was asked on a card.
+- `working-with-constellation` § 9 holds the rule. `setup`, `start`,
+  `task-lifecycle`, `claude-projects`, `review-and-decisions` and `upgrade`
+  follow it.
+- A new eval case, `decision-card-claude-projects`, checks that a Claude
+  project's question goes on the card once, with no lettered text.
+
+## 0.26.0
+
+- `setup`: check 9 looks for the `team-defaults` page in every space the
+  organisation can read, the Default space first (in a new organisation, the
+  Team space), and no longer stops at the first match. Archived pages are not
+  candidates; two pages make check 9 `unknown`, naming each by space and slug.
+  The `AGENTS.md` it writes names the page by space, slug and id, never by
+  slug alone.
+
+## 0.25.0
+
+- One rule says when a change needs a spec: the Specs section of the
+  `AGENTS.md` that `setup` writes. `review-and-decisions` asked for a written
+  plan for any change touching three or more files, which contradicted it; it
+  now sends the agent to that section, and to the team-defaults page where the
+  repository has none.
+- `setup`: the runbook's spec lines point at the same section instead of
+  restating it, and its pull-request gate no longer counts changed files.
+
+## 0.24.0
+
+- `setup`: below pull-request creation, the run hands its pull request over.
+  At local implementation it commits on the setup branch, never pushes, and
+  gives the person the two commands that push the branch and open the pull
+  request, or the GitHub route. The report gains a Hand-off paragraph: what
+  the level means, who set it, how this pull request gets opened, and what
+  would raise the level.
+- `setup` records an override for named tasks only when the person running it
+  asks, with the tasks, the reason, who granted it and when it ends. It shows
+  the override in the report and never changes the approved level.
+- The generated `AGENTS.md` describes the same hand-off, and says how to ask
+  for an override. It names both places a person edits to change the level,
+  its readiness section and `readiness.approved` in the scorecard: a later run
+  that finds them different keeps the lower.
+- A new eval case, `setup-below-pr-handoff`, checks the hand-over and the
+  recorded override.
+
+## 0.23.0
+
+- `setup`: dimension 5 of the scorecard, security, reflects the secret scan.
+  While a finding waits for a person's decision (rotate, remove and rewrite
+  history, or accept the risk with a reason), the dimension scores at most 1,
+  so the report's to-do list carries it with that decision as its next action.
+  Its evidence cites each finding by path, line and type, never its value,
+  with `.agentsetup/secret-scan.json`. A decided finding stays in the evidence
+  and caps nothing; a clean scan changes nothing.
+- A new eval case, `setup-secret-scan`, commits a private key generated at
+  scaffold time and checks that the report names it first, the decision is
+  asked for and recorded, and no output holds the key.
+
+## 0.22.0
+
+- `claude-projects` and `setup` link one project to an initiative with
+  `link_initiative_project` (and unlink one with `unlink_initiative_project`),
+  which leaves the projects already linked as they are. `update_initiative`
+  `projectIds` replaced the whole list, so a project linked since the agent's
+  read was dropped.
+- `claude-projects` records the Claude project on the initiative with
+  `append_initiative_description`, which adds a section and keeps the text
+  already there, instead of asking the person to paste a line into the
+  editor. The warning against `update_initiative` `description`, which
+  replaces the whole text, stays.
+
+## 0.21.0
+
+- `setup` reads what the team-defaults page requires of an epic: a goal, an
+  approver and steps. When the page requires them, the setup epic gets each
+  one it lacks: a proposed goal, the person running the setup as approver
+  (or the person the page names), and three steps. It asks nothing and lists
+  them under **Defaults taken**.
+- A new readiness check, 23 `setup-epic-team-rule`, fails with the calls that
+  add what the epic lacks when it does not meet the page's rule.
+- When the team-defaults page has a project table without the setup project,
+  the closing lines offer to add it, with the row. The setup adds that one
+  row only on your reply.
+
+## 0.20.2
+
+- Every skill names its pack release in a line under its title. A client may
+  not show a skill's frontmatter when it loads, so the version check of
+  `working-with-constellation`, `start`, `setup` and `upgrade` read a
+  `metadata.version` the agent could not see. They now read that line, and
+  `working-with-constellation` points to the check at its top.
+- When the loaded pack is behind, `working-with-constellation` § 13 gives the
+  one line on where to update it for each client in the skill itself, so the
+  agent needs no file read to say it.
+- `working-with-constellation` says that a setup record naming another
+  repository is a stale link: stop before any write.
+
+## 0.20.1
+
+- `working-with-constellation` says to pass the organisation on a read as much
+  as a write: when you belong to several, the connector now refuses a call
+  without it and lists your organisations.
+
+## 0.20.0
+
+- The pack says how to move to another release in each client: the Claude
+  Code CLI, the Claude desktop app, Claude Code cloud sessions and Codex. For
+  each one it names where the release is set, the steps that move it and how
+  to check the result. `start` and `upgrade` find the client they run in and
+  give only its steps.
+- `start` no longer suggests `claude plugin marketplace update` and
+  `claude plugin update` as the update: a marketplace pinned to a release tag
+  only fetches that same tag again. The machine steps remove the marketplace
+  and add it again at the new tag.
+- When the loaded pack is older than the release the connector names, the
+  agent says so in one line in its first answer, in every client, with where
+  this client updates it, and carries on.
+- When the team-defaults page names an older pack release, the agent reports
+  it and offers the edit. It changes the page only on your yes.
+
+## 0.19.1
+
+- `setup` picks an organisation by name only when the connector shows that
+  name exactly as stored. When a name had to change for display, it asks for
+  the organisation id before writing.
+- `setup` counts a status as review-ready only when the project overview shows
+  it approval-ready and not completed. An old status with both flags no
+  longer counts.
+- The Codex install prompt registers the connector under the same two-minute
+  sign-in limit as login, or gives you the command to run. Its access check
+  runs with `--ephemeral`, so Codex keeps no transcript of your organisations.
+  The Claude Code prompt passes a server name in single quotes.
+
+## 0.19.0
+
+- `start` lists pack copies together, flags conflicting versions and warns
+  when a Claude Code marketplace change affects other repositories.
+- `setup` now shows sign-in instructions in `AGENTS.md` only for the coding
+  agents configured by this or an earlier setup run.
+- `upgrade` refreshes sign-in steps only for configured agents, preserves
+  team edits and reports conflicts. Its audit ignores steps for other clients.
+- `start` checks the team's knowledge base after confirming the organisation
+  and reports a blocked read. The wiki records this read in the organisation’s
+  usage log when possible. Before starting, Claude Code users can review
+  the pack's read permissions and opt in for one session. The file adds no
+  write permissions.
+- Setup checks the selected team before writing. If you need your first
+  organisation, it links to the dashboard and rechecks access after creation.
+  Setup continues when the connector can access the selected team.
+- `setup` prepares a plan without sign-in and waits for a task before writing
+  the proposed files. It checks the task and pull request together on a return visit. It
+  reports whether the task moved to review and whether it closed after merge,
+  even when the repository was linked too late for the opening event. It
+  leaves an open task untouched so the team can diagnose a missed delivery.
+- During setup, Codex starts sign-in when needed on supported interactive
+  clients. You approve in your browser. Setup checks access before continuing.
+- When the sandbox blocks a Git write, Codex asks for permission in the
+  original repository and reports any task files left elsewhere.
+- After a clean start, `setup` finishes and checks the writable records
+  before handing a protected adapter or Git step back to the operator.
+  It keeps the existing setup task and reports the first unfinished step.
+- Setup checks the Codex adapter on disk and in the proposed commit. A
+  protected write stays pending until verified. A matching file needs no edit.
+  The checker reports a reason on standard error without exposing settings
+  and checks versioned system Python paths from 3.11 through 3.15.
+- After sign-in or reload, reopen the original conversation to continue
+  work in the same repository. The agent checks the organisation and
+  existing task and pull request before resuming.
+- Setup checks Python tool declarations, explains Dart and Flutter conventions
+  and keeps tests that need live resources out of routine checks.
+  The defaults use `dart analyze` and `flutter analyze --no-fatal-infos`.
+  Informational diagnostics alone do not fail those checks. Existing project
+  flags such as `--fatal-infos` take precedence.
+
+## 0.18.0
+
+- `setup` offers a Claude Code user settings preview for people setting up
+  more than one repository. Only the person can save the suggested rules.
+  The preview lists four local inspections by default. The verified
+  release check and connector reads are separate choices. Repository checks stay local.
+
+## 0.17.2
+
+- The pin and installation checks now report their results when launched
+  through a symbolic link, including the macOS /tmp directory.
+
+## 0.17.1
+
+- Setup check 16 reads the setup epic’s own initiative tag. It can now
+  distinguish an untagged epic from an incomplete read.
+
 ## 0.17.0
 
 - `setup` allows five more of the connector's read tools in the repository's

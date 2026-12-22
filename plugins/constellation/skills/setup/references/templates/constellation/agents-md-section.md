@@ -4,11 +4,23 @@ This team's tasks, issues and knowledge live in Constellation. Look for the
 team's work there, never in Jira, Linear or another tracker.
 
 - **Connector.** Agents work through the Constellation connector only, never
-  the API or the database directly. It comes with the Constellation skill
-  pack, and each person signs in with their own Constellation account: in
-  Claude Code, `/mcp`, then `plugin:constellation:constellation`; in Codex,
-  `codex mcp login constellation`. A failing tool is reported, not worked
-  around.
+  the API or the database directly. The connector comes with the Constellation
+  skill pack. Each person signs in with their own Constellation account.
+  Report a failing tool. Never work around it.
+
+<!-- if: claude-code -->
+
+- **Claude Code sign-in.** Run `/mcp`, choose
+  `plugin:constellation:constellation` and select **Authenticate**.
+
+<!-- end if -->
+
+<!-- if: codex -->
+
+- **Codex sign-in.** Run `codex mcp login constellation`.
+
+<!-- end if -->
+
 - **Team defaults.** At the start of every session, read the organisation's
   team-defaults page (`{{TEAM_DEFAULTS_PAGE}}`). It says how this team works:
   its projects, who decides what, and its review rules. Where they disagree,
