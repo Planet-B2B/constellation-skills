@@ -66,9 +66,12 @@ or condition markers.
    - `"pack": "constellation"`;
    - `"version": "<version>"`;
    - `"commit"` from step 1;
-   - `"treeDigest"` from step 2.
+   - `"treeDigest"` from step 2;
+   - `"install": "repository"`, only when the person answered Keep to the
+     settings question of § 3 of `SKILL.md`. It declares that this repository
+     installs the pack from its own `.claude/settings.json` on purpose.
 
-   Keep every other key, `teamDefaults` included.
+   Keep every other key, `teamDefaults` and an existing `install` included.
 
 4. **The check.** Run the installed pack's own checker, from the plugin folder
    that § 1 of `SKILL.md` found (`installPath` in Claude Code):
@@ -90,8 +93,10 @@ or condition markers.
 When a check fails or is `unknown`:
 
 - **`install-matches-pin` fails.** The copy installed here is not that release:
-  it is stale, or a mix of releases. Change nothing in the repository, and open
-  no pull request. Ask the one lettered question of § 4 of `SKILL.md`.
+  it is stale, edited, or a mix of releases. Change nothing in the repository,
+  and open no pull request, also when the difference looks harmless: the check
+  already accepts the quotes a client adds to a skill's version line. Ask the
+  one lettered question of § 4 of `SKILL.md`.
 - **`pin-release-tagged` or `pin-valid` fails.** Report the evidence, change
   nothing, and stop.
 - **The check is `unknown`, or cannot run.** For example: no `node`, no
@@ -102,20 +107,28 @@ Delete the temporary folder when done.
 
 ## 2. The pull request
 
-1. **Before the branch: the working copy.** Fetch the default branch. When
-   its pin (`git show origin/<default branch>:.constellation/skill-pack.json`)
-   is no longer the one § 1 step 3 copied, the default branch moved since:
-   build the candidate pin again from this fetch and run § 1 steps 3 to 5
-   on it again, its newer-release stop and the checks included, so the
-   branch and the pin it carries start from the same revision and the pin
-   committed is the one that passed. Then look for uncommitted changes,
-   comparing both the staged copy (`git diff --cached`) and the working
-   copy of the files step 3 changes with `HEAD`: committed and upstream differences are not
-   the person's to commit or discard. Compare `.claude/settings.json` as
-   parsed JSON, with the pack's keys (listed below) removed from both copies
-   and an object they leave empty kept as `{}`: `claude plugin uninstall`
-   rewrites the whole file, so its spacing and key order prove nothing. Stop
-   here, before any branch exists, in either case:
+1. **Before the branch: the working copy.** Fetch the default branch. When its
+   pin (`git show origin/<default branch>:.constellation/skill-pack.json`) is
+   no longer the one § 1 step 3 copied, the default branch moved since: build
+   the candidate pin again from this fetch and run § 1 steps 3 to 5 on it
+   again, its newer-release stop and the checks included, so the branch and the
+   pin it carries start from the same revision and the pin committed is the one
+   that passed.
+
+   After every fetch, also when the pin did not move, compare the settings. An
+   answer to the settings question of § 3 of `SKILL.md` holds only for the
+   settings it was given on: when the pack's keys in this fetch's
+   `.claude/settings.json`, or the pin's `install`, are no longer the ones read
+   then, stop, say what changed, and ask again.
+
+   Then look for uncommitted changes, comparing both the staged copy
+   (`git diff --cached`) and the working copy of the files step 3 changes with
+   `HEAD`: committed and upstream differences are not the person's to commit or
+   discard. Compare `.claude/settings.json` as parsed JSON, with the pack's
+   keys (listed below) removed from both copies and an object they leave empty
+   kept as `{}`: `claude plugin uninstall` rewrites the whole file, so its
+   spacing and key order prove nothing. Stop here, before any branch exists, in
+   either case:
    - **Another uncommitted change** in any of these files: name it, and
      leave it for the person to commit or discard, then call this skill
      again.
@@ -136,6 +149,33 @@ Delete the temporary folder when done.
    A settings file whose only uncommitted difference is the pack's keys,
    removed by the move to user scope, is the change this pull request
    commits.
+
+   **When the person chose to remove the pack's keys**, read the plugin list
+   again here, as § 1 of `SKILL.md` reads it: the person may have moved the
+   install since. Even with that choice, go on only when that read succeeds and
+   shows no `project` or `local` entry of this pack, under either name, for
+   this repository. Otherwise stop, with nothing written and the move to user
+   scope as the next action: removing the keys would leave this repository's
+   sessions without the pack. An absent entry alone is never a reason to remove
+   them.
+
+   **When the candidate pin declares `"install": "repository"`**, two things
+   stop the run here, with no branch and no pin written, so that the pin and
+   the settings never name different releases:
+   - **Any uncommitted change in `.claude/settings.json`.** Name it and ask
+     where it comes from. The next action is the `git restore` command above
+     only when both hold: the comparison above shows that the pack's keys are
+     the only difference, in the staged and in the working copy, and the person
+     confirms that the commands of § 3 of `SKILL.md` left it. Otherwise it is
+     their work: name what differs, and they commit it, or discard it
+     themselves.
+   - **A committed marketplace entry that cannot follow the pin:**
+     `constellation-skills` is missing under `extraKnownMarketplaces`, its
+     source is not the `Planet-B2B/constellation-skills` repository, or its
+     `ref` names a newer release than the target. Name which, and the
+     correction: the person fixes the entry, or takes `install` out of the pin,
+     and merges that to the default branch. When `install` comes only from the
+     answer in this run, they fix the entry, or answer differently.
 
 2. **The branch.** Create `constellation-upgrade-<version>` from
    `origin/<default branch>`. Step 1 made sure git can carry the settings
@@ -167,9 +207,19 @@ Delete the temporary folder when done.
      the file, and never write one that holds only `release`: a repository
      with no state keeps its release in the pin alone. When the state is not
      valid, leave it as it is and say so in the report.
+   - **`.claude/settings.json`, when the candidate pin declares
+     `"install": "repository"`.** Remove no key. Set the `ref` in the source of
+     `constellation-skills` under `extraKnownMarketplaces` to the candidate
+     pin's release, in the same commit as the pin: its `commit` when the `ref`
+     is a full commit today, else the tag `constellation@<version>`, added when
+     there is no `ref`. Change nothing else in the file. The next item does not
+     apply.
    - **`.claude/settings.json`, when its committed copy
      (`git show origin/<default branch>:.claude/settings.json`) holds the
-     pack's keys.** The committed copy says which keys to remove; the edit is
+     pack's keys and the person chose to remove them:** the answer Remove to
+     the settings question of § 3 of `SKILL.md`, or the move to user scope they
+     ran. Without that choice this pull request does not open (§ 3 of
+     `SKILL.md`). The committed copy says which keys to remove; the edit is
      made to the working copy, removing only those keys that are still there
      and keeping every other key. When the move to user scope already removed
      them, the working copy already has the edit, and the commit carries it.
@@ -181,14 +231,6 @@ Delete the temporary folder when done.
        `extraKnownMarketplaces`, only when its source is the
        `Planet-B2B/constellation-skills` repository, and
        `working-with-constellation@constellation` under `enabledPlugins`.
-
-     Read the plugin list again, as § 1 of `SKILL.md` reads it, right before
-     this commit: the person may have moved the install since § 1. Remove
-     the keys only when that read succeeds and shows no `project` or `local`
-     entry of this pack for this repository. While one is installed, or when the list could not be read,
-     keep these keys, list them in the report, and give the
-     move to user scope as their next action: removing them would leave this
-     repository's sessions without the pack.
 
      An object left empty stays, as `{}`. Remove nothing from
      `.claude/settings.local.json`. It is not committed, and it belongs to
@@ -234,6 +276,16 @@ Delete the temporary folder when done.
      marketplace at another tag, the add is refused, and the pack README's
      "Installing again" says what to do;
 
+   - when it moved the `ref` in `.claude/settings.json`: teammates who
+     installed the pack for this repository keep the old release until they
+     move their own install. Once this merges, each calls `upgrade` in their
+     own checkout, which checks that machine and gives its steps. A pack older
+     than 0.32.0 does not know `"install": "repository"` and would name the
+     move to user scope. With one, they follow "Claude Code at project or local
+     scope, for a repository that keeps the keys", with its checks, in § 3 of
+     `https://github.com/Planet-B2B/constellation-skills/blob/constellation@<version>/plugins/constellation/skills/upgrade/SKILL.md`.
+     Write that link in the body. Give no commands here: they depend on the
+     machine. Say that cloud sessions do not read this entry;
    - the rollback steps of § 3 below.
 
 ## 3. Rollback
@@ -248,8 +300,9 @@ them.
 - **After it merges:** revert the pull request. This restores the previous
   pin, the previous section and the previous settings. Then install the
   previous tag again, with the same commands.
-- **When the check of § 1 failed:** nothing in the repository changed.
-  Install again the release the pin names, which still matches it.
+- **When the check of § 1 failed:** nothing in the repository changed, so there
+  is nothing to roll back there. For the install, follow the answer the person
+  chose in § 4 of `SKILL.md`.
 
 **A previous release under the pack's earlier name.** When the previous pin
 names `working-with-constellation`, its release is tagged

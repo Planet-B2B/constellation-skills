@@ -41,8 +41,16 @@ does, and go by it before the client:
   made). Give no command.
 - `synced`: the person's claude.ai account. Give the account steps under
   "Claude Code cloud sessions", in any client.
-- `project` or `local`: an install made for one repository. Before the steps
-  below, it moves to one install at user scope: the pack README's
+- `project` or `local`, in a repository whose pin declares
+  `"install": "repository"`, or where the person has just answered `upgrade`
+  that they keep it: the team keeps this install on purpose. Give `upgrade`
+  § 3's steps for it, not the ones below, and do not suggest the move to user
+  scope.
+- `project` or `local`, where the committed `.claude/settings.json` holds the
+  pack's keys and the pin declares nothing: the team has not decided yet. Give
+  both ways, as `upgrade` § 3 says, each named by its choice.
+- Any other `project` or `local`: an install made for one repository. Before
+  the steps below, it moves to one install at user scope: the pack README's
   "Installed for one repository: move it to user scope", or `upgrade` § 3.
 
 ## Claude Code CLI

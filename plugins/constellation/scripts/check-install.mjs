@@ -7,10 +7,10 @@
  *
  *   node check-install.mjs --installed <plugin dir> --expect <sha256:…>
  *
- * It leaves out exactly what `check-pin.mjs` leaves out of an installed tree:
- * `manifest.json` and the client's runtime state (`INSTALLED_RUNTIME_FILES`,
- * `INSTALLED_RUNTIME_DIRS`, such as Claude Code's `.in_use/`), so a healthy
- * install is not reported as stale. A symbolic link or any other non-regular
+ * It compares as `check-pin.mjs` does (`compareInstalled`): it leaves out
+ * `manifest.json` and the client's runtime state, such as Claude Code's
+ * `.in_use/`, and accepts the quotes claude.ai adds to a skill's version line,
+ * so a healthy install is not reported as stale. A symbolic link or any other non-regular
  * entry makes the result `fail`.
  *
  * This catches a stale or mixed install: files from another release, or a
@@ -25,8 +25,8 @@
 
 import { existsSync, statSync } from 'node:fs';
 
-import { INSTALLED_RUNTIME_DIRS, INSTALLED_RUNTIME_FILES } from './check-pin.mjs';
-import { DIGEST_RE, isMain, treeDigest } from './tree-digest.mjs';
+import { compareInstalled, matchEvidence } from './check-pin.mjs';
+import { DIGEST_RE, isMain } from './tree-digest.mjs';
 
 export const CHECK_NAME = 'install-matches-release';
 
@@ -68,14 +68,14 @@ export function checkInstall({ installed, expect }) {
     };
   }
   try {
-    const actual = treeDigest(
-      installed,
-      ['manifest.json', ...INSTALLED_RUNTIME_FILES],
-      INSTALLED_RUNTIME_DIRS,
-    );
-    return actual === expect
-      ? { check: CHECK_NAME, status: 'pass', evidence: actual }
-      : { check: CHECK_NAME, status: 'fail', evidence: `installed ${actual}, release ${expect}` };
+    const comparison = compareInstalled(installed, expect);
+    return comparison.matches
+      ? { check: CHECK_NAME, status: 'pass', evidence: matchEvidence(comparison, expect) }
+      : {
+          check: CHECK_NAME,
+          status: 'fail',
+          evidence: `installed ${comparison.actual}, release ${expect}`,
+        };
   } catch (error) {
     const message = messageOf(error);
     return {

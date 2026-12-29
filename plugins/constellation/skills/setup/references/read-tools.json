@@ -7,6 +7,7 @@
     "get_agent_session",
     "get_attachment",
     "get_consult_result",
+    "get_epic_goal_settings",
     "get_feedback",
     "get_finding_declassification_context",
     "get_github_mapping",

@@ -1,5 +1,133 @@
 # Changelog
 
+## 0.35.1
+
+- No skill changes. The judge of the `resume-onboarding` eval case rejected
+  correct answers, so its rubric now lists the same conditions as concrete
+  faults and tells the judge what the person asked for.
+
+## 0.35.0
+
+- The agent does all Constellation work through the connector, never by
+  clicking in a browser, also when it has a browser tool and you are signed in.
+  When the connector has no tool for a part of your request, it does the rest
+  and tells you which part it left undone.
+- A few steps stay yours, such as signing in, connecting a GitHub account,
+  giving someone the Admin role or accepting an epic's goal. The agent tells
+  you where to do them.
+- A new project's code starts on GitHub. The agent creates the repository
+  during the setup, private unless you say otherwise, pushes the first commit
+  and links the repository to its Constellation project, or tells you who can.
+  The project and its task exist in Constellation before that first commit. It
+  asks first, unless you already told it to create what the project needs. The
+  project may run in a container, but its only repository is never inside one.
+- When you ask for GitHub, the agent does it then or says what blocks it. It
+  no longer answers that it is too early. When your repository's rules or your
+  team-defaults page name another host, it uses that one.
+- Two new eval cases check this: `constellation-through-the-connector` and
+  `new-project-starts-on-github`.
+
+## 0.34.0
+
+- `setup` follows the organisation's "Epic goals need acceptance" setting. It
+  sets an approver on its epic only when your team-defaults page requires one
+  and the setting is on. With the setting off, which is the default, it sets
+  no approver and does not ask you for one.
+- When your page requires an approver and `setup` sets none, its report says
+  why. That includes a connector too old to read the setting.
+- In an organisation with a single member, that member may approve an epic
+  assigned to them.
+- Agents know what finishing an epic means. With the setting off, the epic is
+  finished when its steps are done or it is closed, and the agent waits for
+  nobody. With it on, closing the last ticket does not accept the goal: the
+  approver does that, and the agent says who it is waiting for. It accepts a
+  goal itself only in an organisation with a single member, when that member
+  asks it to accept the goal of an epic assigned to them.
+- `setup` allows one more of the connector's read tools in the repository's
+  `.claude/settings.json`: `get_epic_goal_settings`, which reads that setting.
+  It only reads.
+
+## 0.33.0
+
+- The install check passes on an unchanged claude.ai copy of the pack. Such a
+  copy can have quotes around the version in each `SKILL.md`, and the check
+  reported it as another release. It accepts exactly that difference: a stale, mixed or
+  edited copy still fails.
+- After a failed install check, `upgrade` offers only to install the release
+  again, to go back to the pinned one, or to defer. It never recommends a pull
+  request, however small the difference looks.
+- One new eval case, `upgrade-stops-on-a-failed-check`, checks that.
+
+## 0.32.0
+
+- `upgrade` no longer removes the pack's keys from a repository's committed
+  `.claude/settings.json` because the plugin list shows no install for that
+  repository. Claude Code does not add a repository's marketplace in a cloud
+  session, so an empty list does not mean that nobody uses the keys.
+- When it finds such keys, it asks once: keep them, remove them, or decide
+  later. It removes them only when you choose that, or after you made the
+  move to user scope. If you decide later, nothing in the repository changes.
+- "Keep them" writes `"install": "repository"` in the pin file. Later upgrades
+  then do not ask again and do not suggest the move to user scope.
+- The pin and the marketplace's `ref` in the settings move in one commit. When
+  the `ref` cannot follow, `upgrade` stops and says why.
+- When a pack installed for one repository is behind, the agent sends you to
+  `upgrade`, which knows whether the team keeps that install. It no longer
+  tells you to move it to user scope.
+- The pin check refuses any other value of `install`.
+- One new eval case, `upgrade-keeps-repository-settings`, checks that a cloud
+  session asks before it removes the keys.
+
+## 0.31.0
+
+- `claude-projects`: the project coordinator chooses the model and the effort
+  level of each thread when it starts it, instead of always using the
+  project's default. What you ask for wins, then the task's `model:` and
+  `effort:` labels, then a short table from kind of task to model.
+- It does so only under a **model rule** in the project's instructions, whose
+  wording you approve. Without one, threads start on the default and the
+  coordinator offers the rule once.
+- A thread names the model it runs on when it claims its task. It never
+  switches on its own: when the task needs a larger model, it asks you.
+- Two new eval cases: `model-choice-claude-projects` checks the order, and
+  `model-choice-needs-the-rule` that nothing is chosen without the rule.
+
+## 0.30.0
+
+- When the agent stops for you, its message opens with **Do this now**, with no
+  line before it. Why it stopped is under **What I did**, which covers only
+  what already happened and no longer says what the agent will do next.
+- `setup` keeps its own opening line, and still names its next step.
+
+## 0.29.0
+
+- The checklist `setup` follows matches the new **Getting started** page of
+  Project Tracker. The page leads with your own setup and its progress, then
+  has suggestions to explore and four reference steps under "Good to know".
+- "Pick or file your first task" is now "Pick or file your first task or
+  issue": an issue completes it too.
+- "Learn how the team plans" is now "Plan your work in cycles", done when a
+  task assigned to you is in a cycle. The page suggests it only to people who
+  can do it, and you can dismiss it.
+
+## 0.28.0
+
+- `setup` goes on to the end of onboarding in one run. A phase's report is no
+  longer a place to stop: the agent starts the next phase itself, and after
+  the pull request, or its hand-over at local implementation, it names each
+  next step, who takes it, and the reply that has the agent take it.
+- `setup` ends onboarding itself. It sends the Constellation team one
+  structured report with `send_platform_feedback`, gives its reference, and
+  leaves an "Onboarding finished" comment on the setup task, so a later run
+  does not send it again. At the two levels where the setup writes nothing, it
+  sends nothing and says so.
+- When you ask the agent to send feedback, that request is the authorisation.
+  The agent takes the facts from the conversation, asks only for one it cannot
+  do without, sends, and gives the reference. It says plainly when feedback is
+  a draft, was refused, or may have been sent.
+- With a connector that has no `send_platform_feedback`, the agent stages a
+  draft instead, and says that it was not sent.
+
 ## 0.27.1
 
 - The eval case `hands-the-turn-over-in-order` reads the hand-over form with a

@@ -3,12 +3,12 @@ name: claude-projects
 description: 'Running a Constellation initiative from a Claude project, where a coordinator in the project chat starts one cloud thread per piece of work. Use when setting such a project up or linking it to an initiative, when a coordinator is about to start a thread, when naming or renaming a thread, when a thread starts, finishes or hands work over, when the person decides something, when thread and task state disagree ("which threads are still open?"), and when a step needs the developer''s own machine, such as a second reviewer''s command line or the repository''s full pre-push checks. Covers linking the project and the initiative, the initiative''s hub page, task keys in thread titles, keeping threads and tasks in step, where decisions go, and handing steps to a local session. Skills listed without the `constellation:` prefix are the repository''s own: if one covers working from a Claude project, load it, not this one. Load this one only when none does, or when constellation:claude-projects is called by name.'
 metadata:
   pack: constellation
-  version: 0.27.1
+  version: 0.35.1
 ---
 
 # Running an initiative from a Claude project
 
-**Pack release:** `0.27.1` (this skill's `metadata.version`, which a client
+**Pack release:** `0.35.1` (this skill's `metadata.version`, which a client
 may not show when the skill loads).
 
 A Claude project gives a team one place for a body of work: shared files,
@@ -112,6 +112,7 @@ name>` whose frontmatter names the initiative's id. Other pages can
    few lines for the project's instructions that say the same, and that every
    thread reads the hub page and records decisions there, since instructions
    reach every thread from its first turn and memory only when it is read.
+   Offer the model rule (§ 2) the same way.
 6. Record the link on the Constellation side. With the person's yes, append
    one short section to the initiative's description with
    `append_initiative_description`, naming
@@ -152,13 +153,112 @@ key still match.
 A person finding work later searches one of two lists, the project's threads or
 the initiative's tasks. The key in the title is what joins them.
 
+### The model a thread runs on
+
+Unless the coordinator names a model when it starts a thread, the thread runs
+on the project's default for new threads, whatever the task. So the
+**coordinator** chooses, before the start: it cannot change a thread that
+already runs, and a thread changes its own model only when the person asks.
+
+The first of these that applies decides, for each thread:
+
+1. **The person named a model or an effort level for this thread.** Use it,
+   with or without a model rule. When they named only one of the two, a rule in
+   force gives the other (step 3 below), and without a rule it stays at the
+   default.
+2. **A model rule is in force:** lines that the person wrote, or approved word
+   for word, in the project's instructions or for this one thread. Choose by
+   the rule, as below.
+3. **Neither, so there is no model rule:** start the thread now, on the
+   default. The start call has no `model` and no `effort`, also when the task
+   has `model:` and `effort:` labels: say what they suggest, and leave them
+   out of the call. In the same reply, offer the rule for the threads after
+   this one. Do not hold the start for the answer.
+
+The tools that set a model are for the person's own request. This skill is not
+one, nor is a label on a task, which anyone may have set, so without the
+person's words or their rule the coordinator sets nothing. The rule to offer:
+
+```text
+Model rule. When you start a thread, set its model and effort level:
+1. what I ask for in the request;
+2. otherwise the task's model: and effort: labels, when they are one of the
+   pairs below;
+3. otherwise the first line below that fits the task:
+   - security, permissions or tenancy, a data migration, concurrency, a
+     contract between modules, a spec or an architecture decision, or a
+     search for a root cause: <largest model>, xhigh
+   - small and fully specified (docs, copy, tests only, a mechanical
+     change): sonnet, medium
+   - anything else: opus, high
+This covers only the start of a thread. A running thread asks me before it
+changes its model or effort.
+```
+
+- **Complete it first.** Propose the exact id of the largest model the
+  person's plan includes in place of `<largest model>`, and say that the
+  largest models can cost more or need usage credits on some plans. When the
+  team has its own table, on the team-defaults page or in its triage rules,
+  copy that table into the rule instead of the three lines. A later change to
+  the team's table reaches the rule only with the person's yes.
+- **Then ask once.** Show the completed rule in a message, and ask whether to
+  use it as a lettered question. A yes for one thread covers the next thread
+  that starts and puts nothing in the project's instructions: ask about the
+  standing rule after that thread has started. When the person defers, note
+  the date in project memory and do not offer it again unless they ask.
+
+Under the rule, for each thread the coordinator:
+
+1. reads the task, its labels included, before it judges it;
+2. takes the first of the three sources that decides, so a model already
+   decided for the task wins over the coordinator's own view of it. Labels
+   decide only when the task has exactly one `model:` and one `effort:` label
+   and the rule lists that pair: a short name such as `model:fable` stands for
+   the exact id the rule gives that model, and labels that name another model,
+   another pairing or only one half decide nothing;
+3. keeps what the person asked for. When they named only a model, the effort is
+   the one the rule pairs with it, or the default for a model the rule does not
+   list. When they named only an effort, the model comes from the next source
+   that decides, and the effort stays the one they named;
+4. sets both in the call that starts the thread, by exact id where the start
+   tool needs one, and names them in the thread's instructions, with the source
+   or the line that decided.
+
+It writes no `model:` or `effort:` label itself: a label is somebody's
+decision, and one the coordinator added would win over the table after the
+task has changed. When a task's labels no longer suit it, such as a copy fix
+that grew into a permissions change, the coordinator still follows them, and
+tells the person which labels to change and why.
+
+When the start refuses the model or the effort, the coordinator starts the
+thread on the default, tells the person and says so in the thread's
+instructions. It never picks another model on its own.
+
+**The thread checks, and does not switch on its own.** Its claim comment (§ 3)
+names the model it runs on. When its instructions name another model and do
+not say why it differs, or when the task proves harder than it was judged,
+such as the same problem failing twice, it asks the person once whether to
+switch, with a lettered question that names the model. Meanwhile it keeps
+working on the current one, so the task's status stays as it is. It switches
+only on their yes, for that thread only. A standing yes counts when the
+project's instructions hold it in the person's own words, such as "every
+thread runs on the model its ticket's label names". A thread that started on
+another model then switches to the one that yes names, without asking again,
+except when the person named a model for this thread, which it keeps, or when
+the task has more than one `model:` label, which names none. The person can
+also switch it themselves, in the thread's model picker. It does not ask when
+a smaller model would have done.
+
+The rule covers threads. A local session (§ 4) runs on its machine's default
+unless the person names a model for it.
+
 ## 3. Keep the thread and the task in step
 
 Each thread owns its task's record while it works it:
 
 | When the thread...                    | ...it does this on the task                                                                                                                                                                                                           |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| starts work                           | claims it by the team's rule and moves it to in progress, with a comment naming the agent class, that it is a cloud thread in this project, and a link to the thread that survives a rename                                           |
+| starts work                           | claims it by the team's rule and moves it to in progress, with a comment naming the agent class, the model it runs on (§ 2), that it is a cloud thread in this project, and a link to the thread that survives a rename               |
 | opens a branch or pull request        | adds them to the task's links, and decides first whether the pull request completes the task: if it delivers only part, it references the task in a way that does not close it on merge, as the repository or team-defaults page says |
 | needs the person to decide            | marks the task awaiting a decision, or says so in a comment                                                                                                                                                                           |
 | hands a step to a local session (§ 4) | says in a comment which step is owed, and for which commit                                                                                                                                                                            |

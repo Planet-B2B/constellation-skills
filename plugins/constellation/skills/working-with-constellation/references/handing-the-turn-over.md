@@ -14,8 +14,9 @@ steps after the answer.
 
 ## The form, in this order
 
-Start with the steps. Before them, write at most one line, saying why you
-stopped.
+Open with **Do this now**. Write no line before that heading, not even why
+you stopped, which goes under **What I did**. Only `setup` puts a line first,
+where its own messages show one.
 
 1. **Do this now.** A numbered list of the steps that block the run, in the
    order to take them, and nothing else. Each step is one of:
@@ -30,8 +31,11 @@ stopped.
 2. **To continue, type:** the exact words, once, such as `go on`. Name one
    way to continue only: never "ask me to get started" in one place and
    "tell me to go on" in another.
-3. **What I did.** A few lines at most. Keep the heading even when you
-   changed nothing: say what you read, or that nothing changed.
+3. **What I did.** A few lines at most: why you stopped, then what you did or
+   found. Keep the heading even when you changed nothing: say what you read, or
+   that nothing changed. Write about the past only, with no "I'll", "I'd" or
+   "once you have the role": typing the words above is enough for you to go on.
+   Only `setup` names its next step.
 4. **Optional, can wait.** Apart from the steps, under that heading, not
    numbered with them: decisions and follow-ups that do not block the run.
    Leave the part out when there are none.
@@ -49,8 +53,6 @@ own role is refused.
 A Viewer asked for a fix; filing the task was refused, so nothing can go on.
 
 ````text
-Filing the task was refused: your role in Acme Retail is Viewer.
-
 **Do this now**
 1. Send this to Dana Smith or Lee Park, listed as Acme Retail's admins:
    ```
@@ -63,10 +65,10 @@ Filing the task was refused: your role in Acme Retail is Viewer.
 **To continue, type:** `go on`, once they have changed your role
 
 **What I did**
+Filing the task was refused: your role in Acme Retail is Viewer.
 Read the open tasks and searched for one about the CSV export: there is none.
 I changed nothing in Constellation or in the repository.
 
 **Optional, can wait**
-- The README is missing a section on exports. I can file a task for it once
-  your role allows it.
+- The README is missing a section on exports.
 ````

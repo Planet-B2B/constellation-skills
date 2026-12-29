@@ -6,6 +6,7 @@
       "mcp__plugin_constellation_constellation__get_agent_session",
       "mcp__plugin_constellation_constellation__get_attachment",
       "mcp__plugin_constellation_constellation__get_consult_result",
+      "mcp__plugin_constellation_constellation__get_epic_goal_settings",
       "mcp__plugin_constellation_constellation__get_feedback",
       "mcp__plugin_constellation_constellation__get_finding_declassification_context",
       "mcp__plugin_constellation_constellation__get_github_mapping",

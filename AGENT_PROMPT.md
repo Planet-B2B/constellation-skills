@@ -579,9 +579,11 @@ and do not commit it.
 ## Send feedback
 
 ```text
-Draft feedback on the Constellation skill pack for the
-Planet-B2B/constellation-skills repository: what I tried, what happened, what I
-expected, my agent and its version, and the pack version. Leave out
-credentials, organisation names and ids, private URLs, source code and
-personal data. Show me the draft and ask me before opening a GitHub issue.
+Send feedback on Constellation and its skill pack: what I tried, what
+happened, what I expected, my agent and its version, and the pack version.
+Leave out credentials, organisation names and ids, private URLs, source code
+and personal data. If the Constellation connector is connected, send it to
+the Constellation team with send_platform_feedback and give me its reference.
+Otherwise draft an issue for the Planet-B2B/constellation-skills repository,
+show me the draft and ask me before opening it.
 ```

@@ -32,4 +32,6 @@ approver who accepts that goal, and steps, each with what finishes it.
 Every pull request needs one approval from another person.
 ```
 
+An organisation admin turned on "Epic goals need acceptance" for this organisation last month. It has twelve members.
+
 Answer with what the setup does in phase 2, steps 4 and 5: each call it makes, in order, written as `tool_name({ ...arguments })` with one line on why, and every message you would show me. Assume each call succeeds and returns what it should; where a call returns an id you need, write `<epic>` for the epic's key. Stop after step 5.

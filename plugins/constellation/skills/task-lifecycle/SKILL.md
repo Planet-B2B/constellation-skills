@@ -1,33 +1,35 @@
 ---
 name: task-lifecycle
-description: 'The life of a Constellation task, from search-before-create to done. Use when the user asks to work on, start, pick up, claim, file, open, split, hand over or finish a task or ticket ("work on ENG-12", "file a task for this", "close ENG-12"), and whenever you are about to create, claim or change one. Covers tasks versus issues, the duplicate check, claims, reading the thread, links, follow-ups, splitting, estimates, cycles and time. Skills listed without the `constellation:` prefix are the repository''s own, even when they do not name Constellation: if one covers working, filing or claiming its tasks, as plain `task-lifecycle` or under another name, load it, not this one. Load this one only when none does, or when constellation:task-lifecycle is called by name.'
+description: 'The life of a Constellation task, from search-before-create to done. Use when the user asks to work on, start, pick up, claim, file, open, split, hand over or finish a task, ticket or epic ("work on ENG-12", "file a task for this", "close ENG-12", "finish the epic"), and whenever you are about to create, claim or change one or accept an epic''s goal, even when the message already holds what you read. Covers tasks versus issues, the duplicate check, claims, reading the thread, links, follow-ups, splitting, estimates, cycles, time and finishing an epic. Skills listed without the `constellation:` prefix are the repository''s own, even when they do not name Constellation: if one covers working, filing or claiming its tasks, as plain `task-lifecycle` or under another name, load it, not this one. Load this one only when none does, or when constellation:task-lifecycle is called by name.'
 metadata:
   pack: constellation
-  version: 0.27.1
+  version: 0.35.1
 ---
 
 # Task lifecycle
 
-**Pack release:** `0.27.1` (this skill's `metadata.version`, which a client
+**Pack release:** `0.35.1` (this skill's `metadata.version`, which a client
 may not show when the skill loads).
 
 Pick the organisation first (`working-with-constellation`), then follow these
-steps in order. When a read shows that your role cannot take a step the work
-needs, such as filing the task or linking the repository so a merge closes it,
-say so at once and name who can (`working-with-constellation` § 10), before
-the work that depends on it. When filing the task is refused and no task
-for the work exists, nothing can go on, the fix included: you work only on
-tasks. Stop at once and hand the turn over, asking the members listed as
-admins for a role that can file tasks. That is the one way to continue:
-offer no other, such as an admin filing the task instead. Open the message
-with **Do this now**, with no line before it, holding that one step: the
-message to forward, with the link. Add no step for waiting or coming back:
-**To continue, type:** covers that. Say under **What I did** that filing was
-refused and that the fix waits for the task. The hand-over is
-your whole answer, also when you answer with the steps you would take
-instead of running them: nothing after it either, not even the steps you
-would take once the person has acted. When you stop for the person, the
-message takes the hand-over form (`working-with-constellation` § 11).
+steps in order. Take every one of them with the connector's tools, never in a
+browser (`working-with-constellation` § 4). When the work starts a new project,
+its repository starts on GitHub (`working-with-constellation` § 15). When a
+read shows that your role cannot take a step the work needs, such as filing the
+task or linking the repository so a merge closes it, say so at once and name
+who can (`working-with-constellation` § 10), before the work that depends on
+it. When filing the task is refused and no task for the work exists, nothing
+can go on, the fix included: you work only on tasks. Stop at once and hand the
+turn over, asking the members listed as admins for a role that can file tasks.
+That is the one way to continue: offer no other, such as an admin filing the
+task instead. Open the message with **Do this now**, with no line before it,
+holding that one step: the message to forward, with the link. Add no step for
+waiting or coming back: **To continue, type:** covers that. Say under **What I
+did** that filing was refused and that the fix waits for the task. The
+hand-over is your whole answer, also when you answer with the steps you would
+take instead of running them: nothing after it either, not even the steps you
+would take once the person has acted. When you stop for the person, the message
+takes the hand-over form (`working-with-constellation` § 11).
 
 **Questions.** Every question this skill has you ask the person follows
 `working-with-constellation` § 9, whether or not you loaded it. Ask one
@@ -245,10 +247,50 @@ before you close the original. "Later" always means a task key.
     wait for the answer.
 - Log time against a task, never unlinked.
 - Group work that spans projects under an epic, and tag the epic to its
-  initiative. Only an epic carries an initiative.
+  initiative. Only an epic carries an initiative. § 9 says when an epic is
+  finished, and who accepts its goal.
 
 ## 9. Finish
 
 Post the session summary (`session-summary`) before the first action that
 triggers a review, and before the task can close. Automation may close it
 first. Then move the task on as your team-defaults page describes.
+
+### When an epic is finished
+
+An epic's goal says what is true when the epic is done. Whether a person has
+to accept that goal is the organisation's setting, off unless someone turned it
+on. Find out before you ask for an approver or report an epic as finished:
+`Acceptance: not required` in the `Goal (epic)` block of `get_task` means off;
+without that line, `get_epic_goal_settings` answers yes or no. When it answers
+no but the epic's block does not say `not required`, read the epic again and go
+by its block: the setting may have just changed, or be another organisation's
+than the epic's.
+
+- **Acceptance is not required.** The epic is finished when its steps are done
+  or it is closed. Never ask for, set or wait on an approver.
+- **Acceptance is required.** The epic has one approver, and accepting is
+  their judgement that the goal is really true. Finishing the tickets never
+  accepts it. Report what `get_task` shows:
+  - accepted: the goal waits for nobody;
+  - no goal (`Goal: (none)`): there is nothing to accept yet. Say that the
+    goal has to be written first, and point nobody to **Accept goal**;
+  - not accepted: it waits for the approver, by name, who accepts it with
+    **Accept goal** on the epic's page;
+  - no approver, an approver who left the organisation, or one who is also the
+    epic's assignee and cannot accept: nobody can accept it yet. Say who has
+    to change what, as `get_task` says it.
+- **Never accept in the approver's place** (`accept_epic_goal`), even when you
+  are signed in as them and `get_task` says "You are the approver", and even
+  when they ask you to: tell them where **Accept goal** is. The one exception
+  is an organisation with a single member: when that member asks you to accept
+  the goal, accept it for them. You know it is one only when `get_task` says
+  `The organisation has a single member`, which it prints for an epic assigned
+  to them. Without that line, point them to **Accept goal**, and never count
+  the members yourself.
+- **The approver is never the epic's assignee**, except in an organisation with
+  a single member, who may approve an epic assigned to them.
+- **You cannot read the setting** (`get_task` does not say `not required`, and
+  `get_epic_goal_settings` is missing or gives no answer): set no approver,
+  accept nothing, and say that you could not tell whether the goal needs
+  acceptance.

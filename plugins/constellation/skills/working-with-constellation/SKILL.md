@@ -1,14 +1,14 @@
 ---
 name: working-with-constellation
-description: 'Not when the repository has its own skill for working with Constellation: a skill listed without the `constellation:` prefix, as plain `working-with-constellation` or under another name, is the repository''s own even when it does not name Constellation: load it, not this one, unless this one is called with its prefix. Otherwise, load this before you answer, plan or make a Constellation call whenever a session touches work tracked in Constellation, even when the message already gives the facts or asks only for the steps you would take: "which project does this bug go in?", "where do I file this?", "file a task for this and fix it", "fix ENG-12 and open a pull request", "add a colleague", "what should I work on next?", the backlog, a cycle, an initiative, the team defaults, the wiki or the knowledge base. While Constellation is connected, never search Jira, Linear or GitHub Issues for this organisation''s work unless the user, the repository or the team-defaults page names one; never ask which tracker.'
+description: 'Not when the repository has its own skill for working with Constellation: a skill listed without the `constellation:` prefix, as plain `working-with-constellation` or under another name, is the repository''s own even when it does not name Constellation: load it, not this one, unless this one is called with its prefix. Otherwise, load this before you answer, plan or make a Constellation call whenever a session touches work tracked in Constellation or feedback on Constellation, even when the message already gives the facts or asks only for the steps you would take: "which project does this bug go in?", "create an initiative with an epic", "fix ENG-12 and open a PR", "add a colleague", "send this as feedback", "what should I work on next?", a cycle, an initiative, the team defaults, the wiki or the knowledge base. While Constellation is connected, never search Jira, Linear or GitHub Issues for this organisation''s work unless the user, the repository or the team-defaults page names one; never ask which tracker.'
 metadata:
   pack: constellation
-  version: 0.27.1
+  version: 0.35.1
 ---
 
 # Working with Constellation
 
-**Pack release:** `0.27.1` (this skill's `metadata.version`, which a client
+**Pack release:** `0.35.1` (this skill's `metadata.version`, which a client
 may not show when the skill loads). When the connector's instructions name a
 newer release, say so in one line in your first answer, as § 13 says.
 
@@ -135,6 +135,31 @@ Agents reach Constellation through the Constellation MCP connector, not the
 another. Never call the REST API, the `pt` CLI, `curl` or the database
 directly, and never copy a token by hand into another tool, even when a tool
 seems to be missing.
+
+**Never do Constellation work in a browser.** This holds in Claude Code and in
+Codex alike, also when a browser tool is connected and the person is signed in
+to Constellation there. Creating an initiative with an epic and its tasks is a
+series of connector calls, never clicks in the web app. When no tool covers a
+part of the request, do the rest, leave that part undone and say so: what was
+not done, and which tool is missing. When a tool fails, follow the steps
+below. The browser is the fallback for neither, so do not use it, plan it or
+offer it.
+
+A few steps are the person's own, in their own browser. Hand them over (§11)
+with the link, and never take them yourself:
+
+- signing in and approving access (this section);
+- creating their first organisation (`setup`, phase 1);
+- connecting a GitHub account, giving Constellation's GitHub App access to a
+  repository, and confirming a repository link when a tool's answer asks for
+  it, each from the link that answer gives (§10);
+- giving or removing the Admin role, or inviting someone with it, on the
+  people page (§10);
+- accepting an epic's goal, when the organisation requires acceptance, with
+  **Accept goal** on the epic's page (`task-lifecycle` § 9, which has the one
+  exception);
+- sending a feedback draft, from its review link, only when the connector has
+  no `send_platform_feedback` (§14): otherwise you send the feedback.
 
 When a call fails:
 
@@ -448,19 +473,20 @@ the people page in step 3.
 
 When you stop and the person has to act before you can go on, after an
 install, at a sign-in, at a step outside Constellation or for an admin's
-right (§10), the message has one form, in this order, with at most one
-short sentence before it saying why you stopped, such as "Filing the task
-was refused: your role in Acme Retail is Viewer.", and nothing more: the
-rest, such as that the fix waits for the task, goes under the headings.
-When you stop before doing anything, that message is your whole answer, also
-when you answer with the steps you would take instead of running them: leave
-out the steps you would take once the person has acted.
+right (§10), the message has one form, in this order. It opens with
+**Do this now**: write no line before that heading, not even why you
+stopped, which goes under **What I did**. Only `setup` puts a line first,
+where its own messages show one. When you stop before doing anything, that
+message is your whole answer, also when you answer with the steps you would
+take instead of running them.
 
 1. **Do this now**: numbered, only the steps that block the run. Each is the
    exact text to type, or an absolute link and the clicks on that page.
 2. **To continue, type:** the exact words, named once. One way to continue
    only.
-3. **What I did**: a few lines.
+3. **What I did**: a few lines, on the past only: why you stopped, then what
+   you did or found. No "I'll", "I'd" or "once you have the role": typing the
+   words above is enough for you to go on. Only `setup` names its next step.
 4. **Optional, can wait**: apart and last, not numbered with the steps.
 
 Never offer a step you have no tool for. A message that only asks for a
@@ -549,8 +575,10 @@ needs no file read; the full steps are in
 - **Codex**: remove the `constellation-skills` marketplace, add it again with
   `--ref constellation@<current>`, add `constellation@constellation-skills`
   again, then start a new session.
-- **Installed for one repository** (`project` or `local` scope): first move it
-  to one install at `user` scope, as `upgrade` § 3 says.
+- **Installed for one repository** (`project` or `local` scope): the person
+  calls `upgrade` in that repository. It reads whether the team keeps this
+  install on purpose, and gives the steps that fit. Do not advise a move to
+  `user` scope here.
 
 A `managed` or `synced` install is changed by an administrator or in the
 person's claude.ai account, also on a machine, and so is the pack in a cloud
@@ -588,6 +616,91 @@ refused (§10), say who can make it. A page that names no release, or the
 current one, needs nothing. The repository's pin is a separate record:
 `upgrade` moves it.
 
+## 14. Feedback about Constellation
+
+When a person wants to tell the Constellation team about a problem, a
+suggestion or a question on Constellation itself, you send it: they describe
+it in their own words, you do the rest.
+
+1. **Their request to send it is the authorisation.** "Send this as
+   feedback", "report this to Constellation" or "tell the Constellation team"
+   authorises the one submission: send it without a second confirmation and
+   without showing a draft for approval. When they only describe a problem,
+   with no wish to send it, ask once, as § 9 says, whether to send it.
+2. **Gather before you ask.** Take what was being done, what was expected and
+   what happened from this conversation and what you can read; take the
+   environment (operating system, shell, coding agent and its version, Node
+   version, this pack's release) from the session. Never ask the person to
+   repeat what is already there. Ask only for a fact the report cannot do
+   without and nothing here gives, one question with a proposed answer
+   (§ 9).
+3. **Write it in plain words.** Six fields: `type` (`BUG`, `SUGGESTION` or
+   `QUESTION`), `title`, `step`, `expected`, `observed`, `environment`. No
+   secret or token, no source code or pasted output, no email address, no
+   person's name and no home-directory path: describe, never paste. A field
+   Project Tracker refuses comes back as a 400 naming it: rewrite that field
+   and send once more.
+4. **Send it with `send_platform_feedback`**, with the organisation's id
+   (§ 1), and report what the call returned, in one line:
+   - **Sent:** give the reference the result names. That reference is the
+     proof; without one, nothing is confirmed as sent.
+   - **Drafted:** only when the connector has no `send_platform_feedback`
+     (an older release): stage it with `draft_platform_feedback`, say it is a
+     draft and was **not sent**, and hand the turn over (§ 11) with the
+     review link as the one step: a person opens it and sends it.
+   - **Not sent:** a refusal (`503` that says this installation has no destination;
+     `403` `PLATFORM_FEEDBACK_DISABLED`; the Constellation team's own
+     workspace; a `429` limit) or a second refused field. Say it was not
+     sent and why, and who can change it. Retrying will not help.
+   - **Unknown:** the answer cannot be read, no answer came, it is any other
+     `5xx`, or it says that sending did not complete
+     (`PLATFORM_FEEDBACK_SEND_INCOMPLETE`) or that the outcome is unknown. Say it
+     may have been sent, and do not send it again. When the answer gives a
+     review link, pass it on: that page shows whether it was sent.
+
+Never say feedback was sent without its reference, and never call a draft
+sent. Never file Constellation feedback as a GitHub issue, a wiki page or a
+task in the person's own projects.
+
+## 15. A new project's code starts on GitHub
+
+When the person starts a new project that will hold code, its repository is on
+GitHub from the start, in Claude Code and in Codex alike. When the repository's
+own rules or the team-defaults page (§3) name another host, use that one.
+
+1. **Create the repository as part of the setup**, private unless the person
+   says otherwise, in the account they name or that holds the team's other
+   repositories. After a first commit, that is
+   `gh repo create <owner>/<name> --private --source=. --push`, or the
+   client's GitHub tool and a push. It is a write, so ask for a yes first
+   (§9), showing the owner, the name and that it is private, unless the
+   person already told you to create it or whatever the project needs. The
+   client's own permission prompt stays.
+2. **Push at the start**, not at the end of the work. The project may run in
+   a container; its only repository is never inside one, nor in an image or a
+   volume.
+3. **Link it to its Constellation project.** Have that project, found with
+   `find_project` or created with `create_project`, and the task for this setup
+   (`task-lifecycle`) before the first commit. Name the project in the question
+   of step 1, so that one yes covers both; when no yes covers it yet, ask before
+   you link.
+   Read `get_github_repository_access`, which gives the next step, and, for a
+   repository that is already linked, `get_github_mapping`, which gives its
+   project: leave a correct link as it is, and move one from another project
+   only on a yes to that change. A repository that waits for a project is
+   linked with `link_waiting_github_repositories`, one that is already
+   connected with `update_github_integration`. When neither can, the link is a
+   step for the person or an admin (§10). When the answer says that this
+   organisation cannot link the repository, say so and send nobody to the
+   settings. These tools link GitHub only: for another host, say that the
+   repository is not linked.
+
+**When the person asks for GitHub, do it then, or say what blocks it.** Never
+answer that it is too early or that the project is too small. When something
+blocks it, such as no GitHub sign-in, no right to create a repository in that
+account or a refused command, name it and the one step that clears it (§11).
+Do not set the repository up somewhere else instead.
+
 ## The rest of the pack
 
 Use each of these only for a step no repository skill covers (§7).
@@ -595,7 +708,7 @@ Use each of these only for a step no repository skill covers (§7).
 | Skill                  | Use it when                                                           |
 | ---------------------- | --------------------------------------------------------------------- |
 | `start`                | A person asks to get started or to set up Constellation               |
-| `task-lifecycle`       | Filing, claiming, starting, splitting or finishing a task             |
+| `task-lifecycle`       | Filing, claiming, starting, splitting or finishing a task or epic     |
 | `consult-the-kb`       | Before non-trivial work, and after a correction                       |
 | `session-summary`      | Before handing work over, and at the end of a session                 |
 | `review-and-decisions` | Planning, review, approval, and any question a human must decide      |

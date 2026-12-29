@@ -17,7 +17,9 @@
  *                release, whose plugin.json gives the latest version;
  * --installed    an installed copy of the plugin, whose tree digest is compared
  *                with the pin's treeDigest; the state a client writes into
- *                the copy, such as Claude Code's `.in_use/`, is left out.
+ *                the copy, such as Claude Code's `.in_use/`, is left out, and
+ *                quotes that claude.ai adds to a skill's version line are
+ *                accepted (`compareInstalled`).
  *
  * Each check prints `pass`, `fail` or `unknown` with its evidence. Without a
  * latest version the currency check is `unknown`, never `pass`. Exit code: 0
@@ -34,7 +36,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-import { DIGEST_RE, isMain, treeDigest } from './tree-digest.mjs';
+import { DIGEST_RE, isMain, readTree, treeDigestOf } from './tree-digest.mjs';
 
 export const PACK_NAME = 'constellation';
 /**
@@ -96,9 +98,17 @@ export const INSTALLED_RUNTIME_FILES = Object.freeze([
   '.claude-directory-proof.json',
 ]);
 
+/*
+ * A claude.ai copy of a release can have single quotes around the version in the
+ * frontmatter of each `skills/<name>/SKILL.md`: `  version: '1.2.0'` for the
+ * released `  version: 1.2.0`. YAML reads both as the same string.
+ */
+const SKILL_FILE_RE = /^skills\/[^/]+\/SKILL\.md$/;
+const QUOTED_VERSION_RE = /^ {2}version: '([0-9A-Za-z.-]+)'$/;
+
 /** @typedef {{ major: bigint, minor: bigint, patch: bigint, prerelease: string[] }} Semver */
 /** @typedef {{ check: string, status: 'pass' | 'fail' | 'unknown', evidence: string }} CheckResult */
-/** @typedef {{ pack: string, version: string, commit?: string, treeDigest?: string, teamDefaults?: { spaceSlug: string, page: string } }} Pin */
+/** @typedef {{ pack: string, version: string, commit?: string, treeDigest?: string, install?: 'repository', teamDefaults?: { spaceSlug: string, page: string } }} Pin */
 /** @typedef {{ repo?: string, source?: string, latest?: string, marketplace?: string, installed?: string }} CheckPinOptions */
 
 /** @param {unknown} error */
@@ -199,6 +209,17 @@ export function isLegacyPin(pin) {
 }
 
 /**
+ * True for a `teamDefaults` value that names a page and its space, each by slug.
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isTeamDefaults(value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+  const { spaceSlug, page } = /** @type {Record<string, unknown>} */ (value);
+  return [spaceSlug, page].every((slug) => typeof slug === 'string' && SLUG_RE.test(slug));
+}
+
+/**
  * Problems with a parsed pin object; empty when it is well formed.
  * @param {unknown} value
  * @returns {string[]}
@@ -227,18 +248,11 @@ export function validatePin(value) {
   if (pin.commit === undefined && pin.treeDigest === undefined) {
     problems.push('the pin must carry "commit" or "treeDigest", not only a version');
   }
-  if (pin.teamDefaults !== undefined) {
-    const ref = /** @type {Record<string, unknown> | null} */ (pin.teamDefaults);
-    const isSlug = (/** @type {unknown} */ slug) => typeof slug === 'string' && SLUG_RE.test(slug);
-    if (
-      ref === null ||
-      typeof ref !== 'object' ||
-      Array.isArray(ref) ||
-      !isSlug(ref.spaceSlug) ||
-      !isSlug(ref.page)
-    ) {
-      problems.push('"teamDefaults" must be { "spaceSlug": "<slug>", "page": "<slug>" }');
-    }
+  if (pin.install !== undefined && pin.install !== 'repository') {
+    problems.push('"install" must be "repository", or left out');
+  }
+  if (pin.teamDefaults !== undefined && !isTeamDefaults(pin.teamDefaults)) {
+    problems.push('"teamDefaults" must be { "spaceSlug": "<slug>", "page": "<slug>" }');
   }
   return problems;
 }
@@ -494,9 +508,71 @@ function releaseCheck(pin, tags, source) {
 }
 
 /**
- * `install-matches-pin`: the installed copy's tree digest against the pin's,
- * leaving out the client's runtime state (`INSTALLED_RUNTIME_DIRS` and
- * `INSTALLED_RUNTIME_FILES`).
+ * A skill file with the quotes taken off its first quoted frontmatter version
+ * line, or null when it has none. Read as latin1, so every other byte stays.
+ * @param {Buffer} bytes
+ * @returns {Buffer | null}
+ */
+function withoutVersionQuotes(bytes) {
+  const lines = bytes.toString('latin1').split('\n');
+  const end = lines[0] === '---' ? lines.indexOf('---', 1) : -1;
+  const index = lines.findIndex((line, at) => at < end && QUOTED_VERSION_RE.test(line));
+  if (index === -1) return null;
+  lines[index] = lines[index].replace(QUOTED_VERSION_RE, '  version: $1');
+  return Buffer.from(lines.join('\n'), 'latin1');
+}
+
+/**
+ * An installed copy against a release's tree digest, leaving out the client's
+ * runtime state (`INSTALLED_RUNTIME_DIRS` and `INSTALLED_RUNTIME_FILES`).
+ *
+ * The copy matches when its digest is the release's, or when it becomes the
+ * release's once the quotes on the skills' version lines are taken off.
+ * `quoted` counts those files. The second comparison is still of the whole
+ * tree, so one other changed byte, in any file, does not match.
+ * @param {string} installed
+ * @param {string} expected
+ * @returns {{ matches: boolean, actual: string, quoted: number }}
+ */
+export function compareInstalled(installed, expected) {
+  const files = readTree(
+    installed,
+    ['manifest.json', ...INSTALLED_RUNTIME_FILES],
+    INSTALLED_RUNTIME_DIRS,
+  );
+  const actual = treeDigestOf(files).digest;
+  if (actual === expected) return { matches: true, actual, quoted: 0 };
+  let quoted = 0;
+  const unquoted = files.map(({ path, bytes }) => {
+    const plain = SKILL_FILE_RE.test(path) ? withoutVersionQuotes(bytes) : null;
+    if (plain === null) return { path, bytes };
+    quoted += 1;
+    return { path, bytes: plain };
+  });
+  return {
+    matches: quoted > 0 && treeDigestOf(unquoted).digest === expected,
+    actual,
+    quoted,
+  };
+}
+
+/**
+ * The evidence for a copy that matches.
+ * @param {{ actual: string, quoted: number }} comparison
+ * @param {string} expected
+ * @returns {string}
+ */
+export function matchEvidence({ actual, quoted }, expected) {
+  if (quoted === 0) return actual;
+  return (
+    `${expected}, apart from the quotes a client added on the version line of ` +
+    `${quoted} SKILL.md file(s); the installed copy itself is ${actual}`
+  );
+}
+
+/**
+ * `install-matches-pin`: the installed copy's tree digest against the pin's
+ * (`compareInstalled`).
  * @param {string | undefined} pinnedDigest
  * @param {string} installed
  * @returns {CheckResult}
@@ -510,17 +586,17 @@ function installCheck(pinnedDigest, installed) {
     };
   }
   try {
-    const actual = treeDigest(
-      installed,
-      ['manifest.json', ...INSTALLED_RUNTIME_FILES],
-      INSTALLED_RUNTIME_DIRS,
-    );
-    return actual === pinnedDigest
-      ? { check: 'install-matches-pin', status: 'pass', evidence: actual }
+    const comparison = compareInstalled(installed, pinnedDigest);
+    return comparison.matches
+      ? {
+          check: 'install-matches-pin',
+          status: 'pass',
+          evidence: matchEvidence(comparison, pinnedDigest),
+        }
       : {
           check: 'install-matches-pin',
           status: 'fail',
-          evidence: `installed ${actual}, pinned ${pinnedDigest}`,
+          evidence: `installed ${comparison.actual}, pinned ${pinnedDigest}`,
         };
   } catch (error) {
     return { check: 'install-matches-pin', status: 'unknown', evidence: messageOf(error) };

@@ -230,13 +230,16 @@ when tools are missing. Ignore that advice if the server is already listed.
 
 ## Feedback
 
-Tell us what worked, what did not and what you expected: open an
+Tell us what worked, what did not and what you expected. With the
+Constellation connector, ask your agent to send feedback: it writes the
+report from your conversation, sends it to the Constellation team and gives
+you its reference, asking you only for what it cannot find. The setup sends
+one on its own at the end of onboarding. Without the connector, open an
 [issue](https://github.com/Planet-B2B/constellation-skills/issues/new) in this
-repository. Name your agent and its version and the pack version, and leave
-out credentials, organisation names and ids, private URLs and source code. Ask
-your agent to draft it with the feedback prompt in
-[AGENT_PROMPT.md](AGENT_PROMPT.md#send-feedback); it shows you the draft
-before opening anything.
+repository. Either way, name your agent and its version and the pack version,
+and leave out credentials, organisation names and ids, private URLs and
+source code. The feedback prompt in
+[AGENT_PROMPT.md](AGENT_PROMPT.md#send-feedback) does both.
 
 If the pack is useful to you, star the repository so other teams can find it.
 
@@ -286,9 +289,10 @@ the start of each session and which wins where the two differ.
 ## The connector
 
 The skills drive the Constellation MCP connector: agents reach Constellation
-through it, not through the `pt` CLI. Every organisation uses the same hosted
-connector, `https://mcp.planetb2b.com/api/mcp`. You sign in to it with your
-own Constellation account over OAuth, and the agent then picks one of your
+through it, not through the `pt` CLI and never through a browser. Every
+organisation uses the same hosted connector,
+`https://mcp.planetb2b.com/api/mcp`. You sign in to it with your own
+Constellation account over OAuth, and the agent then picks one of your
 organisations on every call.
 
 ### Claude Code: registered by the plugin
@@ -636,7 +640,10 @@ repository it was made for, the `projectPath` that
 it as `Scope: project` and `Status: ✘ disabled`. Do not enable it there with
 `claude plugin enable`, which writes the plugin into that repository's
 `.claude/settings.json`, and do not install a second copy at project scope.
-Move it to one install at user scope, at the release the machine already has:
+When the team keeps that install on purpose, the pin says so with
+`"install": "repository"` ([the pin file](#pin-the-version-in-the-repository)), and it stays as
+it is. Otherwise move it to one install at user scope, at the release the
+machine already has:
 
 1. Read the release: the `ref` of the `constellation-skills` entry in
    `claude plugin marketplace list --json`, for example `constellation@0.8.1`.
@@ -813,6 +820,11 @@ and a tag can move. `teamDefaults` is optional; it names your team-defaults
 page when that is not the one titled **Team defaults** in your default wiki
 space.
 
+Add `"install": "repository"` only when this repository installs the pack from
+its own committed `.claude/settings.json` on purpose. The `upgrade` skill then
+never removes the pack's keys from that file and never asks about them: its
+pull request moves the pin and the marketplace's `ref` together.
+
 ## Org-wide install
 
 With many machines, install the pack once for the whole organisation
@@ -933,9 +945,15 @@ claude plugin install constellation@constellation-skills --scope user
 Your user settings declare the marketplace at the old tag, and Claude Code
 refuses to add it again from another tag, so it is removed first. The first
 command also uninstalls the plugin until the third puts it back. A pack
-still installed at project scope for one repository moves to user scope
-first, as [Installed for one repository](#installed-for-one-repository-move-it-to-user-scope)
-says. An entry in managed settings is your administrator's to change. The
+still installed at project scope for one repository moves to user scope first,
+as [Installed for one repository](#installed-for-one-repository-move-it-to-user-scope)
+says. When its pin declares `"install": "repository"`, these commands are not
+for it: call `upgrade` in that repository, which gives the project-scope steps
+and keeps the settings file as it is. A pack older than 0.32.0 does not know
+that key and still names the move to user scope. For that one step, follow
+"Claude Code at project or local scope, for a repository that keeps the keys"
+in § 3 of [the current `upgrade` skill](plugins/constellation/skills/upgrade/SKILL.md),
+with its checks. An entry in managed settings is your administrator's to change. The
 desktop app's Cowork mode gets its plugins from your claude.ai account, as
 cloud sessions do.
 
@@ -1031,4 +1049,6 @@ node scripts/tree-digest.mjs <plugin dir> --exclude manifest.json
 
 The printed digest must equal the release's `treeDigest`. This compares a
 release copy. For an installed copy, run `check-pin.mjs --installed`, which
-also leaves out the state Claude Code writes there.
+also leaves out the state Claude Code writes there, and accepts the quotes
+that a claude.ai copy has around the version in each `SKILL.md`. Any other
+changed byte fails.

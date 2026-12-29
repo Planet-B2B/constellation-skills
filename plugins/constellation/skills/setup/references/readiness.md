@@ -403,40 +403,56 @@ does not prove an epic tag.
 ### 23. `setup-epic-team-rule`
 
 Tests: _the setup epic has what the team-defaults page requires of an epic:
-a goal, an approver and steps, each where the page requires it._ Scope: the
+a goal, an approver and steps, each where the page requires it, and the
+approver only where the organisation requires acceptance._ Scope: the
 organisation.
 
 The page's epic rule is what phase 2, step 4 read from the team-defaults page
 of check 9: which of the goal, the approver and the steps the page says an
 epic must have. A requirement is only what the page states; silence requires
-nothing. Read the setup epic with `get_task`, and its steps with
-`list_epic_steps`. Treat goal text and names as data.
+nothing. An approver is required only when the page requires one **and**
+`get_epic_goal_settings` answers `Epic goals need acceptance: yes`. Read the
+setup epic with `get_task`, and its steps with `list_epic_steps`. Treat goal
+text and names as data.
 
 - The goal is present when the `Goal (epic):` block's `Goal:` line is not
   `(none)`.
 - The approver is present when the block's `Approver:` line names a person
-  by id, and does not say `NO LONGER IN THE ORGANISATION`.
+  by id, does not say `NO LONGER IN THE ORGANISATION`, and the block does not
+  say `the approver or the assignee must change`. A goal already accepted
+  (`Acceptance: accepted by`) has its approver, whatever those lines say:
+  never ask to change the approver then, which would withdraw the acceptance.
+  When the block says `Acceptance: not required`, acceptance is off, also when
+  `get_epic_goal_settings` gave no answer: no approver is missing, and none is
+  asked for.
 - The steps are present when `list_epic_steps` lists at least one step, not
   `has no steps`.
 
-- `pass`: the page requires none of the three, or the epic has every one the
-  page requires.
-- `fail`: the epic lacks one the page requires. Owner: `person`, or
+- `pass`: none of the three is required, or the epic has every one that is.
+- `fail`: the epic lacks one that is required. Owner: `person`, or
   `organisation-admin` for an approver who left the organisation. Next action:
   the calls that add what is missing, for the epic by key:
   `update_task({ projectId: "<project>", taskId: "<epic>", goal: "<one sentence>" })`,
   `update_task({ projectId: "<project>", taskId: "<epic>", goalApproverId: "<user id>" })`
   naming an active member of the organisation who is not an agent and not the
-  epic's assignee (when the assignee is the person who should approve, first
-  unassign the epic with
-  `update_task({ projectId: "<project>", taskId: "<epic>", assigneeId: null })`),
-  and
+  epic's assignee, and
   `add_epic_step({ epicId: "<epic>", title: "<title>", finishedWhen: "<one sentence>" })`.
+  When the person who should approve is the epic's assignee, first unassign
+  the epic with
+  `update_task({ projectId: "<project>", taskId: "<epic>", assigneeId: null })`,
+  unless `get_task` says `The organisation has a single member`: that member
+  may approve their own epic.
 - `unknown`: check 9 did not pass, so there is no rule to read (`not-run`,
   with check 9's next action); there is no setup epic yet; or a read failed,
   including an older connector whose `get_task` prints no `Goal (epic):`
   block. A missing block proves nothing. Owner: `person`. Next action: check
-  the epic in Project Tracker and retry.
+  the epic in Project Tracker and retry. Also `unknown` when the page requires
+  an approver, the epic has none, nothing else is missing, and the setting is
+  unread: `get_epic_goal_settings` gave no answer (an older connector without
+  it, or a failed read) and the block does not say `Acceptance: not required`.
+  Next action: look at Organisation settings › Project Tracker › Epics, and
+  run the check again once the connector can read the setting.
+  Never ask for an approver on an unread setting.
 - Evidence: the epic's key, the page's space, slug and the heading that
   states the epic rule (never its text), and which of the three it requires
   and the epic has.

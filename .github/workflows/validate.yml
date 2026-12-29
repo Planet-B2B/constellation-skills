@@ -2,7 +2,8 @@ name: Validate
 
 # Runs in the published marketplace repository with Node alone and no
 # downloaded package: the marketplace entry and plugin.json agree on the
-# version, every skill names that version, and the plugin's tree digest is
+# version, every skill names that version in its frontmatter, with or without
+# quotes but all in the same way, and the plugin's tree digest is
 # printed for comparison with the release record. Claude Code's
 # `plugin validate` runs where the pack is authored, before each release.
 on:
@@ -30,11 +31,17 @@ jobs:
           const version = read(plugin + '/.claude-plugin/plugin.json').version;
           const entry = read('.claude-plugin/marketplace.json').plugins[0];
           const problems = [];
+          const used = new Set();
           if (entry.version !== version) problems.push('marketplace entry ' + entry.version + ' vs plugin.json ' + version);
           for (const skill of readdirSync(plugin + '/skills')) {
             const text = readFileSync(plugin + '/skills/' + skill + '/SKILL.md', 'utf8');
-            if (!text.includes('\\n  version: ' + version + '\\n')) problems.push(skill + ' does not name ' + version);
+            const forms = [version, \"'\" + version + \"'\"];
+            const lines = text.split('\\n---\\n')[0].split('\\n').filter((line) => line.startsWith('  version:'));
+            const form = forms.find((candidate) => lines.length === 1 && lines[0] === '  version: ' + candidate);
+            if (form === undefined) problems.push(skill + ' does not name ' + version);
+            else used.add(form);
           }
+          if (used.size > 1) problems.push('some skills quote the version and some do not');
           if (problems.length > 0) { console.error(problems.join('\\n')); process.exit(1); }
           console.log('version ' + version + ' is consistent');
           "

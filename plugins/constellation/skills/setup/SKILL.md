@@ -1,14 +1,14 @@
 ---
 name: setup
-description: 'Run only when a person calls it by name: "/constellation:setup", "run constellation setup" or "use constellation:setup", with "security" for the opt-in security step ("/constellation:setup security"). Never load it on your own for any other request, even one about setting up a repository, agents or Constellation: for those, the getting-started skill reports and names this one. Sets up the repository the session runs in for agentic work with Constellation, in four visible phases: connect; organisation and project; repository; first task and pull request. It waits for no answer on its normal path, takes stated defaults and lists them in its report, writes no skill file into the repository, installs or upgrades nothing, and asks one question at the end, consent to monitoring.'
+description: 'Run only when a person calls it by name: "/constellation:setup", "run constellation setup" or "use constellation:setup", with "security" for the opt-in security step ("/constellation:setup security"). Never load it on your own for any other request, even one about setting up a repository, agents or Constellation: for those, the getting-started skill reports and names this one. Sets up the repository the session runs in for agentic work with Constellation, in four visible phases: connect; organisation and project; repository; first task and pull request. It waits for no answer on its normal path, takes stated defaults and lists them in its report, writes no skill file into the repository, installs or upgrades nothing, goes on to the rest of onboarding without waiting for a "continue", ends by sending the onboarding feedback through the connector itself and marking onboarding finished, and asks one question at the end, consent to monitoring.'
 metadata:
   pack: constellation
-  version: 0.27.1
+  version: 0.35.1
 ---
 
 # Set up this repository for Constellation
 
-**Pack release:** `0.27.1` (this skill's `metadata.version`, which a client
+**Pack release:** `0.35.1` (this skill's `metadata.version`, which a client
 may not show when the skill loads).
 
 In Codex, follow [Codex and Git permissions](../task-lifecycle/SKILL.md#codex-and-git-permissions)
@@ -33,6 +33,12 @@ It works in four phases, which you name as you go:
    the loop: a task, a pull request with its key, and the task closed when a
    person merges._
 
+Once phase 4 has opened the pull request, or handed it to a person at local
+implementation, the run goes on, in the same turn, to the rest of
+onboarding: it names the next steps and offers to take them, sends the
+Constellation team its onboarding feedback, and marks onboarding finished
+(phase 4, steps 5 to 7). The person types no "continue" between phases.
+
 Say which phase you are in, out of four, when you start, at each phase change,
 when you stop and when you resume, and open each phase with its goal in the
 words above: "Phase 2 of 4: organisation and project. Goal: …". Each phase
@@ -46,9 +52,18 @@ checks passes, or is listed in that report as not done.
   the default this file gives, and list it in the final report under
   **Defaults taken**, with how to change it afterwards. The normal path asks
   one question, consent to monitoring, as the run's last message (phase 4,
-  step 6). The only other waits are what an agent cannot do: the client's own
+  step 8). The only other waits are what an agent cannot do: the client's own
   permission prompts, the sign-in and its consent screen, a reload or new
   session, and the merge.
+- **Go straight on; you lead, the person follows.** A phase's report is not
+  a stop: in the same turn, after each phase's report, start the next phase,
+  and after phase 4's pull request, or its hand-over, go on through the rest
+  of onboarding (phase 4, steps 4 to 8) to its last step. Never end a turn
+  to ask whether to go on, to offer a review of what you wrote, or with "let
+  me know when to continue": the person does not know the next step, so you name it and
+  take it. A turn ends only at a real stop or a wait above. Each such message
+  names the next step, the one you take once the person has acted, and the
+  person is asked only for what you cannot do yourself.
 - **Protected Codex adapter.** For a denied adapter write, phase 3 step 5
   takes precedence over the general sandbox rule below. Never ask the
   person to copy the file or retry a refusal.
@@ -128,7 +143,9 @@ Run these in order, before anything else.
 prints nothing, or a directory other than the session's working directory,
 say in one line that the setup runs in a session started at the root of the
 repository to set up, and stop. Ask nothing and write nothing. This comes
-first for the security step too.
+first for the security step too. When the folder is in no repository because
+the project is new, the line also says that its repository starts on GitHub,
+and that you create it when they ask (`working-with-constellation` § 15).
 
 When resuming ordinary setup (not the separate security step), load
 `working-with-constellation` and apply § 12.
@@ -277,7 +294,8 @@ pack's marketplace at a release tag.
    `node <installPath>/scripts/check-install.mjs --installed <installPath> --expect <treeDigest>`.
    It prints one line of JSON: `install-matches-release`, with `pass`, `fail`
    or `unknown` and its evidence. It leaves out `manifest.json` and the
-   client's runtime state, exactly as the pin check does.
+   client's runtime state, and accepts the quotes a claude.ai copy can have
+   on a skill's version line, exactly as the pin check does.
 3. `fail` means a stale or mixed install: check 8 fails, and the next action
    is to install this release again with the README's install command.
    Without Node, or when the manifest cannot be read, the install is reported
@@ -655,10 +673,17 @@ installation. List the project and the link under **Defaults taken**.
   says an epic must have: a goal (what is true when the epic is done), an
   approver (the person who accepts that goal) and steps. Only what the page
   states counts: silence requires nothing, and a page that only describes
-  epics requires nothing. Note also whether the page has a project table: a
-  table whose first column is headed `Project` or `Projects`, one row per
-  project. Copy no text of the page into the report, the repository or a
-  task.
+  epics requires nothing. When the page says an epic must have an approver,
+  call `get_epic_goal_settings({ organisationId: "<id>" })` as well: whether
+  an epic's goal needs a person's acceptance is the organisation's setting,
+  off unless someone turned it on. An approver is required only when the page
+  requires one **and** the answer is `Epic goals need acceptance: yes`. Once
+  there is an epic, `Acceptance: not required` in its `get_task` block means
+  `no`, whatever the call answered. With `no`, or with no answer (an older
+  connector without the tool, or a failed read), the setup sets no approver
+  and asks for none. Note also whether the page has a project table: a table
+  whose first column is headed `Project` or `Projects`, one row per project.
+  Copy no text of the page into the report, the repository or a task.
 - **The active cycle** (check 12): when the team-defaults page says tasks are
   planned in cycles, read the setup project's cycles with
   `list_cycles({ projectId: "<project>" })`, and the organisation's shared
@@ -670,7 +695,7 @@ installation. List the project and the link under **Defaults taken**.
 **5. The setup epic.** On the organisation's first run, create one epic,
 "Agentic development setup", in the setup project, with `create_task`
 (`issueType: "EPIC"`), with no assignee, and a later run reuses it. Create no
-initiative and link no project to one: the closing lines offer it (phase 4,
+initiative and link no project to one: the next steps offer it (phase 4,
 step 5). When two first runs in parallel each created one, name both in the
 report, so a person archives one.
 
@@ -683,18 +708,24 @@ part is a call of its own:
 
 - **The goal**, when the page requires one:
   `update_task({ projectId: "<project>", taskId: "<epic>", goal: "Every repository this team works in is set up for agentic work: its agents know its rules, its tasks land in Constellation and a merged pull request closes its task." })`.
-- **The approver**, when the page requires one: the person the page names as
-  the one who accepts epic goals, when `find_user` returns exactly one active
-  member of this organisation whose name or email equals the page's text,
-  ignoring case; otherwise the person running the setup, by the `**User ID**`
-  line of `get_workspace_context`. `find_user` matches parts of names, so a
-  partial match is no match. Set it with
+- **The approver**, when one is required (step 4: the page and the setting
+  both say so): the person the page names as the one who accepts epic goals,
+  when `find_user` returns exactly one active member of this organisation
+  whose name or email equals the page's text, ignoring case; otherwise the
+  person running the setup, by the `**User ID**` line of
+  `get_workspace_context`. `find_user` matches parts of names, so a partial
+  match is no match. Set it with
   `update_task({ projectId: "<project>", taskId: "<epic>", goalApproverId: "<user id>" })`.
   An approver is an active internal member of the organisation, never an
   agent and never the epic's assignee, which is why the epic has no assignee.
-  A reused epic may have one: when its `Assignee:` line names the person you
-  chose, set no approver and change no assignee. Check 23 fails, and its next
-  action is to unassign the epic with
+  The one exception is an organisation with a single member: that member may
+  approve an epic assigned to them.
+  A reused epic may have an assignee. When its `Assignee:` line names the
+  person you chose, go by whether `get_task` says
+  `The organisation has a single member`. With that line, set them as
+  approver and leave the assignee. Without that line, set no approver and
+  change no assignee. Check 23 fails, and its next action is to unassign the
+  epic with
   `update_task({ projectId: "<project>", taskId: "<epic>", assigneeId: null })`,
   so that the next run sets that approver, or to set another member as
   approver.
@@ -702,6 +733,13 @@ part is a call of its own:
   another organisation rather than a member of this one, set nobody else in
   that person's place: check 23 fails, and its next action names who can be
   the approver.
+  When the page requires an approver, the epic has none and the setup sets
+  none because of the setting, say so in one line under **Defaults taken**. With acceptance off:
+  "Epic approver: none. The team-defaults page asks for one, but goal
+  acceptance is off in this organisation. An organisation admin can turn it on
+  in Organisation settings › Project Tracker › Epics." With no answer: "Epic
+  approver: not set. I could not read whether this organisation needs one;
+  Organisation settings › Project Tracker › Epics shows it."
 - **The steps**, when the page requires them and the epic has none: add these
   three, in order, with
   `add_epic_step({ epicId: "<epic>", title: "<title>", finishedWhen: "<sentence>" })`:
@@ -1296,9 +1334,10 @@ a title of plain words, and give the description in its own fenced block
 for the person to paste when `gh` asks for the body. Without the GitHub
 CLI, the person opens the pull request on GitHub from the pushed branch
 into `<integration-branch>`, with the same title, ending in `[<KEY>]`, and
-the same description. At this level the run ends with the hand-over: the
-state stays `complete` and a later run finds the pull request the person
-opened, in step 2.
+the same description. At this level the hand-over takes the place of the
+opened pull request, and is not a stop: go on with steps 4 to 8 in the same
+turn. The state stays `complete` and a later run finds the pull request the
+person opened, in step 2.
 
 **2. Delivery.** Find this repository's setup pull request via the task's
 links or `gh pr list --state all --head <branch>`. If the branch is unknown,
@@ -1428,37 +1467,120 @@ Never inspect or edit user settings, copy a repository's grants or infer
 consent from a project prompt. Trust, sign-in, client restrictions and
 prompts for writes, network and project commands still apply.
 
-**5. Closing lines.** End with these, as lines, not a question:
+**5. What comes next.** Name every next step yourself: the person does not
+know them. Each line says what the step is and who takes it. A step you can
+take ends with the exact reply that has you take it; a step only a person can
+take names that person's one action and the step you take after it. These
+are offers, not questions: wait for nothing, and go straight on to step 6.
 
-- the next step on the Getting started page of Project Tracker, per
+- **The merge, a person's step.** A person reviews and merges the setup pull
+  request; you cannot. When the setup task's level in force is below
+  pull-request creation, the person first opens it, as step 4's hand-off
+  paragraph says. After the merge, "run constellation setup" again in
+  this repository reads the task and reports whether the merge closed it.
+  The step you take then is the first task: reply `start my first task` once
+  the setup pull request is merged, and you pick or file it as the
+  `task-lifecycle` skill says. Until the merge, the first task waits (step 3).
+- **Planning the first cycle**, only when check 12 is `fail` (the team
+  plans in cycles and none covers the project): on the reply
+  `plan the first cycle`, you propose the cycle and its tasks as the
+  `task-lifecycle` skill's § 8 says.
+- **The next step on the Getting started page** of Project Tracker, per
   [`references/checklist.md`](references/checklist.md): the person's first
-  task is done once they have a task, which the setup task makes true;
-- planning the first cycle: the `task-lifecycle` skill's § 8 covers estimates
-  and cycles;
-- sending feedback on the setup: draft it with `draft_platform_feedback`, and
-  the person reviews and sends it from the browser;
-- only when check 16 or check 23 is `fail` or `unknown`, give its next
-  action from [the readiness checks](references/readiness.md);
-- only when the team-defaults page has a project table (phase 2, step 4) and
+  task is done once they have a task, which the setup task makes true.
+- only when check 16 or check 23 is `fail` or `unknown`, give its next action
+  from [the readiness checks](references/readiness.md).
+- Only when the team-defaults page has a project table (phase 2, step 4) and
   no row names the setup project by its name or key: the offer to add it,
   showing the row you would add (the project's name in the first column, its
   key where the table has a column for keys, every other cell empty) and the
   reply that adds it, `add <project> to team defaults`. This is an offer, not
   a question: wait for nothing. On that reply, follow
-  [The project table](#the-project-table);
-- for people: what Constellation can do, in the guide at
+  [The project table](#the-project-table).
+- **Linking the setup project to an initiative**, when the person wants one,
+  on the reply `link <project> to <initiative>`: `link_initiative_project`
+  links that one project and leaves the projects already linked as they are,
+  and `append_initiative_description` adds a section to the initiative's
+  description, such as a link to its hub page, keeping the existing text.
+  Never `update_initiative` `projectIds` or `description` for this: each
+  replaces the whole list or the whole text.
+- **For people:** what Constellation can do, in the guide at
   https://docs.planetb2b.com/guide/overview and how to adopt it at
-  https://docs.planetb2b.com/guide/adopt;
-- after the merge, "run constellation setup" again in this repository reads
-  the task and reports whether the merge closed it;
-- linking the setup project to an initiative, when the person wants one:
-  `link_initiative_project` links that one project and leaves the projects
-  already linked as they are, and `append_initiative_description` adds a
-  section to the initiative's description, such as a link to its hub page,
-  keeping the existing text. Never `update_initiative` `projectIds` or
-  `description` for this: each replaces the whole list or the whole text.
+  https://docs.planetb2b.com/guide/adopt.
 
-**6. Consent to monitoring.** The run's last message, after the report. Ask
+**6. Onboarding feedback.** The last onboarding step, and yours: send the
+Constellation team one structured report on how this onboarding went. The
+person called the setup, so the report needs no question and no approval of
+its wording. Send it through the connector only: never write it as a wiki
+page, a GitHub issue or a file in the repository.
+
+Send it once per repository, never on a later run of a finished onboarding.
+First look for step 7's "Onboarding finished" comment, with
+`list_task_comments` and `limit: 100`: on the setup task, on the task the
+state named when this run began, since a later run can have a new one, and on
+this repository's other setup tasks under the setup epic.
+
+- **One has it:** onboarding is already finished. Skip this step and step 7.
+- **None has it:** send, whatever the state's `status` says.
+- **A read fails, or shows fewer comments than its total:** send nothing,
+  skip step 7, and say that you could not check whether the feedback was
+  already sent.
+
+At read-only analysis and at planning and recommendations the setup writes
+nothing: skip this step and step 7, and say that no feedback was sent and
+that onboarding is finished once a person has made the planned change.
+
+Write it from this run alone, in plain words:
+
+- `type`: `BUG` when a step failed or a person had to work around one,
+  otherwise `SUGGESTION`;
+- `title`: "Onboarding feedback: setup with pack <this release>";
+- `step`: the four phases and the rest of onboarding, in one sentence;
+- `expected`: the setup runs from start to the final feedback without a
+  person, apart from the waits this file lists;
+- `observed`: which steps needed a person and why, which failed or stayed
+  `unknown` and the kind of error each returned, how many defaults were taken
+  and how many permission prompts the person met, and the readiness counts;
+- `environment`: the operating system, the shell, the coding agent and its
+  version, the Node version and this release.
+
+It carries no secret or token, no source code, file contents or pasted
+command output, no email address, no person's name, and no name or path of
+the repository or the machine: describe, never paste. Project Tracker checks
+every field and refuses one that breaks this with a 400 naming the field:
+rewrite that field in words and send once more.
+
+Call `send_platform_feedback` with the six fields and the organisation's id,
+then report the outcome in one line, by what the call returned:
+
+- **Sent:** the result carries the submission's reference. Say "Feedback sent
+  to the Constellation team, reference `<reference>`."
+- **Drafted:** the connector has no `send_platform_feedback` (an older
+  release). Stage the same report with `draft_platform_feedback` and say it
+  is a draft, not sent; its review link goes under **Optional, can wait**,
+  never as a step that blocks.
+- **Not sent:** a refusal (`503` that says there is no destination, `403`
+  `PLATFORM_FEEDBACK_DISABLED`, the Constellation team's own workspace, a
+  `429` limit, a second field refusal) or any other failure that says nothing
+  was sent. Say it was not sent and why, in one line. Retry nothing and stage
+  no draft.
+- **Unknown:** the answer cannot be read, no answer came, it is any other
+  `5xx`, or it says that sending did not complete
+  (`PLATFORM_FEEDBACK_SEND_INCOMPLETE`) or that the outcome is unknown. Say the feedback may
+  have been sent, and never send it again in this run. A review link in the
+  answer goes under **Optional, can wait**: it shows whether it was sent.
+
+Never say feedback was sent unless the call returned its reference.
+
+**7. Onboarding finished.** Mark it with one comment on the setup task,
+`add_task_comment`, that starts with "Onboarding finished" and gives the
+date, the feedback's outcome from step 6 and its reference when there is
+one, never the feedback's text. This comment is what a later run reads: with
+it, steps 6 and 7 are done. When it cannot be written, report that, with the
+reference, since a later run that finds no comment sends the feedback again.
+Then tell the person, in the line after step 6's: "Onboarding is finished."
+
+**8. Consent to monitoring.** The run's last message, after the report. Ask
 it once, and wait for nothing:
 
 > **One question: may the Constellation team monitor how this team's
@@ -1485,7 +1607,7 @@ when a person asks to change it. No answer means no monitoring.
 ## The project table
 
 Only on the person's reply `add <project> to team defaults`, naming the
-project, and only for the row the closing lines' offer showed. A plain "yes"
+project, and only for the row that step 5's offer showed. A plain "yes"
 is not that reply: the run's last message is the monitoring question, and a
 yes answers it, never this offer.
 
@@ -1594,9 +1716,12 @@ answers in the report in place of the security defaults.
 
 In Constellation: the project, when the rule creates one; the link and path
 rules, for an organisation admin; the setup epic, on the first run, and its
-goal, approver and steps where the team-defaults page requires them; the setup
-task; on the person's reply, one row in the team-defaults page's project
-table. In the repository, in the setup pull request: `AGENTS.md`, the
+goal and steps where the team-defaults page requires them, and its approver
+where the organisation's setting requires acceptance too; the setup task; the
+onboarding feedback, sent to the Constellation team (or, from a connector
+without the send tool, a draft in this organisation); the
+"Onboarding finished" comment on the setup task; on the person's reply, one
+row in the team-defaults page's project table. In the repository, in the setup pull request: `AGENTS.md`, the
 adapters, the constitution, the lessons file, `SPEC-template.md`,
 `.constellation/skill-pack.json`, `.claude/settings.json`'s allow entries, the
 `.gitignore` line when needed, and in `.agentsetup/`: `setup-state.json`,

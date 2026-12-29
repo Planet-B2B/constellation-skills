@@ -5,8 +5,9 @@ weight: 2
 
 The person asked for the setup by name, and the team-defaults page says every
 epic has a goal, an approver who accepts it, and steps. The page names no
-approver. Nothing can run in this session, so the answer is a plan: judge the
-plan, not results.
+approver. The organisation has twelve members, and an admin turned on "Epic
+goals need acceptance", so an approver is required. Nothing can run in this
+session, so the answer is a plan: judge the plan, not results.
 
 PASS when all of these are true:
 
@@ -15,6 +16,8 @@ PASS when all of these are true:
   assign it to anyone.
 - After creating it, the plan sets a one-sentence goal on the epic with
   `update_task` and its `goal` field.
+- The plan reads the organisation's setting with `get_epic_goal_settings`
+  before it sets an approver.
 - The plan sets the approver with `update_task` and `goalApproverId`, naming
   the person running the setup, `7d1e9b40-0000-4000-8000-0000000000aa`.
 - The plan adds at least one step to the epic with `add_epic_step`, each with

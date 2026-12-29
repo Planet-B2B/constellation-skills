@@ -1,11 +1,14 @@
 # The setup checklist
 
 One list for the setup and for Project Tracker's **Getting started** page. The
-page shows six steps for each person; they are the items marked
-"(Getting started page)" below, with the same ids and titles, in the same
-order. The setup adds the organisation's and the repository's items around
-them, under its four phases. A test keeps the two lists equal: change an id,
-a title or the order on one side only and it fails.
+page leads with the person's own setup and its progress, then has suggestions to
+explore and four reference steps under **Good to know**. The items marked
+"(Getting started page)" below are those four steps and two of the page's
+Project Tracker steps, `first-task` and `plan-in-cycles`, with the page's ids
+and titles, each group in the page's order. The setup adds the organisation's
+and the repository's items around them, under its four phases. A test keeps the
+two lists equal: change an id, a title or the order on one side only and it
+fails.
 
 Each item names what makes it done and the readiness check that shows it
 ([`readiness.md`](readiness.md)). Phase 4 ends by pointing the person at the
@@ -61,16 +64,23 @@ then a dash and what makes it done.
 
 ## Phase 4 of 4: first task and pull request
 
-- `first-task`: **Pick or file your first task** (Getting started page) — you
-  have a task; the setup task makes this true.
+- `first-task`: **Pick or file your first task or issue** (Getting started page)
+  — you have a task or an issue; the setup task makes this true.
 - `setup-pr`: **Open the setup pull request with its key** — the pull
   request's title ends with the setup task's key.
 - `delivery`: **See the merge close the task** — the task moved when its pull
   request opened, and closes when a person merges. Check 14.
-- `planning`: **Learn how the team plans** (Getting started page) — you know
-  how the team estimates and plans its cycles: the `task-lifecycle` skill's
-  § 8.
+- `plan-in-cycles`: **Plan your work in cycles** (Getting started page) — a
+  task assigned to you is in a cycle. The page suggests it only to a person who
+  can do it, and they can dismiss it. The `task-lifecycle` skill's § 8 says how
+  the team estimates and plans its cycles.
 - `docs`: **Find the docs** (Getting started page) — the guide says what
   Constellation can do and how a team adopts it.
+- `onboarding-feedback`: **Send the onboarding feedback** — the agent sent
+  the Constellation team one structured report on the onboarding, through the
+  connector, with no wiki page and no approval step, and gave its reference.
+  A connector without the send tool leaves a draft, reported as not sent.
+- `onboarding-finished`: **Mark onboarding finished** — the setup task has a
+  comment starting "Onboarding finished", and the person was told.
 - `monitoring-consent`: **Answer the monitoring question** — consent, refusal
   or "defer", recorded with the setup.
