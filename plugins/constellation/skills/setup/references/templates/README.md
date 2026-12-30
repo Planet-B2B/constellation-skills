@@ -28,7 +28,8 @@ writes no skill file into the repository.
   `codingAgents`. Retain agents added by earlier runs. Upgrade uses the set
   resolved by its section rendering instructions without adding the client
   running the upgrade. Use the same set for the **Coding agents** bullet,
-  both sign-in conditions and, during setup, the adapter files.
+  every sign-in condition and, during setup, the adapter files. Cursor needs
+  no adapter file: it reads `AGENTS.md`.
 - **Refreshing Working with Constellation.** These rules take precedence
   over adding missing lines above. Refresh the generated **Coding agents**
   list in place. Before counting sign-in steps, replace a legacy Connector
@@ -44,7 +45,10 @@ writes no skill file into the repository.
   `/mcp`” in the same bullet as the Constellation connector address
   `https://mcp.planetb2b.com/api/mcp`. Accept that pair in edited pilot
   guidance too. An unrelated server's `/mcp` instruction does not count.
-  For Codex look for `codex mcp login constellation`. Add only missing
+  For Codex look for `codex mcp login constellation`. For Cursor require
+  “Cursor”, **Sign In** and “Constellation connector” together. Text that has Cursor send
+  `CONSTELLATION_API_KEY` is not a sign-in step: when Cursor is configured,
+  add the step and report that text as a conflict. Add only missing
   configured steps.
   If custom text mentions an unconfigured client or repeats a step, keep
   that text intact and report the conflict for the team to resolve. Do not
@@ -86,6 +90,7 @@ writes no skill file into the repository.
   - `constellation`: the person signed in, so the Constellation part runs.
   - `claude-code`: `codingAgents` contains `claude-code`.
   - `codex`: `codingAgents` contains `codex`.
+  - `cursor`: `codingAgents` contains `cursor`.
   - `generic-only`: legacy only, always omit this block in new renders.
   - `ci-gates`: `{{CI_GATES}}` has at least one line.
   - `overrides`: `readiness.approved.overrides` holds an override that has not
@@ -127,7 +132,7 @@ writes no skill file into the repository.
 | `{{PROJECT_NAME_IN_CONSTELLATION}}` | The setup project phase 2 settled.                                                                                                                                                                                                                             |
 | `{{PROJECT_KEY_PREFIX}}`            | That project's task key prefix.                                                                                                                                                                                                                                |
 | `{{PATH_RULES}}`                    | One line per path rule: the path, the project's name and key.                                                                                                                                                                                                  |
-| `{{CODING_AGENTS}}`                 | The configured set resolved above, written as "Claude Code", "Codex" or "Claude Code and Codex".                                                                                                                                                               |
+| `{{CODING_AGENTS}}`                 | The configured set resolved above, by name and in this order: "Claude Code", "Codex", "Cursor". Two are joined with "and"; three read "Claude Code, Codex and Cursor".                                                                                         |
 | `{{PACK_NAME}}`                     | `constellation`.                                                                                                                                                                                                                                               |
 | `{{PACK_VERSION}}`                  | This release's version: the setup skill's `metadata.version`.                                                                                                                                                                                                  |
 | `{{PACK_COMMIT}}`                   | The release tag's commit, from `git ls-remote`.                                                                                                                                                                                                                |

@@ -3,12 +3,12 @@ name: upgrade
 description: 'Use only when a person calls it by name: "/constellation:upgrade", "use constellation:upgrade", "run constellation upgrade", or the same with "audit only". Never on its own, and never because another skill mentions it: `start` and `setup` name it, and the person calls it. Brings a repository set up with an older onboarding kit or an older release of this pack to the installed release. First it audits how the repository''s Constellation project is used (docs, knowledge base, tasks, initiatives, pull requests), proposes one ticket per gap and files them only on the person''s yes. Then it opens one pull request with the AGENTS.md Constellation section and the pin. It runs no install, update or rollback command: it gives them. It merges nothing.'
 metadata:
   pack: constellation
-  version: 0.35.1
+  version: 0.35.2
 ---
 
 # Upgrade a repository's Constellation setup
 
-**Pack release:** `0.35.1` (this skill's `metadata.version`, which a client
+**Pack release:** `0.35.2` (this skill's `metadata.version`, which a client
 may not show when the skill loads).
 
 In Codex, follow [Codex and Git permissions](../task-lifecycle/SKILL.md#codex-and-git-permissions)
@@ -72,7 +72,8 @@ with no remote, read the working tree.
   `installPath` and `projectPath` of this pack's entries in
   `claude plugin list --json`, from the repository's root. In Codex the folder
   is `~/.codex/plugins/cache/constellation-skills/constellation/<version>/`,
-  under `$CODEX_HOME` instead of `~/.codex` when that is set.
+  under `$CODEX_HOME` instead of `~/.codex` when that is set. In Cursor it is
+  the folder this skill was loaded from, under `~/.cursor/plugins/cache/`.
 - **The newest release.** The highest `constellation@<semver>` tag of
   `git ls-remote --tags https://github.com/Planet-B2B/constellation-skills 'constellation@*'`.
   When it cannot be read, record the newest release as unknown, and say so.
@@ -235,7 +236,7 @@ Defer. What follows each:
   pack or of its earlier name, give its steps below (the move to user scope, or
   the earlier plugin's), run the audit, and stop with the report: the person
   calls this skill again after the move. When the list could not be read, as in
-  Codex, do the same, and say that the removal needs a Claude Code session.
+  Codex and Cursor, do the same, and say that the removal needs a Claude Code session.
 - **Defer:** run the audit, and give the report with what stays older. Move no
   pin: the settings would stay behind it.
 
@@ -256,7 +257,7 @@ from, for the tag in question, even when this question was never asked. Run
 none of them. They live in `working-with-constellation`'s
 [`references/updating-the-pack.md`](../working-with-constellation/references/updating-the-pack.md):
 find the client as it says (a Claude Code cloud session, the Claude desktop
-app, the Claude Code CLI or Codex), and give that section only, with its three
+app, the Claude Code CLI, Codex or Cursor), and give that section only, with its three
 parts: where the release is set, the steps that move it, and how to check the
 result. Give the other sections only when the client is unknown, each with
 where it applies. In short:
@@ -349,6 +350,9 @@ where it applies. In short:
 - **Codex:** remove the marketplace, add it again with the new `--ref`, add
   the plugin again, then start a new session. Say that this changes the pack
   in every repository the person opens with Codex on this machine.
+- **Cursor:** download the new release, replace the entry in **Customize**,
+  then open a new chat. This changes the pack in every repository the person
+  opens with Cursor on this machine, and nothing in Claude Code.
 - **Managed settings:** the organisation's admins own this install. Hand off to
   an admin with the new tag.
 - **A cloud session, or the claude.ai account:** the organisation's Owner

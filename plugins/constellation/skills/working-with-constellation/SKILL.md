@@ -3,12 +3,12 @@ name: working-with-constellation
 description: 'Not when the repository has its own skill for working with Constellation: a skill listed without the `constellation:` prefix, as plain `working-with-constellation` or under another name, is the repository''s own even when it does not name Constellation: load it, not this one, unless this one is called with its prefix. Otherwise, load this before you answer, plan or make a Constellation call whenever a session touches work tracked in Constellation or feedback on Constellation, even when the message already gives the facts or asks only for the steps you would take: "which project does this bug go in?", "create an initiative with an epic", "fix ENG-12 and open a PR", "add a colleague", "send this as feedback", "what should I work on next?", a cycle, an initiative, the team defaults, the wiki or the knowledge base. While Constellation is connected, never search Jira, Linear or GitHub Issues for this organisation''s work unless the user, the repository or the team-defaults page names one; never ask which tracker.'
 metadata:
   pack: constellation
-  version: 0.35.1
+  version: 0.35.2
 ---
 
 # Working with Constellation
 
-**Pack release:** `0.35.1` (this skill's `metadata.version`, which a client
+**Pack release:** `0.35.2` (this skill's `metadata.version`, which a client
 may not show when the skill loads). When the connector's instructions name a
 newer release, say so in one line in your first answer, as § 13 says.
 
@@ -183,8 +183,9 @@ address hides the pack's wherever it loads and renames its tools: they
 remove it rather than sign in to it, as the `start` skill says, and never add
 the connector by hand with `claude mcp add`. In Codex they run
 `codex mcp add constellation --url https://mcp.planetb2b.com/api/mcp`, then
-`codex mcp login constellation`. Never invent an address: name the shared one,
-or the one your team-defaults page names.
+`codex mcp login constellation`. In the Cursor desktop app the pack registers
+it: they open **Customize** › **Manage** › **MCPs** and choose **Sign In** next to it. Never invent an
+address: name the shared one, or the one your team-defaults page names.
 
 Look things up by name at call time (`find_project`, `find_user`,
 `list_initiatives`). Never copy an id from an earlier session.
@@ -575,6 +576,8 @@ needs no file read; the full steps are in
 - **Codex**: remove the `constellation-skills` marketplace, add it again with
   `--ref constellation@<current>`, add `constellation@constellation-skills`
   again, then start a new session.
+- **Cursor**: download the `constellation@<current>` release, remove the old
+  entry in **Customize**, import the new folder, then open a new chat.
 - **Installed for one repository** (`project` or `local` scope): the person
   calls `upgrade` in that repository. It reads whether the team keeps this
   install on purpose, and gives the steps that fit. Do not advise a move to

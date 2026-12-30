@@ -14,7 +14,8 @@ Two steps stay yours, because no agent can do them:
   sign-in yourself with `/mcp`.
 - **Load the pack.** A session loads its plugins when it starts, so the pack
   is not active in the session that installs it. In Claude Code you run
-  `/reload-plugins`; in Codex you start a new session.
+  `/reload-plugins`; in Codex you start a new session. In Cursor you import
+  the pack yourself in **Customize**, then open a new chat.
 
 These prompts install the pack on your machine. Claude Code's cloud sessions,
 which run in a container hosted by Anthropic, do not see that install: they
@@ -555,6 +556,51 @@ rules. For other command failures, show me the output and stop.
 
 Codex installs the pack once per machine, for your user, and every repository
 you open with Codex on that machine gets that one version.
+
+## Cursor
+
+For the Cursor desktop app, tried with version 3.36.19 on macOS. The agent
+downloads the release. The import and the sign-in are yours: an agent cannot
+do them. Copy and paste:
+
+```text
+Help me install the Constellation skill pack in the Cursor desktop app on
+this machine. I authorise only the commands below. Run each one separately,
+ask me through the client's own prompt when it needs approval, and stop if
+I refuse. If a command fails, show me the output and stop.
+
+1. Continue only in the Cursor desktop app on macOS. On another system, or in a
+   web or cloud agent, stop and tell me that this was not tried there.
+2. Find the latest release: run
+   git ls-remote --tags https://github.com/Planet-B2B/constellation-skills.git
+   and take the highest constellation@<version> tag whose version is plain
+   MAJOR.MINOR.PATCH.
+3. If ~/constellation-skills-<version> already exists, change nothing in it,
+   tell me that nobody checked its contents, and stop. Otherwise run, with that version in both places:
+   git clone --depth 1 --branch constellation@<version> https://github.com/Planet-B2B/constellation-skills.git ~/constellation-skills-<version>
+4. Read ~/constellation-skills-<version>/plugins/constellation/.claude-plugin/plugin.json
+   and check that its version is <version>.
+5. Stop there and give me these steps, with the real folder and version:
+   a. Open Customize, then Personal if it is there. Remove "Constellation
+      Skills" and "Constellation" if they are listed. This changes nothing in
+      Claude Code.
+   b. Choose Add Marketplace, then Import Local Folder, and pick the folder.
+      Do not use Import GitHub Repo: it adds nothing for this pack.
+   c. Choose Connect beside "constellation", under "Constellation Skills".
+      If Cursor copies the old "working-with-constellation" entry from Claude
+      Code again, leave it, and never choose Connect beside it.
+   d. Open Customize, then Manage, then MCPs. If Sign In shows next to the
+      Constellation connector, choose it and approve in the browser.
+   e. Open a new chat in this repository and type: use constellation:start
+   Tell me that its "Pack version" line must show <version>.
+
+Change no settings file, do not write ~/.cursor/mcp.json, and never ask me for
+a password, a token or an API key. Do not copy the skills into another folder.
+Do not commit, push or open a pull request for this install.
+```
+
+Cursor keeps one copy of the pack for your user, and every repository you open
+with Cursor on that machine gets it.
 
 ## Your organisation
 

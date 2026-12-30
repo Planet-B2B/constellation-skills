@@ -3,12 +3,12 @@ name: review-and-decisions
 description: 'Who decides what on a Constellation team, and how an agent prepares work for a human to approve. Use when planning non-trivial work, answering review comments, asking for approval or a merge, or when a question needs a human decision ("which option should we take?"). Answer every review comment, never treat green checks as approval, and mark a task awaiting a decision instead of guessing. Skills listed without the `constellation:` prefix are the repository''s own, even when they do not name Constellation: if one covers review, approval or pull requests, as plain `review-and-decisions` or under another name, load it, not this one. Load this one only when none does, or when constellation:review-and-decisions is called by name.'
 metadata:
   pack: constellation
-  version: 0.35.1
+  version: 0.35.2
 ---
 
 # Review and decisions
 
-**Pack release:** `0.35.1` (this skill's `metadata.version`, which a client
+**Pack release:** `0.35.2` (this skill's `metadata.version`, which a client
 may not show when the skill loads).
 
 **Agents prepare; humans decide.** Your team-defaults page names who decides

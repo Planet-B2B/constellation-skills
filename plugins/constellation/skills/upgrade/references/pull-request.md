@@ -22,15 +22,16 @@ Use the same inputs for the older-release check, audit check 1 and the pull
 request. Read the files at the revision being checked. Take `codingAgents`
 from a valid setup state. Otherwise read the generated **Coding agents**
 bullet in **Working with Constellation**. Accept only one unambiguous
-“This repository is set up for …” declaration naming Claude Code, Codex or
-both. Map them to `claude-code` and `codex` respectively. A file named
-`CLAUDE.md` or `.codex/config.toml` can predate setup. Never infer clients
-from filenames, the running client or legacy sign-in advice.
+“This repository is set up for …” declaration naming one or more of Claude
+Code, Codex and Cursor. Map them to `claude-code`, `codex` and `cursor`
+respectively. A file named `CLAUDE.md` or `.codex/config.toml` can predate
+setup. Never infer clients from filenames, the running client or legacy
+sign-in advice.
 When neither source identifies the set, report the comparison as `unknown`
 and leave the section unchanged. Tell the team to run setup with the intended
 client before refreshing it. Never invent state or add an adapter during upgrade.
 
-Use this set for the coding agent list and both sign-in conditions. Apply the
+Use this set for the coding agent list and every sign-in condition. Apply the
 template map's optional blocks and **Refreshing Working with Constellation**
 rules before comparing. Compare only applicable guidance. A command already
 present in custom text satisfies its step. An unchanged legacy combined

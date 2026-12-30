@@ -75,6 +75,9 @@ const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
  * - `.claude-directory-proof.json` (file): the record of the git commit the
  *   copy was made from.
  *
+ * Cursor (3.36.19) writes one at the root of the copy it installs:
+ * - `.cache-complete` (file): the stamp left once the copy is whole.
+ *
  * The files under `.in_use/` are never read: they are process-id markers, and
  * Claude Code loads nothing from there. An empty directory of any name holds
  * no bytes and, as everywhere in the tree digest, is not part of identity.
@@ -96,6 +99,7 @@ export const INSTALLED_RUNTIME_FILES = Object.freeze([
   '.orphaned_at',
   '.links_materialized',
   '.claude-directory-proof.json',
+  '.cache-complete',
 ]);
 
 /*

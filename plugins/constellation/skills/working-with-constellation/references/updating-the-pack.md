@@ -25,8 +25,10 @@ Take the first that holds:
    terminal or an editor extension.
 4. **Codex**: the session runs in OpenAI's Codex, which you know from your own
    harness, not from a variable.
+5. **Cursor**: the session runs in the Cursor desktop app, which can call
+   itself Grok Build. You know it from your own harness too.
 
-Without a shell, you still know whether you are Claude Code or Codex. In
+Without a shell, you still know whether you are Claude Code, Codex or Cursor. In
 Claude Code the kind of session is then unknown: give the machine steps (the
 CLI and the desktop app share them) and the cloud steps, and say which one
 applies where.
@@ -159,6 +161,31 @@ one of two places, and `claude plugin list --json` in the session says which:
 - **Check it.** `codex plugin list` shows `constellation@constellation-skills`
   installed and enabled with version `<version>`. A new session then reports
   `<version>` as the loaded release.
+
+## Cursor
+
+The Cursor desktop app only, tried with version 3.36.19 on macOS. Its web and
+cloud agents, and Windows, were not tried: say so instead of giving steps.
+
+- **Where the release is set.** In the copy of the pack that the person
+  imported in **Customize**. Cursor's **Import GitHub Repo** form does not
+  work for this pack: it closes with no message and adds nothing.
+- **Move it.** The person downloads the release:
+
+  ```bash
+  git clone --depth 1 --branch constellation@<version> https://github.com/Planet-B2B/constellation-skills.git ~/constellation-skills-<version>
+  ```
+
+  Then, in Cursor, they open **Customize** › **Personal** and remove
+  **Constellation Skills** from the **…** beside it, and an older entry named
+  **Constellation** too. They choose **Add Marketplace** › **Import Local
+  Folder**, pick the downloaded folder, choose **Connect** beside **constellation** under
+  **Constellation Skills**, and open a new chat. Removing entries that Cursor
+  copied from Claude Code changes nothing in Claude Code. Cursor can copy an old
+  one again: that is harmless as long as nobody connects it.
+
+- **Check it.** In the new chat, “use constellation:start” reports `<version>`
+  as the loaded release. The number of skills does not show the release.
 
 ## The repository's pin
 

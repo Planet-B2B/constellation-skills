@@ -3,12 +3,12 @@ name: start
 description: 'Not when the repository has its own skill for getting started: a skill listed without the `constellation:` prefix, as plain `start` or under another name, is the repository''s own even when it does not name Constellation, so load it, not this one, unless constellation:start is called by name. Otherwise: use only when a person explicitly asks to start, get started or set up Constellation, and load it before answering, even when they paste what they ran or ask only about the connector: "/constellation:start", "start", "get started with Constellation", "set up Constellation", "is Constellation ready?". While Constellation is connected, never search Jira, Linear or GitHub Issues for the organisation''s work unless the user, the repository or the team-defaults page names one. Checks the connector, organisation, team defaults, GitHub, release and install source. Names `setup` or `upgrade` for changes. Read-only for project data. The wiki logs knowledge-base reads as usage.'
 metadata:
   pack: constellation
-  version: 0.35.1
+  version: 0.35.2
 ---
 
 # Start with Constellation
 
-**Pack release:** `0.35.1` (this skill's `metadata.version`, which a client
+**Pack release:** `0.35.2` (this skill's `metadata.version`, which a client
 may not show when the skill loads).
 
 A first run for a person who has just installed this pack. It reports on
@@ -71,6 +71,8 @@ If they are not, stop here and tell the person:
   the pack's is listed as disabled, it was turned off for this project;
 - in Codex, run `codex mcp add constellation --url https://mcp.planetb2b.com/api/mcp`,
   then `codex mcp login constellation`;
+- in the Cursor desktop app, this pack registers it: open **Customize** › **Manage** › **MCPs**,
+  choose **Sign In** next to the Constellation connector and approve in the browser;
 - to reload the session (`/reload-plugins` in Claude Code) or reopen this conversation
   after signing in, then continue the pending request. For start alone,
   run `/constellation:start` again.
@@ -217,7 +219,7 @@ tag was not read.
 **The client.** Find which client this session runs in, as
 `working-with-constellation`'s `references/updating-the-pack.md` says: a
 Claude Code cloud session (`echo "$CLAUDE_CODE_REMOTE"`), the Claude desktop
-app (`echo "$CLAUDE_CODE_ENTRYPOINT"`), the Claude Code CLI, or Codex. Every
+app (`echo "$CLAUDE_CODE_ENTRYPOINT"`), the Claude Code CLI, Codex or Cursor. Every
 update step this skill gives comes from that file's section for this client
 and this source, and from no other section. When the client is unknown, give
 the sections it names for that case, each with where it applies.
@@ -238,7 +240,8 @@ at the source. A confirmed cloud session takes precedence even with an
 unknown source. Give only the applicable cloud options below, both if
 unknown. Otherwise, if the source is unknown, give this client's machine
 steps from `references/updating-the-pack.md` conditionally and both cloud
-options below. For `managed`
+options below. In Cursor with an unknown source, give only that file's Cursor
+section, and no cloud step. For `managed`
 refer to the administrator, for `synced` to the person's claude.ai account,
 and for cloud sessions to the cloud options. Never prescribe local commands
 or just a reload for those sources.
@@ -273,7 +276,7 @@ release of the pack is out. Name what needs updating.
   owner. For managed, synced or cloud installs that are behind, use only
   the owner or account steps above. For a local update name the `upgrade` skill,
   `/constellation:upgrade` in Claude Code or "use constellation:upgrade" in
-  Codex, which carries it out. When this release has no `upgrade` skill, say
+  Codex and Cursor, which carries it out. When this release has no `upgrade` skill, say
   so, and give the update steps above.
 - b) Defer: nothing changes, and the next start asks again.
 
@@ -313,10 +316,14 @@ marketplace and user scope. Use the version printed for that entry or, if
 absent, the version directory of its explicitly identified install path
 (`$CODEX_HOME/plugins/cache/constellation-skills/constellation/<version>/`,
 under `~/.codex` by default). A cached directory alone does not count.
+In Cursor no command lists the plugins: name the client, the folder this
+skill was loaded from and the `version` in that folder's
+`.claude-plugin/plugin.json`. If you cannot see the folder, say that the
+source cannot be read in Cursor. The rest of the inventory is unknown.
 If the list is unavailable, say the inventory is unknown. Mark missing
 versions unknown. Never infer them from the pin or marketplace tag.
 
-In both clients include the earlier plugin
+In Claude Code and Codex include the earlier plugin
 `working-with-constellation@constellation` as a separate migration notice,
 even alongside `constellation@constellation-skills`. In Codex look for
 `working-with-constellation` in `codex plugin list` at user scope. Report
@@ -379,6 +386,9 @@ other place still need:
   person's claude.ai account.
 - **In Codex:** the expected state is one install for the user on this machine.
   Cloud use is not checked; say so.
+- **In Cursor:** the expected state is one **Constellation Skills** entry in
+  **Customize** › **Personal**. Never give a Claude Code or Codex command for
+  it. Cursor's web and cloud agents were not tried; say so.
 
 ## 5. This repository's setup
 

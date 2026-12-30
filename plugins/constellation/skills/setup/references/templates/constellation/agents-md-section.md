@@ -21,6 +21,13 @@ team's work there, never in Jira, Linear or another tracker.
 
 <!-- end if -->
 
+<!-- if: cursor -->
+
+- **Cursor sign-in.** In the Cursor desktop app, open **Customize** ›
+  **Manage** › **MCPs** and choose **Sign In** next to the Constellation connector.
+
+<!-- end if -->
+
 - **Team defaults.** At the start of every session, read the organisation's
   team-defaults page (`{{TEAM_DEFAULTS_PAGE}}`). It says how this team works:
   its projects, who decides what, and its review rules. Where they disagree,

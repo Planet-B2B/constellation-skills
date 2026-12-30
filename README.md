@@ -8,7 +8,8 @@
 
 Constellation is where a team keeps its tasks, issues, knowledge base,
 initiatives and planning coordinator, with coding agents working beside
-people. This pack teaches your agent, in **Claude Code** or **Codex**, to work
+people. This pack teaches your agent, in **Claude Code**, **Codex** or the
+**Cursor** desktop app, to work
 there the way a careful teammate would: choose the right organisation, search
 before filing, claim and finish tasks, ask the knowledge base before writing
 code, leave one useful summary when it hands work over, and ask a person when
@@ -19,15 +20,15 @@ the [agent starter kit][docs-starter-kit].
 
 ## Ask your coding agent
 
-Open the instructions for [Claude Code](AGENT_PROMPT.md#claude-code) or
-[Codex](AGENT_PROMPT.md#codex). Copy the whole code block under your agent’s
+Open the instructions for [Claude Code](AGENT_PROMPT.md#claude-code),
+[Codex](AGENT_PROMPT.md#codex) or [Cursor](AGENT_PROMPT.md#cursor). Copy the whole code block under your agent’s
 heading and paste it into a session in your repository. It includes the
 checks, install commands and permission limits, so the agent can start
 without downloading instructions. Your client may still require approval
 for individual commands. The number of approvals on a new machine has
 not been verified. Codex checks the installed plugins and release tags
 before installation. It first lists MCP servers in step 4, after installation.
-Both clients check for repository-defined MCP servers
+Claude Code and Codex check for repository-defined MCP servers
 before the first listing and every later listing. If the repository defines
 servers, confirm their current definitions once per session before the agent
 lists them, looks one up or starts a verification session. A change to the
@@ -35,7 +36,9 @@ definitions requires fresh confirmation.
 
 Two steps stay yours: you sign in, in your browser with your own
 Constellation account (in Claude Code you start it with `/mcp`), and you load
-the pack, with `/reload-plugins` in Claude Code or a new Codex session. The
+the pack, with `/reload-plugins` in Claude Code or a new Codex session. In
+Cursor the agent only downloads the pack: you import it and sign in yourself in
+**Customize**, then open a new chat. In the other two, the
 agent installs the pack on your machine; Claude Code's cloud sessions get it
 another way, as [Two places](#two-places-this-machine-and-cloud-sessions)
 says.
@@ -48,7 +51,7 @@ discards history, the agent must stop until you give fresh instructions.
 
 ## Quick start
 
-Both paths install the pack and connect your agent to the hosted Constellation
+Every path installs the pack and connects your agent to the hosted Constellation
 connector, `https://mcp.planetb2b.com/api/mcp`. Signing in to it is a step of
 its own: the pack registers the connector, but only you can sign in.
 
@@ -216,6 +219,64 @@ Start a new Codex session and ask it to "get started with Constellation".
 Some versions of the start skill may suggest adding the server again
 when tools are missing. Ignore that advice if the server is already listed.
 
+### Cursor
+
+For the Cursor desktop app, which can call itself Grok Build. We tried these
+steps with version 3.36.19 on macOS. Cursor's web and cloud agents, and
+Windows, were not tried. A free Cursor plan may not be enough for the whole
+setup: in our run it reached its limit in the first minutes.
+
+Do not use **Import GitHub Repo**: for this pack it closes with no message and
+adds nothing. Import a downloaded copy instead.
+
+1. Find the newest release on the
+   [releases page](https://github.com/Planet-B2B/constellation-skills/releases)
+   and download it in a terminal, with its number in place of both
+   `<version>`:
+
+   ```bash
+   git clone --depth 1 --branch constellation@<version> https://github.com/Planet-B2B/constellation-skills.git ~/constellation-skills-<version>
+   ```
+
+2. In Cursor, open **Customize** and choose **Personal**, if it is there. If
+   you see **Constellation Skills** or **Constellation**, remove each from the
+   **…** beside it. Cursor can copy them from Claude Code on the same computer,
+   often at an old release. Removing them here changes nothing in Claude Code.
+   Cursor can copy an old one again by itself: leave it, and never choose
+   **Connect** beside **working-with-constellation**.
+3. Choose **Add Marketplace** › **Import Local Folder** and pick the folder from
+   step 1. Then choose **Connect** beside **constellation**, under
+   **Constellation Skills**.
+4. Open **Customize** › **Manage** › **MCPs**. If you see **Sign In** next to
+   the Constellation connector, choose it and approve in your browser with your
+   Constellation account.
+5. Open a new chat in your repository and type “use constellation:start”.
+
+**Check the release.** The **Pack version** line of that answer names the
+loaded release. It must be the number from step 1. The number of skills does
+not tell you.
+
+To set the repository up, type “run constellation setup”. If Cursor says that
+your GitHub sign-in is not valid, let it run `gh` outside its sandbox before
+you sign in again: inside it, a valid sign-in can look broken.
+
+To move to a newer release, repeat the steps with the new number.
+
+**From the command line instead.** The app brings a command-line tool that can add
+the pack from GitHub at a fixed release. Cursor does not document it, so it can
+change. On macOS, if this file exists:
+
+```bash
+"$HOME/Library/Application Support/Cursor/User/globalStorage/anysphere.cursor-agent-worker/agent-cli/.local/bin/cursor-agent" login
+```
+
+```bash
+"$HOME/Library/Application Support/Cursor/User/globalStorage/anysphere.cursor-agent-worker/agent-cli/.local/bin/cursor-agent" plugin marketplace add https://github.com/Planet-B2B/constellation-skills --git-ref constellation@<version>
+```
+
+Leave **Customize** and open it again, choose **Personal**, then **Connect**
+beside **constellation**. Go on from step 4.
+
 ## Learn more
 
 - [Agent starter kit][docs-starter-kit]: connect Claude, ChatGPT, Claude Code
@@ -261,7 +322,8 @@ pinned and org-wide installs, upgrades and checks.
 One versioned set of skills that teaches a coding agent how your team works
 with Constellation: choosing the organisation, tasks versus issues, the task
 lifecycle, the knowledge base, session summaries, review and decisions. The
-same skills install in **Claude Code** and in **Codex**.
+same skills install in **Claude Code**, in **Codex** and in the **Cursor**
+desktop app.
 
 | Skill                        | What it covers                                                              |
 | ---------------------------- | --------------------------------------------------------------------------- |
@@ -426,6 +488,12 @@ codex mcp login constellation
 takes the place of the plugin's under the same name. To use another address,
 such as a self-hosted or staging connector, pass it to `--url` instead: your
 server replaces the plugin's, and `codex mcp list` shows only yours.
+
+### Cursor: sign in
+
+Adding the plugin registers the connector. Open **Customize** › **Manage** › **MCPs**,
+choose **Sign In** next to it and approve in your browser. You need no API key, and nothing
+in `~/.cursor/mcp.json`.
 
 ## Install
 
@@ -725,11 +793,16 @@ its `ref` is the release, when there is one.
 - **Codex**: `~/.codex/plugins/cache/constellation-skills/constellation/<version>/`,
   under `$CODEX_HOME` instead of `~/.codex` when that is set.
   `codex plugin add` prints it as the installed plugin root.
+- **Cursor**: a folder under
+  `~/.cursor/plugins/cache/constellation-skills/constellation/`. Its name is a
+  commit or a tag's id, not the version: the version is in its
+  `.claude-plugin/plugin.json`.
 
 The check leaves out the state Claude Code writes into that directory, so it
 passes from inside a session that has the pack loaded: the `.in_use/` folder
 and the `.orphaned_at`, `.links_materialized` and
-`.claude-directory-proof.json` files at its root. Any other added or changed
+`.claude-directory-proof.json` files at its root. It also leaves out the
+`.cache-complete` file that Cursor writes there. Any other added or changed
 file fails it.
 
 ### Check that the pack is loaded
@@ -741,9 +814,11 @@ codex plugin list | grep 'constellation@constellation-skills'
 
 The output must show the plugin as enabled: an installed plugin that is
 disabled is not loaded. For a marketplace install, it must also show the
-version you pinned. In Claude Code, a pack added through your claude.ai account
-is listed as `constellation@synced`; this repository does not pin it. This list
-is the check. Do not
+version you pinned. Cursor has no such list: there, type “use
+constellation:start” in a new chat and read its **Pack version** line, which
+comes from the loaded skill. In Claude Code, a pack added through your claude.ai account
+is listed as `constellation@synced`; this repository does not pin it. For
+Claude Code and Codex this list is the check. Do not
 rely on asking an agent which version it has loaded, since it can read a
 version from this README or from the pin without having the pack.
 
@@ -756,6 +831,8 @@ the settings but leaves that session without the pack:
 - **Claude Code**: run `/reload-plugins` in the session, or start a new
   session. Claude Code prints the same advice after an install.
 - **Codex**: start a new session.
+
+- **Cursor**: open a new chat.
 
 An agent cannot do this step for you. It can run the install commands in a
 shell, but it cannot run a slash command, reload its own plugins or open a new
@@ -917,9 +994,9 @@ plugin's namespace and its pinned version, which the pin check cannot see.
 The pin's version bump is the team's decision: change `version` (and
 `commit`, `treeDigest`) in `.constellation/skill-pack.json`, and commit it.
 The `upgrade` skill opens that pull request. Each client then moves to the
-same release, in the place that client reads the pack from. Every install
-above is pinned to a release tag, so moving a machine means adding the
-marketplace again at the new tag: `claude plugin marketplace update`,
+same release, in the place that client reads the pack from. In Claude Code
+and Codex, every install above is pinned to a release tag, so moving a machine
+means adding the marketplace again at the new tag: `claude plugin marketplace update`,
 `claude plugin update` and `codex plugin marketplace upgrade` refresh the tag
 you already have and do not move to a newer one.
 
@@ -933,6 +1010,7 @@ The same steps, for people:
 | Claude desktop app (local sessions) | The same install as the CLI: the terminal, the app's local sessions and the editor extensions read the same settings files | The three commands below, in a terminal, then a new session in the app                                                                                                    | As for the CLI, then `/constellation:start` in the new session                                              |
 | Claude Code cloud sessions          | The organisation's server-managed settings (scope `managed`), or your claude.ai account (scope `synced`)                   | An Owner changes the tag in **Organization settings → Claude Code → Managed settings**; for your claude.ai account, no documented control chooses the release (see below) | A new cloud session: `claude plugin list --json` shows the new `version`                                    |
 | Codex                               | The `constellation-skills` marketplace's `--ref` in your Codex configuration                                               | The three commands below, then a new session                                                                                                                              | `codex plugin list`: the new version                                                                        |
+| Cursor desktop app                  | The copy of the pack imported in **Customize**                                                                             | Repeat the [Cursor steps](#cursor) with the new release, then open a new chat                                                                                             | “use constellation:start”: its **Pack version** line shows the new version                                  |
 
 Claude Code, on each machine (the CLI and the desktop app):
 

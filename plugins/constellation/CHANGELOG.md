@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.35.2
+
+- The pack supports the Cursor desktop app, tried with version 3.36.19 on
+  macOS. Cursor's web and cloud agents, and Windows, were not tried.
+- `setup` runs in Cursor to its pull request. It used to stop because its state
+  file accepted only Claude Code and Codex. The generated `AGENTS.md` names
+  Cursor and gives its sign-in step.
+- `start`, `upgrade` and the update steps know Cursor. `start` says which folder
+  the pack was loaded from, or that it cannot be read.
+- The README and the agent prompt have install steps for Cursor, a check that
+  shows the release in use, and what to do with old entries that Cursor copied
+  from Claude Code. Cursor's own form for a GitHub address adds nothing for this
+  pack, so the steps import a downloaded copy.
+- The install check passes on an unchanged copy in Cursor. It reported every such
+  copy as damaged, because Cursor adds a file of its own, `.cache-complete`.
+- Setups in Claude Code and Codex give the same result as before.
+
 ## 0.35.1
 
 - No skill changes. The judge of the `resume-onboarding` eval case rejected

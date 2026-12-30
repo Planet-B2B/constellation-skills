@@ -235,7 +235,7 @@ Inputs:
 - `install-matches-release` (required): phase 1's
   `check-install.mjs` result. `fail` is a stale or mixed install.
 - `one-install` (required): phase 1's listing. `pass` with one install of the
-  pack, at user scope or Codex's one install; `fail` with two versions
+  pack, at user scope or the one install of Codex or Cursor; `fail` with two versions
   present, whatever their scopes, or a managed install that differs from the
   pin; `unknown` when the listing could not be read.
 - `pin-current` (advisory): a newer release exists. It never fails the check;
@@ -327,7 +327,7 @@ cloud sessions.
   release, to the organisation's managed settings in claude.ai (Organization
   settings › Claude Code › Managed settings), or each person adds the plugin
   to their own account at claude.ai/customize/plugins.
-- In Codex: `unknown`, `deferred`, with "cloud use was not checked".
+- In Codex and Cursor: `unknown`, `deferred`, with "cloud use was not checked".
 - Evidence: the plugin listing, or why it was not read.
 
 ### 14. `delivery-proven`

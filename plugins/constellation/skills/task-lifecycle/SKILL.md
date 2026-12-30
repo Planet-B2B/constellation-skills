@@ -3,12 +3,12 @@ name: task-lifecycle
 description: 'The life of a Constellation task, from search-before-create to done. Use when the user asks to work on, start, pick up, claim, file, open, split, hand over or finish a task, ticket or epic ("work on ENG-12", "file a task for this", "close ENG-12", "finish the epic"), and whenever you are about to create, claim or change one or accept an epic''s goal, even when the message already holds what you read. Covers tasks versus issues, the duplicate check, claims, reading the thread, links, follow-ups, splitting, estimates, cycles, time and finishing an epic. Skills listed without the `constellation:` prefix are the repository''s own, even when they do not name Constellation: if one covers working, filing or claiming its tasks, as plain `task-lifecycle` or under another name, load it, not this one. Load this one only when none does, or when constellation:task-lifecycle is called by name.'
 metadata:
   pack: constellation
-  version: 0.35.1
+  version: 0.35.2
 ---
 
 # Task lifecycle
 
-**Pack release:** `0.35.1` (this skill's `metadata.version`, which a client
+**Pack release:** `0.35.2` (this skill's `metadata.version`, which a client
 may not show when the skill loads).
 
 Pick the organisation first (`working-with-constellation`), then follow these

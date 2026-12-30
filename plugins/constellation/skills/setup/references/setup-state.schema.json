@@ -160,12 +160,12 @@
       }
     },
     "codingAgents": {
-      "description": "The coding agents this repository has adapters for: the one that ran each setup run.",
+      "description": "The coding agents this repository is set up for: the one that ran each setup run. `cursor` is the Cursor desktop app.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
       "items": {
-        "enum": ["claude-code", "codex"]
+        "enum": ["claude-code", "codex", "cursor"]
       }
     },
     "defaultsTaken": {
