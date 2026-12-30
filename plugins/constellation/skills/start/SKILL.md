@@ -3,12 +3,12 @@ name: start
 description: 'Not when the repository has its own skill for getting started: a skill listed without the `constellation:` prefix, as plain `start` or under another name, is the repository''s own even when it does not name Constellation, so load it, not this one, unless constellation:start is called by name. Otherwise: use only when a person explicitly asks to start, get started or set up Constellation, and load it before answering, even when they paste what they ran or ask only about the connector: "/constellation:start", "start", "get started with Constellation", "set up Constellation", "is Constellation ready?". While Constellation is connected, never search Jira, Linear or GitHub Issues for the organisation''s work unless the user, the repository or the team-defaults page names one. Checks the connector, organisation, team defaults, GitHub, release and install source. Names `setup` or `upgrade` for changes. Read-only for project data. The wiki logs knowledge-base reads as usage.'
 metadata:
   pack: constellation
-  version: 0.35.2
+  version: 0.35.3
 ---
 
 # Start with Constellation
 
-**Pack release:** `0.35.2` (this skill's `metadata.version`, which a client
+**Pack release:** `0.35.3` (this skill's `metadata.version`, which a client
 may not show when the skill loads).
 
 A first run for a person who has just installed this pack. It reports on

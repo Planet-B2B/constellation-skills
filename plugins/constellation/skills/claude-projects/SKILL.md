@@ -3,12 +3,12 @@ name: claude-projects
 description: 'Running a Constellation initiative from a Claude project, where a coordinator in the project chat starts one cloud thread per piece of work. Use when setting such a project up or linking it to an initiative, when a coordinator is about to start a thread, when naming or renaming a thread, when a thread starts, finishes or hands work over, when the person decides something, when thread and task state disagree ("which threads are still open?"), and when a step needs the developer''s own machine, such as a second reviewer''s command line or the repository''s full pre-push checks. Covers linking the project and the initiative, the initiative''s hub page, task keys in thread titles, keeping threads and tasks in step, where decisions go, and handing steps to a local session. Skills listed without the `constellation:` prefix are the repository''s own: if one covers working from a Claude project, load it, not this one. Load this one only when none does, or when constellation:claude-projects is called by name.'
 metadata:
   pack: constellation
-  version: 0.35.2
+  version: 0.35.3
 ---
 
 # Running an initiative from a Claude project
 
-**Pack release:** `0.35.2` (this skill's `metadata.version`, which a client
+**Pack release:** `0.35.3` (this skill's `metadata.version`, which a client
 may not show when the skill loads).
 
 A Claude project gives a team one place for a body of work: shared files,

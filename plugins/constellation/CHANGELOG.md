@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.35.3
+
+- `setup` creates the GitHub repository of a project that has none, private,
+  after one yes, and goes on to its pull request. It used to stop halfway and
+  give you the commands.
+- Before that first push it checks every commit for secrets, and stops when it
+  finds one or could not check them all.
+- When it cannot create the repository, it stops before it writes anything in
+  Constellation, and names the one next step.
+- Two new eval cases cover a project that is not on GitHub yet.
+
 ## 0.35.2
 
 - The pack supports the Cursor desktop app, tried with version 3.36.19 on

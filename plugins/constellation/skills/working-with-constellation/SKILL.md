@@ -3,12 +3,12 @@ name: working-with-constellation
 description: 'Not when the repository has its own skill for working with Constellation: a skill listed without the `constellation:` prefix, as plain `working-with-constellation` or under another name, is the repository''s own even when it does not name Constellation: load it, not this one, unless this one is called with its prefix. Otherwise, load this before you answer, plan or make a Constellation call whenever a session touches work tracked in Constellation or feedback on Constellation, even when the message already gives the facts or asks only for the steps you would take: "which project does this bug go in?", "create an initiative with an epic", "fix ENG-12 and open a PR", "add a colleague", "send this as feedback", "what should I work on next?", a cycle, an initiative, the team defaults, the wiki or the knowledge base. While Constellation is connected, never search Jira, Linear or GitHub Issues for this organisation''s work unless the user, the repository or the team-defaults page names one; never ask which tracker.'
 metadata:
   pack: constellation
-  version: 0.35.2
+  version: 0.35.3
 ---
 
 # Working with Constellation
 
-**Pack release:** `0.35.2` (this skill's `metadata.version`, which a client
+**Pack release:** `0.35.3` (this skill's `metadata.version`, which a client
 may not show when the skill loads). When the connector's instructions name a
 newer release, say so in one line in your first answer, as § 13 says.
 

@@ -3,12 +3,12 @@ name: setup
 description: 'Run only when a person calls it by name: "/constellation:setup", "run constellation setup" or "use constellation:setup", with "security" for the opt-in security step ("/constellation:setup security"). Never load it on your own for any other request, even one about setting up a repository, agents or Constellation: for those, the getting-started skill reports and names this one. Sets up the repository the session runs in for agentic work with Constellation, in four visible phases: connect; organisation and project; repository; first task and pull request. It waits for no answer on its normal path, takes stated defaults and lists them in its report, writes no skill file into the repository, installs or upgrades nothing, goes on to the rest of onboarding without waiting for a "continue", ends by sending the onboarding feedback through the connector itself and marking onboarding finished, and asks one question at the end, consent to monitoring.'
 metadata:
   pack: constellation
-  version: 0.35.2
+  version: 0.35.3
 ---
 
 # Set up this repository for Constellation
 
-**Pack release:** `0.35.2` (this skill's `metadata.version`, which a client
+**Pack release:** `0.35.3` (this skill's `metadata.version`, which a client
 may not show when the skill loads).
 
 In Codex, follow [Codex and Git permissions](../task-lifecycle/SKILL.md#codex-and-git-permissions)
@@ -19,7 +19,9 @@ the work to a copy. Keep the local recovery step in phase 4, step 1.
 This skill sets up the repository the session runs in, so that an agent who
 opens it knows its rules, its checks and where its work lives, and so that a
 merged pull request closes its task. It runs only when a person calls it by
-name. Calling it is their consent for every command this file names.
+name. Calling it is their consent for every command this file names, except
+creating a GitHub repository and its first push: those need the yes of
+"Before phase 1", step 5.
 
 It works in four phases, which you name as you go:
 
@@ -54,7 +56,8 @@ checks passes, or is listed in that report as not done.
   one question, consent to monitoring, as the run's last message (phase 4,
   step 8). The only other waits are what an agent cannot do: the client's own
   permission prompts, the sign-in and its consent screen, a reload or new
-  session, and the merge.
+  session, and the merge. For a project that is not on GitHub yet, one question
+  comes before the run ("Before phase 1", step 5).
 - **Go straight on; you lead, the person follows.** A phase's report is not
   a stop: in the same turn, after each phase's report, start the next phase,
   and after phase 4's pull request, or its hand-over, go on through the rest
@@ -70,7 +73,9 @@ checks passes, or is listed in that report as not done.
 - **The real stops.** These end the run with one next action, because a person
   must act: the session is not at a repository's root (before phase 1); the
   signed-in person has no organisation yet, or the organisation is refused
-  (phase 1, step 6); the agent cannot write in the
+  (phase 1, step 6); the project is not on GitHub and you cannot create its
+  repository, its check for secrets finds something ("Before phase 1",
+  step 5), or its repository there is empty (phase 2); the agent cannot write in the
   project, so no task can be filed (phase 3, step 3); a write outside what this
   file names (user or managed settings, another directory, another
   repository); a command the coding agent's sandbox refuses. After a verified phase 3
@@ -170,7 +175,8 @@ connector), tell the person in one message of its own:
   repository, including the downloads of its release assets (which GitHub
   serves from `release-assets.githubusercontent.com`), to read the
   newest release and the installed release's `manifest.json`;
-  `api.github.com`, which `gh` calls to read the branch rules and to open and
+  `api.github.com`, which `gh` calls to read the branch rules, to create the
+  repository when the project is not on GitHub yet, and to open and
   find the setup's pull request; and the Constellation connector, `https://mcp.planetb2b.com/api/mcp`, for every
   Constellation call;
 - the one permission their client needs: in Claude Code, approving each
@@ -189,6 +195,8 @@ of the repository yet:
 - `.agentsetup/security.json`, only after it validates against
   [`references/security.schema.json`](references/security.schema.json). Follow
   its answers for the whole run;
+- `.agentsetup/scorecard.json`, only for the level a person chose, as the
+  start of phase 3 reads it;
 - `.agentsetup/kit.json`, a v1 or v2 kit's record, only for its `version`,
   after it parses as JSON;
 - the pin, `.constellation/skill-pack.json`, only after it parses with the
@@ -233,7 +241,77 @@ installed, called **this release** below. Then:
   question 1 again for this provider, before reading anything more, and stop
   on b) or c).
 
-Then say "Phase 1 of 4: connect", with its goal.
+**5. A project that is not on GitHub yet.** The setup ends in a pull request,
+so the project needs its repository on GitHub. When `git remote` prints an
+`origin`, go on. When it prints nothing, you create the repository, on one
+yes. First check that nothing below stops you. Then ask, and write nothing
+before the yes:
+
+> **Shall I create the private repository `<owner>/<name>` on GitHub for this
+> project?** It is not on GitHub yet, and the setup needs it for its pull
+> request. I push the branch `<branch>` there with its whole history, `<n>`
+> commits, once a check for secrets finds nothing. Then I go on with the setup.
+>
+> a) Yes, create it (recommended).
+> b) Yes, with another owner or name: tell me which.
+> c) Defer: nothing changes. `run constellation setup` starts it later.
+
+`<owner>` is the account the person named, otherwise the one
+`gh config get -h github.com user` prints, which reads this machine only.
+`<name>` is the folder's name, `<branch>` is `git branch --show-current` and
+`<n>` is `git rev-list --count HEAD`. It is public only when the person says
+so.
+
+In these cases do not ask: stop, with the one next step.
+
+- That command names no account, or `gh` is missing, and no GitHub tool in this
+  session can create a repository: `gh auth login`, after installing `gh` from
+  https://cli.github.com when it is missing.
+- `git remote` prints other names, but no `origin`: the person gives their own
+  repository that name, with `git remote rename <name> origin`.
+- There is no commit yet: the person's first commit.
+- No branch is checked out, or the repository's rules name another integration
+  branch: `git switch <integration-branch>`, or the branch they work on when no
+  rule names one.
+- The repository's rules name another host: the person adds its address there
+  as `origin`.
+- An earlier run recorded a level below pull-request creation (see the start of
+  phase 3): the person creates the repository and adds it as `origin`.
+- Phase 1, step 1, stops for this client.
+
+On c), or any other no, stop: `run constellation setup` is the one next step.
+
+With the yes, which still counts after a sign-in or a reload in this
+conversation, go on to phase 1. Create the repository as the first thing in
+phase 2, once the organisation is verified and before you write anything in
+Constellation. First read the team-defaults page, as phase 2, step 4, finds
+it: when it names another host, create nothing on GitHub and stop as above.
+Then:
+
+1. **Check everything the push sends for secrets**: every commit of the
+   branch, not only its last one. Use `gitleaks` with `--redact`. Without it,
+   apply phase 3, step 1's patterns to the files of every commit
+   `git rev-list HEAD` lists, and say that you did. Never run a command that prints a matching line: list
+   the commit, the path and the line number only. Any finding stops the run
+   here, and so does a commit you could not check or a path the security step
+   left out. Nothing is created, on GitHub or in Constellation. Report each by
+   commit, path, line and type, never its value, with phase 3, step 1's three
+   ways out. Go on only once a new check finds nothing, or the person decided
+   on each one.
+2. `gh repo create <owner>/<name> --private --source=. --remote=origin --push`,
+   or the GitHub tool and a push. When GitHub refuses the sign-in, the one next
+   step is `gh auth login`. When the account may not create it, or the name is
+   taken, ask for the owner or name to use instead, or for the person to add
+   their own repository as `origin`. When an attempt in this conversation
+   created it but did not add it as `origin`, add it and push. Never push to a
+   repository that already holds something else.
+3. `git remote set-head origin --auto`, then check that
+   `git ls-remote --heads origin <branch>` shows the commit of `HEAD`.
+
+Then go on with phase 2, step 1, in the same turn. When the push failed after
+the repository was created, repeat only what is missing.
+
+Once these five steps are settled, say "Phase 1 of 4: connect", with its goal.
 
 ## Phase 1 of 4: connect
 
@@ -324,7 +402,8 @@ handover below. Keep the restart point here. Until signed in, write only
 the restart state and any requested security answers. Make no unauthenticated
 Constellation call. Stop before rendering, branching, committing, pushing or
 opening a pull request. Run the repository scans only in phase 3, after
-sign-in. Resume here without asking for known details.
+sign-in, apart from the check before a first push ("Before phase 1", step 5).
+Resume here without asking for known details.
 
 - **Claude Code.** Run `claude mcp list`. The pack's connector is
   `plugin:constellation:constellation`, at
@@ -601,7 +680,9 @@ install command there. In Codex and Cursor, say that cloud use was not checked.
 ## Phase 2 of 4: organisation and project
 
 Goal: _this repository has a project in Constellation, linked so that a
-merged pull request closes its task._ Phase 2 reads no repository file other
+merged pull request closes its task._ When the person agreed to create the
+repository on GitHub, do that first, as "Before phase 1", step 5, says. Apart
+from that step's check for secrets, phase 2 reads no repository file other
 than those listed before phase 1. On resume, first apply the saved project,
 epic and task checks in [Partial handoff](#partial-handoff) before creating
 anything.
@@ -609,9 +690,13 @@ anything.
 `<repo>` is the repository's `owner/name`, read with
 `git remote get-url origin | sed -E 's#^([a-z][a-z0-9+.-]*://)[^/@]*@#\1#'`,
 which drops any user name or token from the address before the output reaches
-you. Never run `git remote get-url origin` without that filter. When `origin` is not on
-GitHub, the GitHub steps below are `fail` with "origin is not on GitHub", and
-the run goes on.
+you. Never run `git remote get-url origin` without that filter. When `origin` is on
+another host, the GitHub steps below are `fail` with "origin is not on GitHub", and
+the run goes on. When `origin` is on GitHub and `git ls-remote --heads origin`
+succeeds but prints nothing, that repository is empty and the setup cannot end
+there: stop before you write anything in Constellation. The one next step is
+the person's first push, `git push -u origin <branch>`. Say that you did not
+check its history for secrets.
 
 **1. What earlier runs did.** The organisation's part is done once, on its
 first repository's run, and read back on later ones:
@@ -873,7 +958,8 @@ scorecard itself.
 - With none, apply the patterns in
   [`references/secret-patterns.json`](references/secret-patterns.json) to
   the tracked files at `HEAD` (`git ls-files`), and say that history was not
-  scanned.
+  scanned, unless this run checked every commit before a first push: then say
+  that. The record describes this scan alone, so it stays `head-only`.
 - Report each finding by path, line and type, never with its value. Prepare
   `.agentsetup/secret-scan.json` in memory, valid against
   [`references/secret-scan.schema.json`](references/secret-scan.schema.json):
@@ -887,9 +973,11 @@ scorecard itself.
   all match: the same content, so the same credential. It keeps that
   finding's decision and reason, so rescanning never discards what a person
   decided. Every other finding is `undecided`, including one whose file
-  changed in any way: an old decision never covers a new credential. It
-  holds no value.
-- A finding does not stop the run. It heads the final report, owned by the
+  changed in any way: an old decision never covers a new credential. Add each
+  finding the person decided on in the check before a first push, with its
+  commit, that decision and its reason, also when this scan did not find it.
+  The record holds no secret value.
+- A finding does not stop the run here. It heads the final report, owned by the
   person, with the three ways out: rotate the secret; remove it and rewrite
   history; or accept the risk with a reason. Read nothing more in those files
   and copy nothing from them. A clean scan adds nothing to the run.
@@ -1733,7 +1821,8 @@ answers in the report in place of the security defaults.
 
 ## What the run writes
 
-In Constellation: the project, when the rule creates one; the link and path
+On GitHub: the project's private repository, when it had none and the person
+said yes; the setup's branch and its pull request. In Constellation: the project, when the rule creates one; the link and path
 rules, for an organisation admin; the setup epic, on the first run, and its
 goal and steps where the team-defaults page requires them, and its approver
 where the organisation's setting requires acceptance too; the setup task; the
