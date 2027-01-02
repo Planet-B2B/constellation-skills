@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.43.0
+
+- Before it starts a task, the agent reads the goals your team chose for the
+  cycle. A task that serves a goal comes first. A task you ask for always
+  starts, and the agent says when it serves no goal. Work the agent finds by
+  itself waits in the backlog. Urgent work starts at once.
+- A new task goes under its epic, and in the step when it serves a goal of the
+  week.
+- The agent no longer asks whether to add a task to the cycle.
+- Ask the agent to plan a cycle and it prepares the whole plan: dates, goals,
+  tasks, estimates and capacity. It asks one question at most, and starts the
+  cycle only when you tell it to. If a step before the start fails, it says what
+  is missing and asks whether to start anyway.
+- `working-with-constellation` says what each object is for, with its nearest
+  match in Jira and Linear.
+- Eight new eval cases cover the goals and the planning of a cycle.
+
 ## 0.42.1
 
 - When a repository has its own skill for getting started, the agent loads it more

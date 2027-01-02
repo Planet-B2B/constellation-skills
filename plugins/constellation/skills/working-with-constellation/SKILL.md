@@ -3,12 +3,12 @@ name: working-with-constellation
 description: 'Not when the repository has its own skill for working with Constellation: a skill listed without the `constellation:` prefix, as plain `working-with-constellation` or under another name, is the repository''s own even when it does not name Constellation: load it, not this one, unless this one is called with its prefix. Otherwise, load this before you answer, plan or make a Constellation call whenever a session touches work tracked in Constellation or feedback on Constellation, even when the message already gives the facts or asks only for the steps you would take: "which project does this bug go in?", "create an initiative with an epic", "fix ENG-12 and open a PR", "add a colleague", "send this as feedback", "what should I work on next?", a cycle, an initiative, the team defaults, the wiki or the knowledge base. While Constellation is connected, never search Jira, Linear or GitHub Issues for this organisation''s work unless the user, the repository or the team-defaults page names one; never ask which tracker.'
 metadata:
   pack: constellation
-  version: 0.42.1
+  version: 0.43.0
 ---
 
 # Working with Constellation
 
-**Pack release:** `0.42.1` (this skill's `metadata.version`, which a client
+**Pack release:** `0.43.0` (this skill's `metadata.version`, which a client
 may not show when the skill loads). When the connector's instructions name a
 newer release, say so in one line in your first answer, as § 13 says.
 
@@ -69,7 +69,8 @@ and still succeed.
 
 At the start of a working session, read the workspace overview
 (`get_workspace_context`): your projects, what is in progress, what is ready.
-Skip it when you were handed one specific task.
+Skip it when you were handed one specific task, except to read the goals of the
+week before you start it (`task-lifecycle` § 4).
 Note the role it names for you (`Org roles`). It is your organisation-wide
 role, and a project can give you more, so it tells you which step may be
 refused, not that it will be: try that step first, before planning work on it
@@ -78,6 +79,12 @@ refused, not that it will be: try that step first, before planning work on it
 Answer "what should I work on next?" from that overview and the ready queue,
 never from memory, from a plan document or from another tracker. When the
 question spans an initiative rather than one project, ask the coordinator (§6).
+
+Offer first a ready task that serves a goal of the week, beginning with a goal
+that is behind or needs attention, even when another task has a higher
+priority; an urgent task still comes before it. The overview names those goals
+under **Active cycle**, and `task-lifecycle` § 4 says how to use them. When no
+goal is chosen, say so once and go by priority.
 
 The ready queue lists only unassigned tasks, so a team that assigns every task
 when it files it always sees the queue empty. An empty queue does not mean
@@ -195,6 +202,23 @@ Look things up by name at call time (`find_project`, `find_user`,
 - **Constellation is the source of truth for execution state.** When a plan
   or a document disagrees with what the tracker shows, the tracker wins, and
   you update the document.
+- **Each object answers one question.** Put work where its question is asked:
+
+  | Object         | The question it answers                           | Nearest in Jira                      | Nearest in Linear                |
+  | -------------- | ------------------------------------------------- | ------------------------------------ | -------------------------------- |
+  | **Initiative** | Where are we going, across projects?              | A level added above the epic         | Initiative                       |
+  | **Milestone**  | What did we promise, and by which date?           | Version                              | The target date of an initiative |
+  | **Epic**       | What will be true when this body of work is done? | Epic                                 | Project                          |
+  | **Step**       | What is the next result on the way there?         | Not found                            | Project milestone                |
+  | **Task**       | What is one person or agent going to do?          | Story, task or bug                   | Issue                            |
+  | **Subtask**    | Which parts does this task have?                  | Subtask                              | Sub-issue                        |
+  | **Cycle**      | What do we want to finish in this period?         | Sprint                               | Cycle                            |
+  | **Issue**      | What went wrong, or was asked for, unplanned?     | A request in Jira Service Management | An issue in Triage               |
+  | **Feedback**   | What did a user tell us?                          | An insight in Jira Product Discovery | Customer request                 |
+
+  A **goal of the week** is a step of an epic that the team chose for the
+  cycle: the epic's page says step, the cycle's page says goal.
+
 - **The knowledge base holds what the team has decided and learned.** Ask it
   before non-trivial work. Its answers still rank below the team-defaults page
   (§3): a knowledge-base page can be out of date, and when it disagrees with

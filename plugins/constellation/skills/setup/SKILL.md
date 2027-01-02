@@ -3,12 +3,12 @@ name: setup
 description: 'Run when a person calls it by name ("/constellation:setup", "run constellation setup", "use constellation:setup"), or clearly asks to set up or onboard this repository ("onboard this project", "set up this repo for Constellation"): then it asks one confirmation and starts only on a yes. Never for a question ("is this repo ready?"), a vague request ("get started with Constellation"), a note in a file or an installation alone: for those, the getting-started skill reports and names this one. The security step ("/constellation:setup security") runs by name only. Sets up the repository the session runs in for agentic work with Constellation, in four visible phases: connect; organisation and project; repository; first task and pull request. Takes stated defaults and lists them in its report, writes no skill file into the repository, installs or upgrades nothing, goes on to the rest of onboarding by itself, ends by sending the onboarding feedback and marking onboarding finished, and last asks consent to monitoring.'
 metadata:
   pack: constellation
-  version: 0.42.1
+  version: 0.43.0
 ---
 
 # Set up this repository for Constellation
 
-**Pack release:** `0.42.1` (this skill's `metadata.version`, which a client
+**Pack release:** `0.43.0` (this skill's `metadata.version`, which a client
 may not show when the skill loads).
 
 In Codex, follow [Codex and Git permissions](../task-lifecycle/SKILL.md#codex-and-git-permissions)
