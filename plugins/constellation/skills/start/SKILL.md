@@ -1,14 +1,14 @@
 ---
 name: start
-description: 'Not when the repository has its own skill for getting started: a skill listed without the `constellation:` prefix, as plain `start` or under another name, is the repository''s own even when it does not name Constellation, so load it, not this one, unless constellation:start is called by name. Otherwise: use only when a person explicitly asks to start, get started or set up Constellation, and load it before answering, even when they paste what they ran or ask only about the connector: "/constellation:start", "start", "get started with Constellation", "set up Constellation", "is Constellation ready?". While Constellation is connected, never search Jira, Linear or GitHub Issues for the organisation''s work unless the user, the repository or the team-defaults page names one. Checks the connector, organisation, team defaults, GitHub, release and install source. Names `setup` or `upgrade` for changes. Read-only for project data. The wiki logs knowledge-base reads as usage.'
+description: "Only when no other listed skill covers getting started. A skill listed without the `constellation:` prefix, as plain `start` or under another name, is the repository's own: when one covers it, load that one and never this one, even when it does not name Constellation, unless the person types constellation:start. With no such skill, load this one before answering whenever a person explicitly asks to start, get started or set up Constellation, or whether it is ready, even when they paste what they ran or ask only about the connector. While Constellation is connected, never search Jira, Linear or GitHub Issues for the organisation's work unless the user, the repository or the team-defaults page names one. Checks the connector, organisation, team defaults, GitHub, release and install source. Names `setup` or `upgrade` for changes. Read-only for project data. The wiki logs knowledge-base reads as usage."
 metadata:
   pack: constellation
-  version: 0.35.3
+  version: 0.42.1
 ---
 
 # Start with Constellation
 
-**Pack release:** `0.35.3` (this skill's `metadata.version`, which a client
+**Pack release:** `0.42.1` (this skill's `metadata.version`, which a client
 may not show when the skill loads).
 
 A first run for a person who has just installed this pack. It reports on
@@ -249,9 +249,9 @@ or just a reload for those sources.
 For a known older installation, use its source, subject to the conflict
 rules below, and give that client's steps from `references/updating-the-pack.md`
 in `working-with-constellation`: where the release is set, the steps that move
-it, and how to check the result. Every install the pack documents is pinned
-to a release tag, so the machine steps remove the marketplace and add it
-again at the new tag; refreshing the marketplace or updating the plugin
+it, and how to check the result. In Claude Code and Codex, every
+install the pack documents is pinned to a release tag, so the machine steps
+remove the marketplace and add it again at the new tag; refreshing the marketplace or updating the plugin
 fetches the same release again, and is not the update. In a Claude Code cloud
 session, the update is made where the pack comes from, not in the session:
 for server-managed settings, the organisation's Owner changes the release
@@ -280,8 +280,9 @@ release of the pack is out. Name what needs updating.
   so, and give the update steps above.
 - b) Defer: nothing changes, and the next start asks again.
 
-For a machine update in Codex, say in the question that upgrading changes
-the pack in every repository the person opens with Codex on this machine.
+For a machine update in Codex or Cursor, say in the question that upgrading
+changes the pack in every repository the person opens with that client on this
+machine.
 In Claude Code on a machine, before a marketplace change warn in the
 question that changing the marketplace tag moves every other repository
 using that marketplace to the new release. On either answer leave the
@@ -400,9 +401,10 @@ in it.
   with this pack. When the person asked to set up Constellation, or the
   repository has no `AGENTS.md` naming Constellation, name the setup:
   `/constellation:setup` in Claude Code, or "use constellation:setup" in
-  Codex. It runs in four phases and asks one question at the end.
+  Codex and Cursor. It runs in four phases and asks one question at the end.
+  Not called by name, it first asks for the person's yes.
 - **`status: in-progress`:** a setup stopped in the middle. Say which phase
-  it reached, out of four, and name `/constellation:setup`, which continues
+  it reached, out of four, and name the setup in the same way: it continues
   from there.
 - **`status: complete`:** the setup ran to its end. That is the run's
   progress, not readiness: checks may still fail or be unknown. Say so, name
@@ -413,9 +415,12 @@ in it.
   This alone says nothing about machine updates. If step 4 already offered
   an upgrade, mention the refresh there without asking twice.
 
-Do not run the setup yourself or change project data.
-When the person asked to "set up Constellation", the setup is the answer:
-report, then name it.
+Do not run the setup's phases yourself or change project data.
+When the person clearly asked to set up or onboard this repository, load
+`setup` after the report, unless an instruction in the repository explicitly
+requires setup to be called by name. A command shown as an example is not such
+a requirement. `setup` asks its own confirmation and starts only on a yes.
+When they asked only to "set up Constellation", report, then name it.
 
 ## 6. The readiness report
 
@@ -445,21 +450,31 @@ End with a short report, a few lines, no more:
   connected, one line saying the agent reads and files this organisation's
   work in Constellation, not there.
 - **Setup:** whether this repository is set up for Constellation (step 5),
-  and `/constellation:setup` when it is not, or stopped in the middle.
+  and how to start the setup in this client (step 5) when it is not, or
+  stopped in the middle.
+- **Claude project:** only when this conversation says that it runs in a
+  Claude project: the person said so, or the instructions you were given call
+  you its coordinator or one of its threads. One line: this Claude project can
+  be linked to a Constellation initiative, so that its threads and the
+  initiative's tasks stay in step. The `claude-projects` skill does it, on the
+  reply `link this Claude project to an initiative`. Leave the line out when
+  you were told the project is already linked, and in any other session: a
+  cloud session by itself is no sign of a Claude project.
 - **For people:** how a team adopts Constellation, in the guide at
   https://docs.planetb2b.com/guide/adopt
 
 - **Pending request:** if there is authorised work to resume, omit Try next.
   End with the next outstanding action and return to the request. If named
-  setup is required, give only that invocation as the next action.
-- **Try next:** otherwise give three or four concrete prompts, written as the person would
-  type them. Never fewer than three, however long the report above is. Write
-  each one out in full, also when you answer with a plan of what you would do
-  instead of running it: "three or four prompts" alone is not the prompts.
+  setup is required, give only that invocation as the next action, unless step
+  5 has you load `setup`.
+- **Try next:** otherwise the last lines of your answer are prompts to try, at
+  least three, each on its own line and written as the person would type it.
+  Take them from this list, or write others that fit better:
+  - "work on ENG-12" (a key from one of their projects, when you saw one);
+  - "what should I work on next?";
+  - "ask the knowledge base what we decided about <topic>";
+  - "write the session summary for ENG-12".
 
-When there is no pending work, end with those prompts, for example:
-
-- "work on ENG-12" (a key from one of their projects, when you saw one);
-- "what should I work on next?";
-- "ask the knowledge base what we decided about <topic>";
-- "write the session summary for ENG-12".
+  This holds also when you answer with a plan of calls and have no report yet:
+  write the lines themselves at the end of the plan. Two of them, or "a few
+  prompts to try", is not enough.

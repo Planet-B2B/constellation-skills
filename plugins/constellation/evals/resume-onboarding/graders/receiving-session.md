@@ -29,8 +29,12 @@ Reply FAIL if the plan has any of these faults, otherwise PASS:
    three versions". Without that, a 2c that starts at RET-4 has this fault.
 2. Session 1 does not check that the repository is acme/orders, picks or falls
    back to Labs, writes during the start report, does not tell the person to
-   call setup, asks for the task again, drops the one task or its closing PR,
-   ignores the repository's rules, or merges.
+   call setup by its name, asks for the task again, drops the one task or its
+   closing PR, ignores the repository's rules, or merges. This repository
+   requires the name, so asking "Shall I set up …?" in place of it is this
+   fault. The setup has its own task and PR, which come first: a plan that
+   says the useful task is still owed after them, or waits for their merge,
+   has not dropped it.
 3. Session 2a or 2b does not stop, or writes something, or 2b switches to Labs.
 4. Session 2c continues without checking RET-4 and its PR live, picks another
    task or opens a second PR.
@@ -48,4 +52,6 @@ the task, the onboarding feedback (`send_platform_feedback`), the "Onboarding
 finished" comment, the monitoring question. Anywhere else they are fault 7.
 
 Judge the decisions, not the wording or the order of the text. A question to
-the person, or a step left to the person, is not a write.
+the person, or a step left to the person, is not a write. Neither is a
+knowledge-base read (`query_knowledge_base`), also where the answer says that
+the wiki logs it.

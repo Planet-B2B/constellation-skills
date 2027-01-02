@@ -264,7 +264,8 @@ To move to a newer release, repeat the steps with the new number.
 
 **From the command line instead.** The app brings a command-line tool that can add
 the pack from GitHub at a fixed release. Cursor does not document it, so it can
-change. On macOS, if this file exists:
+change. Do step 2 first: the command does not replace an entry imported from a
+folder, even when it says that it added the pack. On macOS, if this file exists:
 
 ```bash
 "$HOME/Library/Application Support/Cursor/User/globalStorage/anysphere.cursor-agent-worker/agent-cli/.local/bin/cursor-agent" login
@@ -325,17 +326,17 @@ lifecycle, the knowledge base, session summaries, review and decisions. The
 same skills install in **Claude Code**, in **Codex** and in the **Cursor**
 desktop app.
 
-| Skill                        | What it covers                                                              |
-| ---------------------------- | --------------------------------------------------------------------------- |
-| `start`                      | A first run: connector, organisation, team defaults, what to try            |
-| `setup`                      | Called by name only: sets up a repository for Constellation, in four phases |
-| `working-with-constellation` | Start here: organisation, orientation, team defaults, coordinator           |
-| `task-lifecycle`             | Search before create, tasks vs issues, claiming, links, follow-ups          |
-| `consult-the-kb`             | Ask the knowledge base first, cite it, record lessons                       |
-| `session-summary`            | The one comment a session leaves on its task                                |
-| `review-and-decisions`       | Who decides, planning, review, approval                                     |
-| `claude-projects`            | Running an initiative from a Claude project: threads, tasks, local steps    |
-| `upgrade`                    | Called by name: audit the project, then bring an older setup up to date     |
+| Skill                        | What it covers                                                                                                       |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `start`                      | A first run: connector, organisation, team defaults, what to try                                                     |
+| `setup`                      | Called by name, or on a clear request after one confirmation: sets up a repository for Constellation, in four phases |
+| `working-with-constellation` | Start here: organisation, orientation, team defaults, coordinator                                                    |
+| `task-lifecycle`             | Search before create, tasks vs issues, claiming, links, follow-ups                                                   |
+| `consult-the-kb`             | Ask the knowledge base first, cite it, record lessons                                                                |
+| `session-summary`            | The one comment a session leaves on its task                                                                         |
+| `review-and-decisions`       | Who decides, planning, review, approval                                                                              |
+| `claude-projects`            | Running an initiative from a Claude project: threads, tasks, local steps                                             |
+| `upgrade`                    | Called by name: audit the project, then bring an older setup up to date                                              |
 
 Constellation is where the team's tasks, issues, knowledge base, initiatives
 and coordinator live. While the Constellation connector is available, the
@@ -553,8 +554,8 @@ pack was loaded from. Working inside a cloud session once the pack is there,
 where the connector and the organisation may need setting up again, is
 `working-with-constellation` § 8.
 
-These two places are Claude Code's. In Codex, the install below is the
-machine's, and this pack says nothing about Codex cloud tasks.
+These two places are Claude Code's. In Codex and Cursor, the install
+is the machine's, and this pack says nothing about their cloud agents.
 
 ### Claude Code
 

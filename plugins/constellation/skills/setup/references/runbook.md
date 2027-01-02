@@ -2,7 +2,8 @@
 
 > **How the setup uses this document.** The `setup` skill runs it in one
 > session, in the repository it sets up. Starting the agent in the repository
-> is the consent to read it; the setup asks no preflight questions. It takes
+> is the consent to read it; the setup asks no preflight questions, apart from
+> its confirmation when nobody called it by name. It takes
 > the defaults of [Phase 0A](#phase-0a--security-and-data-governance-defaults),
 > scores the repository in [Phase 0B](#phase-0b--assess-the-target-project-scored-self-assessment),
 > records the baseline as "not measured" ([Phase 0C](#phase-0c--baseline-capture)),

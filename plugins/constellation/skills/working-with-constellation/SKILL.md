@@ -3,12 +3,12 @@ name: working-with-constellation
 description: 'Not when the repository has its own skill for working with Constellation: a skill listed without the `constellation:` prefix, as plain `working-with-constellation` or under another name, is the repository''s own even when it does not name Constellation: load it, not this one, unless this one is called with its prefix. Otherwise, load this before you answer, plan or make a Constellation call whenever a session touches work tracked in Constellation or feedback on Constellation, even when the message already gives the facts or asks only for the steps you would take: "which project does this bug go in?", "create an initiative with an epic", "fix ENG-12 and open a PR", "add a colleague", "send this as feedback", "what should I work on next?", a cycle, an initiative, the team defaults, the wiki or the knowledge base. While Constellation is connected, never search Jira, Linear or GitHub Issues for this organisation''s work unless the user, the repository or the team-defaults page names one; never ask which tracker.'
 metadata:
   pack: constellation
-  version: 0.35.3
+  version: 0.42.1
 ---
 
 # Working with Constellation
 
-**Pack release:** `0.35.3` (this skill's `metadata.version`, which a client
+**Pack release:** `0.42.1` (this skill's `metadata.version`, which a client
 may not show when the skill loads). When the connector's instructions name a
 newer release, say so in one line in your first answer, as § 13 says.
 
@@ -521,6 +521,9 @@ When a turn is needed, "continue" is enough in the restored conversation.
    its tenant id. Stop on missing access, conflicting state or a mismatch.
    Never substitute the default. Use that organisation id on every scoped
    call. Recheck the project mapping, permissions and repository rules.
+   Make these two calls and the tenant check in every session, before you
+   read a task: also when nothing was saved yet, and also when the saved
+   record names this repository. In a plan, write them out for each session.
 4. Before writes, reconcile validated setup progress with the live project,
    task, comments, branch and pull requests. Verify their links to this
    repository and each other. A saved step alone proves nothing. Stop on
@@ -537,9 +540,16 @@ verification, keep progress in this conversation and leave files alone.
 
 After the read-only start report, return to the original request outside
 `start`. Continue the authorised steps under repository rules. Never invoke
-`setup` implicitly. If required and not already called by name, give the
-one next action `run constellation setup` in this conversation. After setup,
-return to any outstanding work. A setup PR only fulfils a requested task PR
+`setup` implicitly: it starts when the person calls it by name, or says yes to
+the confirmation it asks after they clearly asked to set up or onboard this
+repository. If it is required and neither has happened, go by what they asked.
+When they clearly asked to set up or onboard this repository, load `setup`,
+which asks that confirmation itself. When they did not, or when an
+instruction in the repository explicitly requires setup to be called by name,
+give the one next action `run constellation setup` in this conversation. After
+setup, return to any outstanding work. Until then, name that work as still
+owed, with the task and the PR the person asked for: a setup that comes first
+delays them, it does not replace them. A setup PR only fulfils a requested task PR
 if it actually delivers the selected task and meets the requested closure
 conditions. Report the PR or the exact remaining gate.
 
@@ -673,10 +683,12 @@ own rules or the team-defaults page (§3) name another host, use that one.
 
 1. **Create the repository as part of the setup**, private unless the person
    says otherwise, in the account they name or that holds the team's other
-   repositories. After a first commit, that is
-   `gh repo create <owner>/<name> --private --source=. --push`, or the
-   client's GitHub tool and a push. It is a write, so ask for a yes first
-   (§9), showing the owner, the name and that it is private, unless the
+   repositories. After a first commit, check every commit for secrets, and stop
+   on a finding. When there is none, run
+   `gh repo create github.com/<owner>/<name> --private --source=. --remote=origin`
+   and `git push origin <commit>:refs/heads/<branch>`, with the id of the commit
+   you checked, or use the client's GitHub tool and the same push. It is a
+   write, so ask for a yes first (§9), showing the owner, the name and that it is private, unless the
    person already told you to create it or whatever the project needs. The
    client's own permission prompt stays.
 2. **Push at the start**, not at the end of the work. The project may run in

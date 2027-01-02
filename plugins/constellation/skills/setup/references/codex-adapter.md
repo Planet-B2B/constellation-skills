@@ -19,6 +19,23 @@ secret scan first. If access is unclear, the scan is unavailable, or
 the path or its Git blobs, even for an accepted finding. Report the reason
 without values and hand the decision to the owner.
 
+**Settle an `awaiting` entry first**, before step 2: its check accepts only a
+`pending` one and answers `security` to any other. An `awaiting` entry found on
+restart blocks another prompt and delivery
+until the owner confirms the outcome. When this conversation or the
+trusted handoff shows that no request was made, change it to `pending`
+and go on without asking. Lost history shows nothing. Otherwise ask once:
+
+> **Did Codex ask you to allow a change to `.codex/config.toml`?** It
+> stopped before it saved your answer.
+>
+> a) No, I saw no request: I ask you now.
+> b) Yes, and I allowed it: I check the file.
+> c) Yes, and I refused, or I am not sure: I leave the file as it is.
+
+Record a) and b) as `pending` and c) as `refused`. Treat an unknown
+outcome as a refusal.
+
 1. From the repository root, inspect the path without following links.
    Require a real directory and regular file when present. Stop on links,
    unexpected types, untrusted repositories, or a change since the last
@@ -63,24 +80,59 @@ without values and hand the decision to the owner.
    and unrelated settings. Invalid TOML, conflicting choices or unrelated
    edits require owner reconciliation before a fresh comparison. Never
    replace or weaken them. Do not print existing values or commit secrets.
-4. Before requesting the edit, save and validate one setup-state `deferred`
-   entry with `phase: 3` and an `item` starting with `.codex/config.toml awaiting`.
-   Append only the reason, pack version, template path, base SHA and missing
-   key names. Preserve the last valid record on every update. If a save or
-   validation fails, follow phase 3 step 10's stop rule. An `awaiting` entry
-   found on restart blocks another prompt and delivery until the owner
-   confirms the outcome. Treat an unknown outcome as a refusal.
+4. First save one setup-state `deferred` entry with `phase: 3` and an `item`
+   starting with `.codex/config.toml pending`. Append only the reason, pack
+   version, template path, base SHA and missing key names. Preserve the last
+   valid record on every update. After each save in this step, check the
+   state as [Checking a record](../SKILL.md#checking-a-record) says. A check
+   made by hand is enough to go on. If a save fails or the state breaks its
+   schema, follow phase 3 step 10's stop rule.
+
+   Prepare the whole edit. Only when requesting it is your very next action,
+   change the prefix to `.codex/config.toml awaiting`, save and check. If
+   anything stops you before the request is shown, change it back to
+   `pending` and save before you end the turn, so that a restart needs no
+   answer from the person.
 
    Use the client's normal reviewed edit at `.codex/config.toml`, requesting
    only that change. Immediately replace `awaiting` with `refused` for an
    explicit refusal or `pending` otherwise, save and validate before doing
-   anything else. Never retry a denial by another route. After a successful
+   anything else. Only a person's own no is a refusal. When Codex rejects the
+   edit by itself, because of its settings and without showing a request, the
+   entry is `pending`. Never retry a denial by another route. After a successful
    save include the same value-free proposal in any required handoff. Keep
    the entry until authorized disk verification succeeds. Then remove only
    that entry and save and validate again before checking the commit.
-   No temporary copy. Give one action under “Do this now”: review the proposed
-   repository edit in an authorized client. After explicit refusal wait for
-   the owner to reopen that decision. Never infer consent from a restart.
+   No temporary copy. When the edit is still pending because no request could
+   be shown, hand over in this form:
+
+   > **Do this now**
+   >
+   > 1. Open this conversation again in Codex, where Codex can ask you to
+   >    allow a change.
+   > 2. After you type the words below, Codex shows the change to
+   >    `.codex/config.toml`. Read it, and allow it if you agree.
+   >
+   > **To continue, type:** `go on`
+   >
+   > **What I did**
+   > I stopped because Codex could not ask you to allow this change:
+   > <the settings it adds, by name>.
+
+   After explicit refusal wait for the owner to reopen that decision. Never
+   infer consent from a restart. Hand over in this form:
+
+   > **Do this now**
+   >
+   > 1. Decide whether Codex may write `.codex/config.toml`. It adds:
+   >    <the settings it adds, by name>. Without it I cannot open the setup's
+   >    pull request.
+   >
+   > **To continue, type:** `ask me again about .codex/config.toml`, if you
+   > want to allow it
+   >
+   > **What I did**
+   > I stopped because you refused the change. I left the file as it was.
 
 5. After approval or on resumption, re-read and rerun the check. A prompt,
    a proposed edit or a readiness report proves nothing about the file.

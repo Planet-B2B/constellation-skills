@@ -34,7 +34,8 @@ Constellation connector. The pack's own scripts, `check-install.mjs` and
    organisation's Owner, for cloud sessions) and `repository-maintainer`.
 5. Until a task and the readiness level permit writes, report in memory only.
    When permitted, write `.agentsetup/readiness.json`, valid against
-   [`readiness.schema.json`](readiness.schema.json). When the file exists,
+   [`readiness.schema.json`](readiness.schema.json) and checked as
+   [Checking a record](../SKILL.md#checking-a-record) says. When the file exists,
    record its `assessedOn` as `previous`, then replace it. On a second run
    where nothing but the dates would change, leave it as it is.
 6. Show the report as [The report](#the-report) says. **The setup is complete
@@ -237,7 +238,9 @@ Inputs:
 - `one-install` (required): phase 1's listing. `pass` with one install of the
   pack, at user scope or the one install of Codex or Cursor; `fail` with two versions
   present, whatever their scopes, or a managed install that differs from the
-  pin; `unknown` when the listing could not be read.
+  pin; `unknown` when the listing could not be read. Cursor has no
+  listing: `pass` when the folder this skill was loaded from is at this
+  release, `unknown` when that folder could not be seen.
 - `pin-current` (advisory): a newer release exists. It never fails the check;
   the report names the newer release and `/constellation:upgrade`.
 
@@ -557,12 +560,13 @@ Scope: the repository.
 
 - `pass`: `.claude/settings.json` holds every tool of
   [`read-tools.json`](read-tools.json) under `permissions.allow`, as
-  `mcp__plugin_constellation_constellation__<tool>`. In Codex, the lists were
-  handed to the person: `unknown`, `deferred`.
+  `mcp__plugin_constellation_constellation__<tool>`. In Codex and Cursor, the
+  lists were handed to the person: `unknown`, `deferred`.
 - `fail`: the file did not parse, so the setup did not write it. Owner:
   `repository-maintainer`.
 - Evidence: the file and the number of entries; whether
-  `.claude/settings.local.json` was written and is ignored.
+  `.claude/settings.local.json` was written and is ignored. In Codex and
+  Cursor: the client and the lists handed over.
 
 ### 21. `skills-from-pack`
 
@@ -637,6 +641,8 @@ Show it in this order:
 5. **Capabilities**, as above.
 6. **Defaults taken**: each default the setup took instead of asking, with
    what it is, why, and how to change it afterwards.
+7. **Records not validated**, only when a record was checked by hand: each one
+   with the reason.
 
 For each check: what it tests, scope, when it ran, evidence, status (and why,
 for `unknown`), owner and next action. Show each task key beside its pull

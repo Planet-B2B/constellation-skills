@@ -37,7 +37,7 @@ The agent may, without asking:
   marketplaces and plugins, and the release tags (`git ls-remote`);
 - check the repository configuration for MCP servers. If it defines any,
   the agent needs your confirmation of the current definitions before
-  either client lists servers, Claude Code looks up a server or Codex
+  Claude Code or Codex lists servers, Claude Code looks up a server or Codex
   starts a verification session;
 - in Claude Code, read only the `extraKnownMarketplaces` key and the
   `constellation@constellation-skills` entry of `enabledPlugins` in this
@@ -569,7 +569,8 @@ this machine. I authorise only the commands below. Run each one separately,
 ask me through the client's own prompt when it needs approval, and stop if
 I refuse. If a command fails, show me the output and stop.
 
-1. Continue only in the Cursor desktop app on macOS. On another system, or in a
+1. Continue only in the Cursor desktop app on macOS, which can call itself Grok
+   Build. On another system, or in a
    web or cloud agent, stop and tell me that this was not tried there.
 2. Find the latest release: run
    git ls-remote --tags https://github.com/Planet-B2B/constellation-skills.git

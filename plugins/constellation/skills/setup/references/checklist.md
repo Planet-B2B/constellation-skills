@@ -2,9 +2,9 @@
 
 One list for the setup and for Project Tracker's **Getting started** page. The
 page leads with the person's own setup and its progress, then has suggestions to
-explore and four reference steps under **Good to know**. The items marked
-"(Getting started page)" below are those four steps and two of the page's
-Project Tracker steps, `first-task` and `plan-in-cycles`, with the page's ids
+explore and three reference steps under **Good to know**. The items marked
+"(Getting started page)" below are those three steps and three of the page's
+Project Tracker steps, `connect-agent`, `first-task` and `plan-in-cycles`, with the page's ids
 and titles, each group in the page's order. The setup adds the organisation's
 and the repository's items around them, under its four phases. A test keeps the
 two lists equal: change an id, a title or the order on one side only and it

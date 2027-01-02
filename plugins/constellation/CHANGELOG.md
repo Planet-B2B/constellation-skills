@@ -1,5 +1,102 @@
 # Changelog
 
+## 0.42.1
+
+- When a repository has its own skill for getting started, the agent loads it more
+  reliably. The pack's `start` could load in its place.
+- With no work pending, `start` ends with at least three prompts to try, each
+  written out, also when it answers with a plan.
+- After a sign-in or a reload, the agent checks the organisation again in every
+  session, and names the work still owed when a setup has to come first.
+
+## 0.42.0
+
+- `setup` no longer needs a JSON Schema validator on the machine. The pack
+  checks the setup's records itself, with the new `scripts/check-records.mjs`,
+  which only reads and prints no value from a record. In Codex the setup used
+  to stop halfway and ask for a validator.
+- When that check cannot run, the agent compares the records by hand, goes on
+  and lists them under **Records not validated** in the final report. A record
+  that breaks its schema still stops the run.
+- In Codex, a setup that stops before it asks you to allow the change to
+  `.codex/config.toml` no longer asks you, on the next run, about a request
+  that you never saw.
+- When Codex rejects that change by itself, without asking you, the setup no
+  longer records it as your refusal.
+- The messages for these stops begin with **Do this now** and give steps you
+  can follow.
+
+## 0.41.0
+
+- When you ask for the setup in your own words and the project is not on GitHub
+  yet, one question covers both the setup and its new private repository.
+- That question names only what the setup saves in your client. In Codex and
+  Cursor it gives you the list of checks to allow, instead of saving it.
+- In a client where the setup was not tried, it says so before it asks
+  anything.
+- The skills agree on a repository whose instructions explicitly require
+  `setup` to be called by name: the agent gives you the command there. A
+  command shown as an example is not such a requirement.
+- Before the first push of a project to its new repository, the check for
+  secrets also reads what a merge itself added. Without `gitleaks` on the
+  machine, it also reads large files and files that look like media. 0.35.3 and
+  0.40.0 could miss those.
+- That push sends exactly the commit that was checked, and the repository is
+  created on github.com, also when `gh` is set to another host.
+
+## 0.40.0
+
+- `setup` creates the GitHub repository of a project that has none. This brings
+  the change of 0.35.3, listed below, to this line: 0.36.0 to 0.39.0 do not
+  have it.
+
+## 0.39.0
+
+- `setup` also starts when you clearly ask to set up or onboard this
+  repository in your own words, such as "onboard this project". It first asks
+  one question that says what it will do, in which repository and
+  organisation, and starts only on your yes. Calling it by name still starts it
+  at once.
+- A clear request made before a sign-in or a reload still gets that question
+  when you continue. If the repository's rules want `setup` called by name, the
+  agent then gives you the command instead.
+- A question, a vague request, a note in a file or a fresh installation never
+  starts `setup`. Its security step still runs by name only.
+- In a Claude project, `start`'s report and `setup`'s closing lines say that
+  the project can be linked to a Constellation initiative, and give the reply
+  that does it. The agent says so only when the conversation itself says that
+  it runs in a Claude project.
+- `setup` ends with your own next step from the Getting started page, with its
+  link, instead of the same line for everyone. It reads the step with
+  `get_onboarding_progress`, so the connector's read tools in
+  `skills/setup/references/read-tools.json`, which the setup allows in the
+  repository's `.claude/settings.json`, gain that one. With a connector that
+  lacks it, the setup says what it said before.
+- `setup`'s checklist counts the steps of the Getting started page as the page
+  now shows them: "Connect your agent" is one of its Project Tracker steps.
+
+## 0.38.0
+
+- The pack supports the Cursor desktop app. This brings the changes of 0.35.2,
+  listed below, to this line: 0.36.0 and 0.37.0 do not have them.
+- The setup's checks of the install and of the allowed commands say what to
+  report in Cursor.
+- `start` tells a person on Cursor how to run the setup.
+
+## 0.37.0
+
+- `setup` allows one more of the connector's read tools in the repository's
+  `.claude/settings.json`: `list_groups`, which lists the organisation's groups
+  and the members of one group. It only reads. The list the person reviews is
+  `skills/setup/references/read-tools.json`.
+
+## 0.36.0
+
+- `setup` allows one more of the connector's read tools in the repository's
+  `.claude/settings.json`: `list_units`, which lists the organisation's units
+  (departments and teams) and the members of one unit. It only reads. The
+  list the person reviews is `skills/setup/references/read-tools.json`.
+
 ## 0.35.3
 
 - `setup` creates the GitHub repository of a project that has none, private,

@@ -3,12 +3,12 @@ name: upgrade
 description: 'Use only when a person calls it by name: "/constellation:upgrade", "use constellation:upgrade", "run constellation upgrade", or the same with "audit only". Never on its own, and never because another skill mentions it: `start` and `setup` name it, and the person calls it. Brings a repository set up with an older onboarding kit or an older release of this pack to the installed release. First it audits how the repository''s Constellation project is used (docs, knowledge base, tasks, initiatives, pull requests), proposes one ticket per gap and files them only on the person''s yes. Then it opens one pull request with the AGENTS.md Constellation section and the pin. It runs no install, update or rollback command: it gives them. It merges nothing.'
 metadata:
   pack: constellation
-  version: 0.35.3
+  version: 0.42.1
 ---
 
 # Upgrade a repository's Constellation setup
 
-**Pack release:** `0.35.3` (this skill's `metadata.version`, which a client
+**Pack release:** `0.42.1` (this skill's `metadata.version`, which a client
 may not show when the skill loads).
 
 In Codex, follow [Codex and Git permissions](../task-lifecycle/SKILL.md#codex-and-git-permissions)
